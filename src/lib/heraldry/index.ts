@@ -38,6 +38,8 @@ export {
 // Suggestions
 export {
   generateSuggestions,
+  generateIntegratedRecommendations,
+  generateShieldProposals,
   getMottoById,
   getValueById,
   getAllValues,

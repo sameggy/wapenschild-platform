@@ -92,46 +92,97 @@ export async function generatePresentation(
   const prompt = buildPresentationPrompt(content);
 
   try {
-    // Call Gamma API
-    const response = await fetch('https://api.gamma.app/v1/generate', {
+    // Step 1: Start generation
+    const response = await fetch('https://public-api.gamma.app/v1.0/generations', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${GAMMA_API_KEY}`,
+        'X-API-KEY': GAMMA_API_KEY,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         inputText: prompt,
-        numCards: 10,
-        textAmount: 'medium',
         textMode: 'generate',
-        tone: 'professional',
-        audience: 'family members',
-        additionalInstructions: `
-          Dit is een presentatie over een familiewapen (coat of arms).
-          Gebruik een elegante, traditionele stijl.
-          De kleuren moeten aansluiten bij de heraldische kleuren: ${getColorById(content.config.fieldColor)?.hex}.
-          Voeg de afbeelding van het wapenschild toe waar relevant.
-          De presentatie moet in het Nederlands zijn.
-          Aspect ratio: 16:9
-        `,
-        imageStyle: 'classical artwork',
-        editorMode: 'freeform',
+        format: 'presentation',
+        numCards: 10,
+        textOptions: {
+          tone: 'professional',
+          audience: 'family members',
+          language: 'nl',
+          amount: 'medium',
+        },
+        imageOptions: {
+          source: 'aiGenerated',
+          style: 'classical artwork, heraldic style',
+        },
       }),
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error('Gamma API error:', errorText);
-      return { success: false, error: `API request failed: ${response.status}` };
+      const errorData = await response.json().catch(() => ({}));
+      console.error('Gamma API error:', JSON.stringify(errorData, null, 2));
+      const errorMessage = errorData.message || errorData.error || `API request failed: ${response.status}`;
+      return { success: false, error: errorMessage };
     }
 
     const data = await response.json();
+    console.log('Gamma generation started:', JSON.stringify(data));
 
-    if (data.url) {
-      return { success: true, url: data.url };
+    const generationId = data.generationId || data.id;
+
+    if (!generationId) {
+      // Maybe the URL is returned directly?
+      if (data.url || data.gammaUrl) {
+        return { success: true, url: data.url || data.gammaUrl };
+      }
+      return { success: false, error: 'No generation ID returned' };
     }
 
-    return { success: false, error: 'No presentation URL returned' };
+    // Step 2: Poll for completion (max 120 seconds)
+    const maxAttempts = 40;
+    const pollInterval = 3000; // 3 seconds
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, pollInterval));
+
+      const statusResponse = await fetch(
+        `https://public-api.gamma.app/v1.0/generations/${generationId}`,
+        {
+          method: 'GET',
+          headers: {
+            'X-API-KEY': GAMMA_API_KEY,
+          },
+        }
+      );
+
+      if (!statusResponse.ok) {
+        console.log(`Gamma status check ${attempt + 1}/${maxAttempts}: HTTP ${statusResponse.status}`);
+        continue; // Retry on error
+      }
+
+      const statusData = await statusResponse.json();
+      console.log(`Gamma status check ${attempt + 1}/${maxAttempts}:`, JSON.stringify(statusData));
+
+      // Check for completion - try multiple possible field names
+      if (statusData.status === 'completed' || statusData.state === 'completed' || statusData.done === true) {
+        const url = statusData.url || statusData.gammaUrl || statusData.result?.url || statusData.output?.url;
+        if (url) {
+          return { success: true, url };
+        }
+      }
+
+      // Check for direct URL in response (some APIs return it directly when done)
+      if (statusData.url || statusData.gammaUrl) {
+        return { success: true, url: statusData.url || statusData.gammaUrl };
+      }
+
+      if (statusData.status === 'failed' || statusData.state === 'failed' || statusData.error) {
+        return { success: false, error: statusData.error || 'Presentation generation failed' };
+      }
+
+      // Status is still 'pending' or 'processing', continue polling
+    }
+
+    return { success: false, error: 'Generation timed out (2 min). De presentatie wordt mogelijk nog verwerkt in Gamma.' };
   } catch (error) {
     console.error('Gamma API error:', error);
     return { success: false, error: 'Failed to generate presentation' };

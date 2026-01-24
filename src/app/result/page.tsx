@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDesignStore } from '@/store/designStore';
-import { getColorById, getElementById, getValueById, getMottoById } from '@/lib/heraldry';
+import { getColorById, getElementById, getValueById } from '@/lib/heraldry';
 
 export default function ResultPage() {
   const router = useRouter();
@@ -19,13 +19,14 @@ export default function ResultPage() {
     coatOfArmsConfig,
     blazon,
     generatedImageUrl,
-    presentationUrl,
-    setPresentationUrl,
     resetDesign,
   } = useDesignStore();
 
-  const [isGeneratingPresentation, setIsGeneratingPresentation] = useState(false);
-  const [presentationError, setPresentationError] = useState<string | null>(null);
+  const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+  const [pdfData, setPdfData] = useState<string | null>(null);
+  const [pdfFilename, setPdfFilename] = useState<string>('');
+  const [pdfError, setPdfError] = useState<string | null>(null);
+  const [showPDFPreview, setShowPDFPreview] = useState(false);
 
   if (!coatOfArmsConfig || !familyInfo || !generatedImageUrl) {
     return (
@@ -56,12 +57,12 @@ export default function ResultPage() {
     .map((id) => getValueById(id)?.name.nl)
     .filter(Boolean) || [];
 
-  const handleGeneratePresentation = async () => {
-    setIsGeneratingPresentation(true);
-    setPresentationError(null);
+  const handleGeneratePDF = async () => {
+    setIsGeneratingPDF(true);
+    setPdfError(null);
 
     try {
-      const response = await fetch('/api/presentation', {
+      const response = await fetch('/api/generate-pdf', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -76,18 +77,29 @@ export default function ResultPage() {
 
       const data = await response.json();
 
-      if (data.success && data.presentationUrl) {
-        setPresentationUrl(data.presentationUrl);
-        // Open in new tab
-        window.open(data.presentationUrl, '_blank');
+      if (data.success && data.pdfData) {
+        setPdfData(data.pdfData);
+        setPdfFilename(data.filename);
+        setShowPDFPreview(true);
       } else {
-        setPresentationError(data.error || 'Kon presentatie niet genereren');
+        setPdfError(data.error || 'Kon PDF niet genereren');
       }
     } catch (err) {
-      console.error('Presentation error:', err);
-      setPresentationError('Er is een fout opgetreden');
+      console.error('PDF generation error:', err);
+      setPdfError('Er is een fout opgetreden');
     } finally {
-      setIsGeneratingPresentation(false);
+      setIsGeneratingPDF(false);
+    }
+  };
+
+  const handleDownloadPDF = () => {
+    if (pdfData) {
+      const link = document.createElement('a');
+      link.href = pdfData;
+      link.download = pdfFilename || `wapenschild-${familyInfo?.familyName.toLowerCase()}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
   };
 
@@ -159,35 +171,44 @@ export default function ResultPage() {
                   className="w-full"
                   size="lg"
                 >
-                  Download PNG
+                  Download Wapenschild (PNG)
                 </Button>
 
                 <Button
-                  onClick={handleGeneratePresentation}
-                  disabled={isGeneratingPresentation}
+                  onClick={handleGeneratePDF}
+                  disabled={isGeneratingPDF}
                   variant="outline"
                   className="w-full"
                   size="lg"
                 >
-                  {isGeneratingPresentation
-                    ? 'Presentatie genereren...'
-                    : presentationUrl
-                    ? 'Open Presentatie'
-                    : 'Genereer Presentatie'}
+                  {isGeneratingPDF
+                    ? 'PDF genereren...'
+                    : pdfData
+                    ? 'Bekijk Presentatie PDF'
+                    : 'Genereer Presentatie PDF'}
                 </Button>
 
-                {presentationError && (
-                  <p className="text-sm text-red-600">{presentationError}</p>
+                {pdfError && (
+                  <p className="text-sm text-red-600">{pdfError}</p>
                 )}
 
-                {presentationUrl && (
-                  <Button
-                    onClick={() => window.open(presentationUrl, '_blank')}
-                    variant="link"
-                    className="w-full"
-                  >
-                    Open presentatie in nieuw tabblad
-                  </Button>
+                {pdfData && (
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => setShowPDFPreview(true)}
+                      variant="secondary"
+                      className="flex-1"
+                    >
+                      Bekijk PDF
+                    </Button>
+                    <Button
+                      onClick={handleDownloadPDF}
+                      variant="default"
+                      className="flex-1"
+                    >
+                      Download PDF
+                    </Button>
+                  </div>
                 )}
 
                 <div className="border-t pt-4 mt-4">
@@ -315,6 +336,40 @@ export default function ResultPage() {
           </Button>
         </div>
       </div>
+
+      {/* PDF Preview Modal */}
+      {showPDFPreview && pdfData && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg w-full max-w-4xl h-[90vh] flex flex-col">
+            {/* Header */}
+            <div className="flex items-center justify-between p-4 border-b">
+              <h2 className="text-xl font-bold">
+                Presentatie: Familie {familyInfo.familyName}
+              </h2>
+              <div className="flex gap-2">
+                <Button onClick={handleDownloadPDF} variant="default">
+                  Download PDF
+                </Button>
+                <Button
+                  onClick={() => setShowPDFPreview(false)}
+                  variant="outline"
+                >
+                  Sluiten
+                </Button>
+              </div>
+            </div>
+
+            {/* PDF Viewer */}
+            <div className="flex-1 overflow-hidden">
+              <iframe
+                src={pdfData}
+                className="w-full h-full"
+                title="PDF Preview"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

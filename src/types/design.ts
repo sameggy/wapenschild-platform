@@ -81,6 +81,33 @@ export interface DesignSuggestions {
   }[];
 }
 
+export interface IntegratedRecommendation {
+  id: string;
+  name: string;
+  mainElement: {
+    id: string;
+    name: string;
+    symbolism: string;
+  };
+  fieldColor: {
+    id: string;
+    name: string;
+    hex: string;
+    meaning: string;
+  };
+  chargeColor: {
+    id: string;
+    name: string;
+    hex: string;
+  };
+  chiefElements?: {
+    id: string;
+    name: string;
+  }[];
+  explanation: string;
+  suitabilityScore: number; // 1-10
+}
+
 export type WizardStep =
   | 'family-info'
   | 'values'

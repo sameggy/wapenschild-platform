@@ -93,3 +93,19 @@ export interface CoatOfArmsConfig {
   motto: string;
   mottoTranslation: string;
 }
+
+export type ShieldDivision = 'plain' | 'per-pale' | 'per-fess' | 'per-bend' | 'quarterly' | 'per-chevron';
+
+export interface ShieldProposal {
+  id: string;
+  name: string;
+  description: string;
+  division: ShieldDivision;
+  fieldColor: string;
+  secondaryFieldColor?: string; // For divided shields
+  mainCharge: string;
+  chiefElements: string[];
+  chargeColor: string;
+  blazonPreview: string;
+  reasoning: string;
+}

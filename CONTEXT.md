@@ -1,6 +1,6 @@
 # Wapenschild Platform - Project Context
 
-> Laatst bijgewerkt: 24 januari 2026
+> Laatst bijgewerkt: 24 januari 2026 (v3 - OpenAI + PDF generatie)
 
 ## Project Oorsprong
 
@@ -33,8 +33,8 @@ Een SaaS-platform waar gebruikers hun eigen familiewapen kunnen ontwerpen volgen
 | State | Zustand | 5.0.10 |
 | Forms | React Hook Form + Zod | 7.x / 4.x |
 | Testing | Vitest | 4.0.18 |
-| AI Visualisatie | Gemini API | - |
-| Presentaties | Gamma API | - |
+| AI Visualisatie | OpenAI DALL-E 3 | - |
+| Presentaties | PDFKit (ingebouwd) | - |
 | Database (toekomst) | Supabase | - |
 
 ### Repository
@@ -60,9 +60,11 @@ wapenschild-platform/
 │   │   ├── configurator/       # Live preview en aanpassingen
 │   │   ├── result/             # Eindresultaat met downloads
 │   │   └── api/                # API routes
-│   │       ├── etymology/      # Naam etymologie lookup
-│   │       ├── visualize/      # Gemini API wrapper
-│   │       └── presentation/   # Gamma API wrapper
+│   │       ├── etymology/      # Naam etymologie lookup (Gemini)
+│   │       ├── visualize/      # OpenAI DALL-E 3 wrapper
+│   │       ├── generate-mottos/# AI motto generatie (Gemini)
+│   │       ├── generate-pdf/   # PDF presentatie generatie
+│   │       └── presentation/   # Gamma API wrapper (legacy)
 │   │
 │   ├── components/
 │   │   ├── ui/                 # shadcn/ui componenten
@@ -80,8 +82,9 @@ wapenschild-platform/
 │   │   │   ├── suggestions.ts  # AI suggestie algoritme
 │   │   │   ├── index.ts        # Exports
 │   │   │   └── __tests__/      # Unit tests (35 tests)
-│   │   ├── gemini/             # Gemini API client
-│   │   ├── gamma/              # Gamma API client
+│   │   ├── gemini/             # Gemini API client (etymologie, mottos)
+│   │   ├── openai/             # OpenAI DALL-E 3 client (visualisatie)
+│   │   ├── gamma/              # Gamma API client (legacy)
 │   │   └── utils.ts            # Utility functions (cn)
 │   │
 │   ├── store/
@@ -143,8 +146,11 @@ wapenschild-platform/
 - Bewerkbaar door gebruiker
 
 **Stap 4: Element Selectie**
+- Geïntegreerde aanbevelingen bovenaan (combinatie element + kleur)
 - Tabs: Elementen | Kleuren | Motto
-- AI-gegenereerde suggesties op basis van input
+- AI-gegenereerde suggesties met uitgebreide uitleg waarom elk element past
+- AI-gegenereerde persoonlijke motto's via Gemini API (nieuw)
+- Custom motto invoer mogelijk
 - Tinctuur-regel feedback
 - Alle opties ook handmatig te kiezen
 
@@ -154,6 +160,11 @@ wapenschild-platform/
 - "Genereer Wapenschild" knop
 
 ### ✅ Configurator
+- **Nieuw: 3 complete wapenschild-voorstellen** bij eerste bezoek
+  - Klassiek ontwerp (effen veld)
+  - Gedeeld ontwerp (per fess)
+  - Keper ontwerp (per chevron)
+  - Met visuele preview en heraldische beschrijving
 - Live preview van gegenereerd wapen
 - Regenereer functionaliteit
 - Versie geschiedenis
@@ -162,7 +173,10 @@ wapenschild-platform/
 ### ✅ Results Page
 - Groot wapenschild display
 - PNG download
-- Presentatie generatie (Gamma)
+- **PDF presentatie generatie** (ingebouwd, geen externe dienst)
+  - Multi-pagina PDF met wapen, etymologie, waarden, blazoen
+  - Preview modal binnen het platform
+  - Direct downloadbaar
 - Blazoen in 3 talen
 - Etymologie samenvatting
 - Pro features placeholder (SVG, high-res)
@@ -173,8 +187,9 @@ wapenschild-platform/
 - **Suggestie algoritme**: Combineert etymologie, waarden, beroepen
 
 ### ✅ API Integraties
-- **Gemini API**: Image generatie met gedetailleerde prompts
-- **Gamma API**: Presentatie generatie (10 slides, 16:9)
+- **OpenAI DALL-E 3**: Image generatie met gedetailleerde heraldische prompts
+- **Gemini API**: Etymologie analyse en motto generatie
+- **PDFKit**: Ingebouwde PDF presentatie generatie (vervangt Gamma)
 
 ### ✅ Tests
 - 35 unit tests voor heraldiek logica
@@ -226,10 +241,13 @@ integrity, loyalty, service, humility, wisdom, courage, perseverance, innovation
 ```env
 # .env.local (NIET committen)
 
-# Gemini API
+# OpenAI API (DALL-E 3 voor visualisatie)
+OPENAI_API_KEY=sk-proj-...
+
+# Gemini API (voor etymologie en motto's)
 GEMINI_API_KEY=AIzaSy...
 
-# Gamma API
+# Gamma API (legacy, niet meer gebruikt)
 GAMMA_API_KEY=sk-gamma-...
 
 # Supabase (toekomst)
@@ -281,12 +299,68 @@ npm run lint          # ESLint
 
 ---
 
+## Recente Updates (24 jan 2026 - v3)
+
+### OpenAI Integratie & PDF Generatie
+
+1. **OpenAI DALL-E 3 voor visualisatie**:
+   - Vervangt Gemini API voor image generatie (rate limits)
+   - Betere heraldische stijl en consistentie
+   - Base64 image response voor directe weergave
+
+2. **Ingebouwde PDF presentatie**:
+   - Vervangt Gamma API volledig
+   - Multi-pagina PDF met:
+     - Titelpagina met wapenschild en motto
+     - Etymologie sectie
+     - Kernwaarden
+     - Schild details (kleuren, elementen, symboliek)
+     - Heraldische beschrijving (NL/EN/FR)
+     - Afsluitingspagina
+   - Preview modal binnen het platform
+   - Direct downloadbaar als PDF
+
+3. **Nieuwe bestanden**:
+   - `src/lib/openai/client.ts` - OpenAI DALL-E 3 client
+   - `src/app/api/generate-pdf/route.ts` - PDF generatie met PDFKit
+
+4. **Updated configuratie**:
+   - `next.config.ts` - PDFKit serverExternalPackages
+
+### Eerdere Updates (24 jan - avond)
+
+1. **Gemini API Fix**: `responseMimeType: 'image/png'` verwijderd (was niet geldig)
+
+2. **Etymology tekst verbeterd**: "niet in onze database gevonden" vervangen door vriendelijkere tekst die niet naar een database verwijst
+
+3. **AI-gegenereerde motto's**: Nieuwe `/api/generate-mottos` endpoint die Gemini gebruikt om 3 unieke, persoonlijke motto's te genereren op basis van familienaam, etymologie en waarden
+
+4. **Geïntegreerde ontwerp-aanbevelingen**: Stap 4 toont nu gecombineerde element + kleur suggesties met uitgebreide uitleg waarom elk element past bij de familie
+
+5. **3 Complete wapenschild-voorstellen in configurator**:
+   - Bij eerste bezoek worden 3 verschillende ontwerpen getoond
+   - Verschillende schildindelingen (plain, per-fess, per-chevron)
+   - Visuele preview met kleuren
+   - Heraldische beschrijving (blazoen preview)
+   - Uitleg waarom elk ontwerp past
+
+### Nieuwe Types:
+- `IntegratedRecommendation` - Voor gecombineerde element/kleur aanbevelingen
+- `ShieldProposal` - Voor complete wapenschild-voorstellen
+- `ShieldDivision` - Schildindelingen (plain, per-pale, per-fess, etc.)
+
+### Nieuwe Functies:
+- `generateIntegratedRecommendations()` - Maakt gecombineerde aanbevelingen
+- `generateShieldProposals()` - Genereert 3 complete ontwerpen
+
+---
+
 ## Bekende Beperkingen
 
-1. **Gemini API Image Generation**: Kan inconsistent zijn in heraldische stijl
-2. **Gamma API**: Vereist actieve API key, geen fallback
-3. **Etymologie**: Beperkte database, veel namen vallen terug op generiek antwoord
-4. **Geen persistentie**: Alles in localStorage, verloren bij clear
+1. **OpenAI DALL-E 3**: Kan soms afwijken van strikte heraldische stijl
+2. **Etymologie**: Beperkte bekende namen, veel vallen terug op AI-analyse
+3. **Geen persistentie**: Alles in localStorage, verloren bij clear
+4. **PDF**: Basis styling, geen complexe heraldische illustraties in PDF
 
 ---
 

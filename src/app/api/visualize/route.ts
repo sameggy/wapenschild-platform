@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type { VisualizeRequest, VisualizeResponse } from '@/types/api';
-import { generateWithImagen } from '@/lib/gemini/client';
+import { generateCoatOfArmsImage } from '@/lib/openai/client';
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,8 +14,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Try to generate with Imagen first, falls back to Gemini Flash
-    const result = await generateWithImagen(config, blazon);
+    // Generate with OpenAI DALL-E 3
+    const result = await generateCoatOfArmsImage(config, blazon);
 
     if (result.success && result.imageUrl) {
       return NextResponse.json<VisualizeResponse>({

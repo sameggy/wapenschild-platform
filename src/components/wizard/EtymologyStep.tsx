@@ -47,8 +47,8 @@ export function EtymologyStep() {
       } else {
         // Fallback etymology
         const fallback: Etymology = {
-          meaning: `De oorsprong en betekenis van "${familyInfo.familyName}" kon niet automatisch worden bepaald.`,
-          language: 'onbekend',
+          meaning: `De etymologie van "${familyInfo.familyName}" is uniek en niet in onze naslagwerken gevonden. Dit komt vaak voor bij regionale of historische familienamen. U kunt hieronder zelf de betekenis toevoegen.`,
+          language: 'Onbekend',
           suggestedElements: [],
         };
         setLocalEtymology(fallback);
@@ -58,8 +58,8 @@ export function EtymologyStep() {
       console.error('Etymology fetch error:', error);
       // Fallback
       const fallback: Etymology = {
-        meaning: `De naam "${familyInfo.familyName}" heeft mogelijk regionale of historische wortels.`,
-        language: 'onbekend',
+        meaning: `De naam "${familyInfo.familyName}" heeft vermoedelijk regionale of historische wortels. U kunt hieronder de betekenis zelf invullen.`,
+        language: 'Onbekend',
         suggestedElements: [],
       };
       setLocalEtymology(fallback);

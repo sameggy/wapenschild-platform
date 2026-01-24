@@ -8,13 +8,24 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useDesignStore } from '@/store/designStore';
-import { getColorById, getElementById, COLORS, ELEMENTS, getValidChargeColors } from '@/lib/heraldry';
+import {
+  getColorById,
+  getElementById,
+  COLORS,
+  ELEMENTS,
+  getValidChargeColors,
+  generateShieldProposals,
+} from '@/lib/heraldry';
 import { cn } from '@/lib/utils';
+import type { ShieldProposal } from '@/types/heraldry';
 
 export default function ConfiguratorPage() {
   const router = useRouter();
   const {
     familyInfo,
+    values,
+    etymology,
+    elementSelection,
     coatOfArmsConfig,
     blazon,
     generatedImageUrl,
@@ -26,16 +37,37 @@ export default function ConfiguratorPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [imageHistory, setImageHistory] = useState<string[]>([]);
+  const [proposals, setProposals] = useState<ShieldProposal[]>([]);
+  const [selectedProposal, setSelectedProposal] = useState<string | null>(null);
+  const [hasChosenProposal, setHasChosenProposal] = useState(false);
 
   // Local config state for adjustments
   const [localConfig, setLocalConfig] = useState(coatOfArmsConfig);
 
-  // Generate image on mount if not already generated
+  // Generate proposals on mount
   useEffect(() => {
-    if (!generatedImageUrl && coatOfArmsConfig && blazon) {
+    if (familyInfo && values && etymology) {
+      const generatedProposals = generateShieldProposals({
+        familyName: familyInfo.familyName,
+        etymology,
+        selectedValues: values.selectedValues,
+        professions: values.professions,
+      });
+      setProposals(generatedProposals);
+
+      // If we already have a config, we've chosen before
+      if (coatOfArmsConfig) {
+        setHasChosenProposal(true);
+      }
+    }
+  }, [familyInfo, values, etymology]);
+
+  // Generate image when proposal is confirmed
+  useEffect(() => {
+    if (hasChosenProposal && !generatedImageUrl && coatOfArmsConfig && blazon) {
       generateImage();
     }
-  }, []);
+  }, [hasChosenProposal]);
 
   const generateImage = async () => {
     if (!localConfig || !blazon) return;
@@ -97,10 +129,42 @@ export default function ConfiguratorPage() {
     router.push('/wizard/step-5');
   };
 
+  const handleSelectProposal = (proposal: ShieldProposal) => {
+    setSelectedProposal(proposal.id);
+
+    // Update local config based on proposal
+    const newConfig = {
+      ...localConfig,
+      shieldShape: proposal.division === 'plain' ? 'french' : `french-${proposal.division}`,
+      fieldColor: proposal.fieldColor,
+      mainCharge: proposal.mainCharge,
+      chiefElements: proposal.chiefElements,
+      mantlingColors: [proposal.fieldColor, proposal.chargeColor] as [string, string],
+    };
+    setLocalConfig(newConfig as typeof coatOfArmsConfig);
+  };
+
+  const handleConfirmProposal = () => {
+    if (!selectedProposal || !localConfig) return;
+
+    const selectedProp = proposals.find(p => p.id === selectedProposal);
+    if (selectedProp) {
+      setCoatOfArmsConfig({
+        ...localConfig,
+        shieldShape: selectedProp.division === 'plain' ? 'french' : `french-${selectedProp.division}`,
+        fieldColor: selectedProp.fieldColor,
+        mainCharge: selectedProp.mainCharge,
+        chiefElements: selectedProp.chiefElements,
+        mantlingColors: [selectedProp.fieldColor, selectedProp.chargeColor],
+      });
+    }
+    setHasChosenProposal(true);
+  };
+
   const fieldColor = localConfig ? getColorById(localConfig.fieldColor) : null;
   const mainCharge = localConfig ? getElementById(localConfig.mainCharge) : null;
 
-  if (!coatOfArmsConfig || !familyInfo) {
+  if (!familyInfo) {
     return (
       <div className="container mx-auto px-4 py-8">
         <Card className="max-w-md mx-auto">
@@ -113,6 +177,171 @@ export default function ConfiguratorPage() {
             </Button>
           </CardContent>
         </Card>
+      </div>
+    );
+  }
+
+  // Show proposal selection if not yet chosen
+  if (!hasChosenProposal && proposals.length > 0) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-bold">Kies uw wapenschild ontwerp</h1>
+            <p className="text-gray-600 mt-2">
+              Wij hebben 3 ontwerpen voor familie {familyInfo.familyName} samengesteld. Kies het ontwerp dat het beste bij u past.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6 mb-8">
+            {proposals.map((proposal) => {
+              const fieldColor = getColorById(proposal.fieldColor);
+              const chargeColor = getColorById(proposal.chargeColor);
+              const mainElement = getElementById(proposal.mainCharge);
+              const secondaryFieldColor = proposal.secondaryFieldColor ? getColorById(proposal.secondaryFieldColor) : null;
+
+              return (
+                <Card
+                  key={proposal.id}
+                  className={cn(
+                    'cursor-pointer transition-all hover:shadow-lg',
+                    selectedProposal === proposal.id
+                      ? 'ring-2 ring-green-500 border-green-500'
+                      : 'hover:border-green-300'
+                  )}
+                  onClick={() => handleSelectProposal(proposal)}
+                >
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-lg flex items-center justify-between">
+                      {proposal.name}
+                      {selectedProposal === proposal.id && (
+                        <Badge className="bg-green-500">Geselecteerd</Badge>
+                      )}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {/* Visual Preview */}
+                    <div className="aspect-[3/4] rounded-lg border-2 overflow-hidden relative">
+                      {/* Shield shape visualization */}
+                      {proposal.division === 'plain' ? (
+                        <div
+                          className="w-full h-full flex items-center justify-center"
+                          style={{ backgroundColor: fieldColor?.hex || '#ccc' }}
+                        >
+                          <div
+                            className="w-16 h-16 rounded-full border-4"
+                            style={{
+                              backgroundColor: chargeColor?.hex || '#fff',
+                              borderColor: chargeColor?.hex || '#fff',
+                            }}
+                          />
+                        </div>
+                      ) : proposal.division === 'per-fess' ? (
+                        <div className="w-full h-full flex flex-col">
+                          <div
+                            className="flex-1 flex items-end justify-center pb-2"
+                            style={{ backgroundColor: fieldColor?.hex || '#ccc' }}
+                          />
+                          <div
+                            className="flex-1 flex items-start justify-center pt-2"
+                            style={{ backgroundColor: secondaryFieldColor?.hex || '#fff' }}
+                          />
+                          <div
+                            className="absolute inset-0 flex items-center justify-center"
+                          >
+                            <div
+                              className="w-16 h-16 rounded-full border-4"
+                              style={{
+                                backgroundColor: chargeColor?.hex || '#fff',
+                                borderColor: chargeColor?.hex || '#fff',
+                              }}
+                            />
+                          </div>
+                        </div>
+                      ) : proposal.division === 'per-chevron' ? (
+                        <div className="w-full h-full relative">
+                          <div
+                            className="absolute inset-0"
+                            style={{ backgroundColor: fieldColor?.hex || '#ccc' }}
+                          />
+                          <div
+                            className="absolute bottom-0 left-0 right-0 h-1/2"
+                            style={{
+                              backgroundColor: secondaryFieldColor?.hex || '#fff',
+                              clipPath: 'polygon(50% 0%, 100% 100%, 0% 100%)',
+                            }}
+                          />
+                          <div
+                            className="absolute inset-0 flex items-center justify-center"
+                          >
+                            <div
+                              className="w-12 h-12 rounded-full"
+                              style={{ backgroundColor: chargeColor?.hex || '#fff' }}
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <div
+                          className="w-full h-full flex items-center justify-center"
+                          style={{ backgroundColor: fieldColor?.hex || '#ccc' }}
+                        >
+                          <div
+                            className="w-12 h-12 rounded-full"
+                            style={{ backgroundColor: chargeColor?.hex || '#fff' }}
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Description */}
+                    <p className="text-sm text-gray-600">{proposal.description}</p>
+
+                    {/* Elements */}
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <div
+                          className="w-4 h-4 rounded border"
+                          style={{ backgroundColor: fieldColor?.hex }}
+                        />
+                        <span className="text-sm">{fieldColor?.name.nl} veld</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium">{mainElement?.name.nl}</span>
+                        <span className="text-xs text-gray-500">({mainElement?.symbolism.nl})</span>
+                      </div>
+                    </div>
+
+                    {/* Blazon Preview */}
+                    <div className="bg-gray-50 rounded p-2">
+                      <p className="text-xs text-gray-500 mb-1">Heraldische beschrijving:</p>
+                      <p className="text-sm italic">{proposal.blazonPreview}</p>
+                    </div>
+
+                    {/* Reasoning */}
+                    <div className="text-xs text-blue-600 bg-blue-50 rounded p-2">
+                      {proposal.reasoning}
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex justify-between">
+            <Button variant="outline" onClick={handleBack}>
+              Terug naar wizard
+            </Button>
+            <Button
+              onClick={handleConfirmProposal}
+              disabled={!selectedProposal}
+              size="lg"
+              className="bg-green-600 hover:bg-green-700"
+            >
+              {selectedProposal ? 'Dit ontwerp kiezen en genereren' : 'Selecteer eerst een ontwerp'}
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }

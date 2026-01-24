@@ -91,7 +91,6 @@ export async function generateCoatOfArmsImage(
         ],
         generationConfig: {
           responseModalities: ['image', 'text'],
-          responseMimeType: 'image/png',
         },
       }),
     });
@@ -99,6 +98,15 @@ export async function generateCoatOfArmsImage(
     if (!response.ok) {
       const errorText = await response.text();
       console.error('Gemini API error:', errorText);
+
+      // Handle rate limiting specifically
+      if (response.status === 429) {
+        return {
+          success: false,
+          error: 'API quota tijdelijk bereikt. Wacht 1 minuut en probeer opnieuw.'
+        };
+      }
+
       return { success: false, error: `API request failed: ${response.status}` };
     }
 

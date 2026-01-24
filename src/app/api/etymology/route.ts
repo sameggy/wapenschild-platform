@@ -117,9 +117,9 @@ function analyzeEtymology(familyName: string, originCountry?: string): Etymology
 
   // Default fallback - analyze the name components
   const etymology: Etymology = {
-    meaning: `De oorsprong van de naam "${familyName}" is niet in onze database gevonden. ` +
-      'Dit kan een regionale of zeldzame naam zijn. ' +
-      'U kunt de betekenis handmatig aanpassen in de volgende stap.',
+    meaning: `De etymologie van "${familyName}" kon niet automatisch worden bepaald. ` +
+      'Dit is gebruikelijk voor unieke of regionale familienamen. ' +
+      'Geen zorgen - u kunt hieronder zelf de betekenis invullen of onze suggesties verfijnen.',
     language: 'Onbekend',
     suggestedElements: [],
   };
