@@ -1,0 +1,107 @@
+[
+  {
+    "id": "azure",
+    "name": {
+      "nl": "Azuur",
+      "en": "Azure",
+      "fr": "Azur"
+    },
+    "heraldic": "azure",
+    "hex": "#0066B3",
+    "meaning": {
+      "nl": "Trouw, loyaliteit, waarheid, integriteit",
+      "en": "Loyalty, truth, integrity, faithfulness"
+    },
+    "isMetal": false
+  },
+  {
+    "id": "gules",
+    "name": {
+      "nl": "Keel",
+      "en": "Gules",
+      "fr": "Gueules"
+    },
+    "heraldic": "gules",
+    "hex": "#C41E3A",
+    "meaning": {
+      "nl": "Moed, strijdlust, kracht, passie",
+      "en": "Courage, warrior, strength, passion"
+    },
+    "isMetal": false
+  },
+  {
+    "id": "vert",
+    "name": {
+      "nl": "Sinopel",
+      "en": "Vert",
+      "fr": "Sinople"
+    },
+    "heraldic": "vert",
+    "hex": "#228B22",
+    "meaning": {
+      "nl": "Hoop, vreugde, natuur, groei",
+      "en": "Hope, joy, nature, growth"
+    },
+    "isMetal": false
+  },
+  {
+    "id": "sable",
+    "name": {
+      "nl": "Sabel",
+      "en": "Sable",
+      "fr": "Sable"
+    },
+    "heraldic": "sable",
+    "hex": "#000000",
+    "meaning": {
+      "nl": "Wijsheid, standvastigheid, rouw, ernst",
+      "en": "Wisdom, constancy, grief, seriousness"
+    },
+    "isMetal": false
+  },
+  {
+    "id": "purpure",
+    "name": {
+      "nl": "Purper",
+      "en": "Purpure",
+      "fr": "Pourpre"
+    },
+    "heraldic": "purpure",
+    "hex": "#800080",
+    "meaning": {
+      "nl": "Koninklijkheid, rechtvaardigheid, soevereiniteit",
+      "en": "Royalty, justice, sovereignty"
+    },
+    "isMetal": false
+  },
+  {
+    "id": "or",
+    "name": {
+      "nl": "Goud",
+      "en": "Or",
+      "fr": "Or"
+    },
+    "heraldic": "or",
+    "hex": "#FFD700",
+    "meaning": {
+      "nl": "Wijsheid, edelheid, rijkdom, aspiratie",
+      "en": "Wisdom, nobility, wealth, aspiration"
+    },
+    "isMetal": true
+  },
+  {
+    "id": "argent",
+    "name": {
+      "nl": "Zilver",
+      "en": "Argent",
+      "fr": "Argent"
+    },
+    "heraldic": "argent",
+    "hex": "#FFFFFF",
+    "meaning": {
+      "nl": "Zuiverheid, bescheidenheid, vrede, oprechtheid",
+      "en": "Purity, humility, peace, sincerity"
+    },
+    "isMetal": true
+  }
+]

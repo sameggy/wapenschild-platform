@@ -1,0 +1,197 @@
+[
+  {
+    "id": "levando-alios",
+    "latin": "Levando Alios Ascendimus",
+    "translation": {
+      "nl": "Door anderen op te tillen, stijgen wij",
+      "en": "By lifting others, we rise"
+    },
+    "meaning": {
+      "nl": "Succes komt door anderen te helpen groeien",
+      "en": "Success comes from helping others grow"
+    },
+    "themes": ["service", "humility", "family", "compassion"]
+  },
+  {
+    "id": "integritas-vera",
+    "latin": "Integritas Vera Sapientia",
+    "translation": {
+      "nl": "Integriteit is ware wijsheid",
+      "en": "Integrity is true wisdom"
+    },
+    "meaning": {
+      "nl": "Echte wijsheid ligt in eerlijk en oprecht handelen",
+      "en": "True wisdom lies in honest and sincere action"
+    },
+    "themes": ["integrity", "wisdom"]
+  },
+  {
+    "id": "fide-et-fortitudine",
+    "latin": "Fide et Fortitudine",
+    "translation": {
+      "nl": "Met geloof en moed",
+      "en": "With faith and courage"
+    },
+    "meaning": {
+      "nl": "Kracht komt uit overtuiging en dapperheid",
+      "en": "Strength comes from conviction and bravery"
+    },
+    "themes": ["faith", "courage"]
+  },
+  {
+    "id": "semper-fidelis",
+    "latin": "Semper Fidelis",
+    "translation": {
+      "nl": "Altijd trouw",
+      "en": "Always faithful"
+    },
+    "meaning": {
+      "nl": "Onwankelbare loyaliteit aan principes en geliefden",
+      "en": "Unwavering loyalty to principles and loved ones"
+    },
+    "themes": ["loyalty", "family", "honor"]
+  },
+  {
+    "id": "per-aspera",
+    "latin": "Per Aspera ad Astra",
+    "translation": {
+      "nl": "Door moeilijkheden naar de sterren",
+      "en": "Through hardships to the stars"
+    },
+    "meaning": {
+      "nl": "Uitdagingen leiden tot grotere hoogten",
+      "en": "Challenges lead to greater heights"
+    },
+    "themes": ["perseverance", "courage", "innovation"]
+  },
+  {
+    "id": "veritas-vincit",
+    "latin": "Veritas Vincit",
+    "translation": {
+      "nl": "De waarheid overwint",
+      "en": "Truth conquers"
+    },
+    "meaning": {
+      "nl": "Eerlijkheid en waarheid zullen altijd zegevieren",
+      "en": "Honesty and truth will always prevail"
+    },
+    "themes": ["integrity", "justice"]
+  },
+  {
+    "id": "dum-spiro-spero",
+    "latin": "Dum Spiro Spero",
+    "translation": {
+      "nl": "Zolang ik adem, hoop ik",
+      "en": "While I breathe, I hope"
+    },
+    "meaning": {
+      "nl": "Hoop blijft bestaan zolang er leven is",
+      "en": "Hope persists as long as there is life"
+    },
+    "themes": ["faith", "perseverance", "growth"]
+  },
+  {
+    "id": "virtute-non-vi",
+    "latin": "Virtute Non Vi",
+    "translation": {
+      "nl": "Door deugd, niet door geweld",
+      "en": "By virtue, not by force"
+    },
+    "meaning": {
+      "nl": "Ware kracht komt uit karakter, niet uit macht",
+      "en": "True strength comes from character, not power"
+    },
+    "themes": ["integrity", "wisdom", "justice"]
+  },
+  {
+    "id": "non-sibi-sed-omnibus",
+    "latin": "Non Sibi Sed Omnibus",
+    "translation": {
+      "nl": "Niet voor zichzelf, maar voor allen",
+      "en": "Not for self, but for all"
+    },
+    "meaning": {
+      "nl": "Leven in dienst van de gemeenschap",
+      "en": "Living in service to the community"
+    },
+    "themes": ["service", "humility", "compassion"]
+  },
+  {
+    "id": "fortis-in-arduis",
+    "latin": "Fortis in Arduis",
+    "translation": {
+      "nl": "Sterk in moeilijkheden",
+      "en": "Strong in difficulties"
+    },
+    "meaning": {
+      "nl": "Kracht tonen wanneer het moeilijk wordt",
+      "en": "Showing strength when things get tough"
+    },
+    "themes": ["courage", "perseverance", "stability"]
+  },
+  {
+    "id": "crescit-eundo",
+    "latin": "Crescit Eundo",
+    "translation": {
+      "nl": "Het groeit naarmate het vordert",
+      "en": "It grows as it goes"
+    },
+    "meaning": {
+      "nl": "Voortdurende groei door actie",
+      "en": "Continuous growth through action"
+    },
+    "themes": ["growth", "innovation", "perseverance"]
+  },
+  {
+    "id": "sapere-aude",
+    "latin": "Sapere Aude",
+    "translation": {
+      "nl": "Durf te weten",
+      "en": "Dare to know"
+    },
+    "meaning": {
+      "nl": "Moedig zoeken naar kennis en waarheid",
+      "en": "Courageously seeking knowledge and truth"
+    },
+    "themes": ["wisdom", "courage", "innovation"]
+  },
+  {
+    "id": "familia-ante-omnia",
+    "latin": "Familia Ante Omnia",
+    "translation": {
+      "nl": "Familie boven alles",
+      "en": "Family above all"
+    },
+    "meaning": {
+      "nl": "De familie staat centraal in alle beslissingen",
+      "en": "Family is central to all decisions"
+    },
+    "themes": ["family", "loyalty"]
+  },
+  {
+    "id": "labor-omnia-vincit",
+    "latin": "Labor Omnia Vincit",
+    "translation": {
+      "nl": "Arbeid overwint alles",
+      "en": "Work conquers all"
+    },
+    "meaning": {
+      "nl": "Hard werken leidt tot succes",
+      "en": "Hard work leads to success"
+    },
+    "themes": ["perseverance", "stability"]
+  },
+  {
+    "id": "lucem-sequimur",
+    "latin": "Lucem Sequimur",
+    "translation": {
+      "nl": "Wij volgen het licht",
+      "en": "We follow the light"
+    },
+    "meaning": {
+      "nl": "Streven naar kennis en waarheid",
+      "en": "Striving for knowledge and truth"
+    },
+    "themes": ["faith", "wisdom", "innovation"]
+  }
+]
