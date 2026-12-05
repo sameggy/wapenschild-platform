@@ -11,6 +11,7 @@ import {
   extractJsonFromText,
   isClicheMotto,
   isOpenRouterConfigured,
+  requestOpenRouterJson,
 } from '@/lib/ai';
 import { analyzeSurnameEtymology } from '@/lib/heraldry/etymology';
 import {
@@ -315,6 +316,7 @@ describe('Hybrid API Routes (Fallback Safety, OpenRouter Parsing & Checkout Inte
     expect(localRes.status).toBe(200);
     const localJson = await localRes.json();
     expect(localJson.source).toBe('local');
+    expect(localJson.fallbackReason).toBe('unconfigured');
     expect(localJson.mottos).toHaveLength(3);
     expect(
       localJson.mottos.some(
@@ -398,7 +400,81 @@ describe('Hybrid API Routes (Fallback Safety, OpenRouter Parsing & Checkout Inte
     expect(localRes.status).toBe(200);
     const localJson = await localRes.json();
     expect(localJson.source).toBe('local');
+    expect(localJson.fallbackReason).toBe('unconfigured');
     expect(localJson.dossier.familyName).toBe(DEFAULT_CREST_CONFIG.familyName);
+  });
+
+  it('requestOpenRouterJson raises max_tokens >= 3000, retries 400 without response_format, and falls back across models on 404', async () => {
+    process.env.OPENROUTER_API_KEY = 'test-key-never-logged';
+    process.env.OPENROUTER_MODEL = 'google/gemini-2.5-flash';
+
+    const calls: Array<Record<string, unknown>> = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+      const parsedBody = JSON.parse(String(init?.body ?? '{}')) as Record<
+        string,
+        unknown
+      >;
+      calls.push(parsedBody);
+
+      // 1st call: deprecated primary model returns HTTP 404 -> falls back to next model
+      if (calls.length === 1) {
+        return new Response(JSON.stringify({ error: { code: 404 } }), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      // 2nd call: fallback model rejects response_format with HTTP 400 -> retries same model without response_format
+      if (calls.length === 2) {
+        return new Response(JSON.stringify({ error: { code: 400 } }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      // 3rd call: same fallback model succeeds without response_format
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: '{"ok": true}' } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    });
+
+    const result = await requestOpenRouterJson<{ ok: boolean }>({
+      messages: [{ role: 'user', content: 'Return JSON' }],
+      maxTokens: 550,
+    });
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data).toEqual({ ok: true });
+      expect(result.model).toBe('google/gemini-3.5-flash-lite');
+    }
+    expect(calls).toHaveLength(3);
+    expect(calls[0].model).toBe('google/gemini-2.5-flash');
+    expect(calls[0].max_tokens).toBe(3000);
+    expect(calls[0].response_format).toEqual({ type: 'json_object' });
+    expect(calls[1].model).toBe('google/gemini-3.5-flash-lite');
+    expect(calls[1].response_format).toEqual({ type: 'json_object' });
+    expect(calls[2].model).toBe('google/gemini-3.5-flash-lite');
+    expect(calls[2].response_format).toBeUndefined();
+  });
+
+  it('POST /api/ai/etymology returns non-secret fallbackReason when OpenRouter fails', async () => {
+    process.env.OPENROUTER_API_KEY = 'test-key-never-logged';
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ error: { code: 503 } }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+
+    const res = await etymologyPost(
+      jsonRequest({ familyName: 'Schelfhout', locale: 'nl' })
+    );
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.source).toBe('local');
+    expect(json.fallbackReason).toBe('http_error');
   });
 
   it('POST /api/ai/illustrate crafts faithful heraldic prompt and handles unavailable + success modes gracefully', async () => {

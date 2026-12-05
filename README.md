@@ -48,7 +48,7 @@ Configure these in `.env.local` (local) or in your **Vercel Project Settings →
 | Variable | Required | Description |
 | --- | --- | --- |
 | `OPENROUTER_API_KEY` | Optional | Enables live OpenRouter AI etymology, mottos, dossier enrichment, and illustrated edition. Falls back cleanly to local engine when omitted. |
-| `OPENROUTER_MODEL` | Optional | OpenRouter text model ID (default: `google/gemini-2.5-flash`). |
+| `OPENROUTER_MODEL` | Optional | OpenRouter text model ID (default: `google/gemini-3.5-flash-lite`, with automatic fallback models). |
 | `OPENROUTER_IMAGE_MODEL` | Optional | OpenRouter image model ID for Illustrated Edition (default: `google/gemini-2.5-flash-image-preview`). |
 | `NEXT_PUBLIC_SITE_URL` | Optional | Canonical public URL for metadata, OpenRouter `HTTP-Referer`, and Stripe return URLs. |
 | `STRIPE_SECRET_KEY` | Optional | Enables live Stripe Checkout sessions in `/api/checkout` (preview mode if omitted). |

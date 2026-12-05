@@ -115,13 +115,16 @@ function ShowcaseTile({
         </Link>
 
         {supportsIllustration && (
-          <div className="absolute right-2.5 bottom-2.5 inline-flex rounded-[4px] border border-[#E5E7EB] bg-white/95 p-0.5 shadow-xs backdrop-blur-xs">
+          <div className="absolute right-3 bottom-3 z-10 inline-flex items-center gap-0.5 rounded-[6px] border border-[#E5E7EB]/90 bg-white/90 p-1 shadow-sm backdrop-blur-sm">
             <button
               type="button"
-              onClick={() => setPreferVectorPoster(false)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setPreferVectorPoster(false);
+              }}
               aria-pressed={showIllustrated}
               className={cn(
-                'rounded-[3px] px-2 py-0.5 text-[10px] font-medium transition-colors',
+                'rounded-[4px] px-2 py-0.5 text-[10px] font-medium transition-colors',
                 showIllustrated
                   ? 'bg-[#264B96] text-white'
                   : 'text-[#4B5563] hover:text-[#111827]'
@@ -131,10 +134,13 @@ function ShowcaseTile({
             </button>
             <button
               type="button"
-              onClick={() => setPreferVectorPoster(true)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setPreferVectorPoster(true);
+              }}
               aria-pressed={!showIllustrated}
               className={cn(
-                'rounded-[3px] px-2 py-0.5 text-[10px] font-medium transition-colors',
+                'rounded-[4px] px-2 py-0.5 text-[10px] font-medium transition-colors',
                 !showIllustrated
                   ? 'bg-[#264B96] text-white'
                   : 'text-[#4B5563] hover:text-[#111827]'

@@ -54,6 +54,7 @@ export async function POST(request: Request) {
       dossier: baseDossier,
       overrides: null,
       source: 'local' as const,
+      fallbackReason: 'unconfigured' as const,
     });
   }
 
@@ -124,6 +125,7 @@ export async function POST(request: Request) {
       dossier: baseDossier,
       overrides: null,
       source: 'local' as const,
+      fallbackReason: aiResult.reason,
     });
   }
 

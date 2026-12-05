@@ -76,6 +76,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       mottos: localMottos,
       source: 'local' as const,
+      fallbackReason: 'unconfigured' as const,
     });
   }
 
@@ -146,6 +147,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       mottos: localMottos,
       source: 'local' as const,
+      fallbackReason: aiResult.reason,
     });
   }
 
@@ -223,6 +225,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       mottos: localMottos,
       source: 'local' as const,
+      fallbackReason: 'filtered_empty' as const,
     });
   }
 

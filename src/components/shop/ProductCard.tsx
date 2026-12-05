@@ -112,7 +112,7 @@ export function ProductCard({
           className="h-full"
         />
         {supportsIllustration && (
-          <div className="absolute right-3 bottom-3 inline-flex rounded-[5px] border border-[#E5E7EB] bg-white/95 p-0.5 shadow-xs backdrop-blur-xs">
+          <div className="absolute right-3 bottom-3 z-10 inline-flex items-center gap-0.5 rounded-[6px] border border-[#E5E7EB]/90 bg-white/90 p-1 shadow-sm backdrop-blur-sm">
             <button
               type="button"
               onClick={() => setPreferVectorPoster(false)}

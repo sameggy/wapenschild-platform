@@ -1,5 +1,11 @@
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const DEFAULT_OPENROUTER_MODEL = 'google/gemini-2.5-flash';
+const DEFAULT_OPENROUTER_MODEL = 'google/gemini-3.5-flash-lite';
+const FALLBACK_OPENROUTER_MODELS = [
+  'google/gemini-3.5-flash-lite',
+  'google/gemini-3.1-flash-lite',
+  'google/gemini-2.5-flash-lite',
+  'openai/gpt-4o-mini',
+];
 const DEFAULT_OPENROUTER_IMAGE_MODEL = 'google/gemini-2.5-flash-image-preview';
 const FALLBACK_OPENROUTER_IMAGE_MODELS = ['google/gemini-2.5-flash-image'];
 const DEFAULT_SITE_URL = 'https://armorial.vercel.app';
@@ -60,6 +66,17 @@ function getApiKey(): string {
 export function getOpenRouterModel(override?: string): string {
   const chosen = override?.trim() || process.env.OPENROUTER_MODEL?.trim();
   return chosen || DEFAULT_OPENROUTER_MODEL;
+}
+
+export function getOpenRouterModels(override?: string): string[] {
+  const primary = getOpenRouterModel(override);
+  const models = [primary];
+  for (const fallback of FALLBACK_OPENROUTER_MODELS) {
+    if (!models.includes(fallback)) {
+      models.push(fallback);
+    }
+  }
+  return models;
 }
 
 export function getOpenRouterImageModels(): string[] {
@@ -246,7 +263,7 @@ export async function requestOpenRouterJson<T = unknown>(
     return { ok: false, reason: 'unconfigured' };
   }
 
-  const model = getOpenRouterModel(req.model);
+  const models = getOpenRouterModels(req.model);
 
   if (req.cacheKey) {
     const cached = getCached<T>(req.cacheKey);
@@ -260,89 +277,127 @@ export async function requestOpenRouterJson<T = unknown>(
     }
   }
 
-  const controller = new AbortController();
-  const timeoutMs = req.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() || DEFAULT_SITE_URL;
+  const effectiveMaxTokens = Math.max(req.maxTokens ?? 3000, 3000);
+  const totalTimeoutMs = req.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const deadline = Date.now() + totalTimeoutMs;
+  let lastFailure: Extract<OpenRouterJsonResult<T>, { ok: false }> = {
+    ok: false,
+    reason: 'http_error',
+  };
 
-  try {
-    const siteUrl =
-      process.env.NEXT_PUBLIC_SITE_URL?.trim() || DEFAULT_SITE_URL;
+  for (const model of models) {
+    const remainingBeforeModel = deadline - Date.now();
+    if (remainingBeforeModel <= 250) {
+      return { ok: false, reason: 'timeout' };
+    }
 
-    const response = await fetch(OPENROUTER_API_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': siteUrl,
-        'X-Title': 'Armorial',
-      },
-      body: JSON.stringify({
+    const sendRequest = async (
+      includeResponseFormat: boolean
+    ): Promise<Response> => {
+      const controller = new AbortController();
+      const attemptTimeout = Math.max(deadline - Date.now(), 250);
+      const timer = setTimeout(() => controller.abort(), attemptTimeout);
+
+      const payloadBody: Record<string, unknown> = {
         model,
         messages: req.messages,
         temperature: req.temperature ?? 0.5,
-        max_tokens: req.maxTokens ?? 1200,
-        response_format: { type: 'json_object' },
-      }),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      return {
-        ok: false,
-        reason: 'http_error',
-        status: response.status,
+        max_tokens: effectiveMaxTokens,
       };
-    }
+      if (includeResponseFormat) {
+        payloadBody.response_format = { type: 'json_object' };
+      }
 
-    const payload = (await response.json().catch(() => null)) as {
-      choices?: Array<{
-        message?: {
-          content?: string | Array<{ type?: string; text?: string }>;
-        };
-      }>;
-    } | null;
-
-    const rawContent = payload?.choices?.[0]?.message?.content;
-    const textContent =
-      typeof rawContent === 'string'
-        ? rawContent
-        : Array.isArray(rawContent)
-          ? rawContent
-              .map((part) => (typeof part?.text === 'string' ? part.text : ''))
-              .join('\n')
-          : '';
-
-    const parsed = extractJsonFromText<T>(textContent);
-    if (parsed === null || typeof parsed !== 'object') {
-      return { ok: false, reason: 'invalid_json' };
-    }
-
-    if (req.cacheKey) {
-      setCached(
-        req.cacheKey,
-        parsed,
-        model,
-        req.cacheTtlMs ?? DEFAULT_CACHE_TTL_MS
-      );
-    }
-
-    return {
-      ok: true,
-      data: parsed,
-      cached: false,
-      model,
+      try {
+        return await fetch(OPENROUTER_API_URL, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+            'HTTP-Referer': siteUrl,
+            'X-Title': 'Armorial',
+          },
+          body: JSON.stringify(payloadBody),
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timer);
+      }
     };
-  } catch (err) {
-    if (
-      err instanceof Error &&
-      (err.name === 'AbortError' || err.message.toLowerCase().includes('abort'))
-    ) {
-      return { ok: false, reason: 'timeout' };
+
+    try {
+      let response = await sendRequest(true);
+
+      // Some OpenRouter providers reject response_format: { type: 'json_object' } with HTTP 400
+      if (!response.ok && response.status === 400 && deadline - Date.now() > 250) {
+        response = await sendRequest(false);
+      }
+
+      if (!response.ok) {
+        lastFailure = {
+          ok: false,
+          reason: 'http_error',
+          status: response.status,
+        };
+        if (response.status === 401 || response.status === 403) {
+          return lastFailure;
+        }
+        continue;
+      }
+
+      const payload = (await response.json().catch(() => null)) as {
+        choices?: Array<{
+          message?: {
+            content?: string | Array<{ type?: string; text?: string }>;
+          };
+        }>;
+      } | null;
+
+      const rawContent = payload?.choices?.[0]?.message?.content;
+      const textContent =
+        typeof rawContent === 'string'
+          ? rawContent
+          : Array.isArray(rawContent)
+            ? rawContent
+                .map((part) => (typeof part?.text === 'string' ? part.text : ''))
+                .join('\n')
+            : '';
+
+      const parsed = extractJsonFromText<T>(textContent);
+      if (parsed === null || typeof parsed !== 'object') {
+        lastFailure = { ok: false, reason: 'invalid_json' };
+        continue;
+      }
+
+      if (req.cacheKey) {
+        setCached(
+          req.cacheKey,
+          parsed,
+          model,
+          req.cacheTtlMs ?? DEFAULT_CACHE_TTL_MS
+        );
+      }
+
+      return {
+        ok: true,
+        data: parsed,
+        cached: false,
+        model,
+      };
+    } catch (err) {
+      if (
+        err instanceof Error &&
+        (err.name === 'AbortError' || err.message.toLowerCase().includes('abort'))
+      ) {
+        return { ok: false, reason: 'timeout' };
+      }
+      return { ok: false, reason: 'network_error' };
     }
-    return { ok: false, reason: 'network_error' };
-  } finally {
-    clearTimeout(timer);
   }
+
+  return lastFailure;
 }
 
 export interface OpenRouterImageResult {

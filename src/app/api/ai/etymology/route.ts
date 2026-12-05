@@ -61,6 +61,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       analysis: localAnalysis,
       source: 'local' as const,
+      fallbackReason: 'unconfigured' as const,
     });
   }
 
@@ -97,6 +98,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       analysis: localAnalysis,
       source: 'local' as const,
+      fallbackReason: aiResult.reason,
     });
   }
 
