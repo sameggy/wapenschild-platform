@@ -176,13 +176,22 @@ export function WapendossierView({
                   />
                 </div>
 
-                <div className="flex w-full items-center justify-center bg-white">
+                <div className="flex w-full flex-col items-center justify-center bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={aiIllustrationUrl}
                     alt={`${t.result.dossier.coatOfArmsOf} ${dossier.familyName} — ${t.result.actions.viewIllustrated}`}
                     className="h-auto max-h-[430px] w-full max-w-[380px] bg-white object-contain mix-blend-multiply print:max-h-[100mm]"
                   />
+                  {config.showMotto && (config.mottoLatin?.trim() || latinMotto) && (
+                    <p className="mt-2.5 text-center text-[11px] tracking-[0.06em] text-[#6B7280]">
+                      <span className="uppercase">{t.result.actions.viewIllustrated}</span>
+                      {' · '}
+                      <span className="font-serif italic text-[#111827]">
+                        &ldquo;{(config.mottoLatin?.trim() || latinMotto).toUpperCase()}&rdquo;
+                      </span>
+                    </p>
+                  )}
                 </div>
               </>
             ) : (

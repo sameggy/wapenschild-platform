@@ -265,7 +265,7 @@ export function CoachTab() {
           <Button
             type="button"
             onClick={applyAutoFixContrast}
-            className="mt-3.5 w-full bg-[#264B96] text-xs font-medium text-white hover:bg-[#1D3B78]"
+            className="mt-3.5 w-full rounded-lg bg-[#09090B] text-xs font-medium text-white hover:bg-zinc-800"
           >
             <Wand2 className="h-4 w-4" />
             {t.studio.coach.autoFixButton}
@@ -377,7 +377,7 @@ export function CoachTab() {
                   className={cn(
                     'flex flex-col items-center rounded-md border p-2.5 text-center transition-colors',
                     isSelected
-                      ? 'border-[#264B96] bg-[#EEF2FA]/60 ring-1 ring-[#264B96]/30'
+                      ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
                       : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
                   )}
                 >

@@ -61,23 +61,22 @@ export default function ShopPage() {
 
   return (
     <div className="bg-white">
-      {/* Editorial Collection Header */}
-      <section className="border-b border-[#E5E7EB] bg-white pt-12 pb-10 md:pt-16 md:pb-12">
+      {/* Clean Modern SaaS Store Header */}
+      <section className="border-b border-zinc-200/75 bg-white pt-12 pb-10 md:pt-16 md:pb-12">
         <div className="mx-auto max-w-6xl px-6">
           <div className="max-w-2xl">
-            <span className="editorial-eyebrow">{t.shop.eyebrow}</span>
-            <h1 className="mt-4 font-serif text-4xl font-medium tracking-tight text-[#111827] md:text-[46px] md:leading-[1.12]">
+            <h1 className="text-3xl font-semibold tracking-[-0.035em] text-zinc-950 sm:text-4xl md:text-[42px] md:leading-[1.1]">
               {t.shop.title}
             </h1>
-            <p className="mt-4 text-[15px] leading-relaxed text-[#4B5563] md:text-base">
+            <p className="mt-3 text-[15px] leading-relaxed text-zinc-500 md:text-base">
               {t.shop.subtitle}
             </p>
           </div>
 
           {/* Live Crest Context Bar */}
-          <div className="mt-9 flex flex-col justify-between gap-5 rounded-[6px] border border-[#E5E7EB] bg-[#F8F9FB] p-5 md:flex-row md:items-center">
-            <div className="flex items-center gap-4">
-              <div className="flex h-16 w-14 shrink-0 items-center justify-center rounded-[4px] border border-[#E5E7EB] bg-white p-1.5">
+          <div className="mt-8 flex flex-col justify-between gap-5 rounded-2xl border border-zinc-200/80 bg-[#F5F6F8] p-4 sm:p-5 md:flex-row md:items-center">
+            <div className="flex min-w-0 items-center gap-4">
+              <div className="flex h-14 w-12 shrink-0 items-center justify-center rounded-xl border border-zinc-200/80 bg-white p-1.5 shadow-[0_1px_2px_rgba(9,9,11,0.03)]">
                 <CoatOfArmsSvg
                   config={{ ...activeConfig, showMotto: false }}
                   renderMode="color"
@@ -86,22 +85,22 @@ export default function ShopPage() {
               </div>
 
               <div className="min-w-0">
-                <p className="text-xs text-[#6B7280]">
+                <p className="text-xs text-zinc-500">
                   {t.shop.usingCrestPrefix}{' '}
-                  <span className="font-serif text-sm font-medium text-[#111827]">
+                  <span className="font-serif text-sm font-medium text-zinc-950">
                     {displayFamilyName}
                   </span>
                 </p>
 
                 {!hasCustomCrest || previewExampleId ? (
-                  <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-500">
                     {t.shop.exampleCrestNotice}
                   </p>
                 ) : (
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                     <Link
                       href="/configurator"
-                      className="font-medium text-[#264B96] transition-colors hover:text-[#1D3B78]"
+                      className="font-medium text-zinc-900 transition-colors hover:text-[#264B96]"
                     >
                       {locale === 'nl'
                         ? 'Pas ontwerp aan in Studio'
@@ -109,7 +108,7 @@ export default function ShopPage() {
                     </Link>
                     <Link
                       href="/result"
-                      className="text-[#4B5563] transition-colors hover:text-[#111827]"
+                      className="text-zinc-500 transition-colors hover:text-zinc-950"
                     >
                       {locale === 'nl'
                         ? 'Bekijk Wapendossier'
@@ -120,25 +119,26 @@ export default function ShopPage() {
               </div>
             </div>
 
-            <div className="flex flex-col items-start gap-3 md:items-end">
+            <div className="flex flex-col items-start gap-2.5 md:items-end">
               <Link
                 href="/wizard"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#264B96] transition-colors hover:text-[#1D3B78]"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-900 transition-colors hover:text-[#264B96]"
               >
                 <span>{t.shop.customizeCrestLink}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
 
-              {/* Quiet Archive Crest Switcher */}
+              {/* Archive Crest Switcher */}
               <div className="flex flex-wrap items-center gap-1.5">
                 {hasCustomCrest && (
                   <button
                     type="button"
                     onClick={() => setPreviewExampleId(null)}
                     className={cn(
-                      'rounded-[4px] border px-2.5 py-1 text-[11px] transition-colors',
+                      'rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors',
                       previewExampleId === null
-                        ? 'border-[#264B96] bg-[#EEF2FA] font-medium text-[#264B96]'
-                        : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:text-[#111827]'
+                        ? 'border-zinc-900 bg-[#09090B] text-white'
+                        : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-950'
                     )}
                   >
                     {userConfig.familyName?.trim() ||
@@ -157,10 +157,10 @@ export default function ShopPage() {
                       type="button"
                       onClick={() => setPreviewExampleId(example.id)}
                       className={cn(
-                        'rounded-[4px] border px-2.5 py-1 text-[11px] transition-colors',
+                        'rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors',
                         isActive
-                          ? 'border-[#264B96] bg-[#EEF2FA] font-medium text-[#264B96]'
-                          : 'border-[#E5E7EB] bg-white text-[#6B7280] hover:border-[#D1D5DB] hover:text-[#111827]'
+                          ? 'border-zinc-900 bg-[#09090B] text-white'
+                          : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-950'
                       )}
                     >
                       {example.familyName}
@@ -171,10 +171,10 @@ export default function ShopPage() {
             </div>
           </div>
 
-          {/* Quiet Category Filter Bar */}
+          {/* Segmented Category Filter Bar */}
           <nav
             aria-label={t.shop.eyebrow}
-            className="mt-8 flex flex-wrap items-center gap-2"
+            className="mt-7 inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#F5F6F8] p-1"
           >
             {FILTER_TABS.map((cat) => {
               const isSelected = activeCategory === cat;
@@ -185,10 +185,10 @@ export default function ShopPage() {
                   onClick={() => setActiveCategory(cat)}
                   aria-pressed={isSelected}
                   className={cn(
-                    'rounded-[5px] border px-3.5 py-1.5 text-xs font-medium transition-colors',
+                    'rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all',
                     isSelected
-                      ? 'border-[#111827] bg-[#111827] text-white'
-                      : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:border-[#D1D5DB] hover:text-[#111827]'
+                      ? 'bg-white text-zinc-950 shadow-[0_1px_2px_rgba(9,9,11,0.06)]'
+                      : 'text-zinc-500 hover:text-zinc-900'
                   )}
                 >
                   {t.shop.categories[cat]}
@@ -202,7 +202,7 @@ export default function ShopPage() {
       {/* Main Collection Gallery */}
       <section className="py-12 md:py-16">
         <div className="mx-auto max-w-6xl px-6">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-7 lg:grid-cols-2">
             {filteredProducts.map((product, index) => (
               <ProductCard
                 key={product.id}
@@ -219,59 +219,62 @@ export default function ShopPage() {
         </div>
       </section>
 
-      {/* Atelier Craftsmanship & Standards Section */}
-      <section className="border-t border-[#E5E7EB] bg-[#F8F9FB] py-16 md:py-20">
+      {/* Quiet Atelier Standards Strip */}
+      <section className="border-t border-zinc-200/75 bg-[#FAFAFA] py-16 md:py-20">
         <div className="mx-auto max-w-6xl px-6">
           <div className="max-w-xl">
-            <span className="editorial-eyebrow">
-              {t.shop.craftsmanship.eyebrow}
-            </span>
-            <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight text-[#111827]">
+            <h2 className="text-2xl font-semibold tracking-[-0.03em] text-zinc-950 sm:text-3xl">
               {t.shop.craftsmanship.title}
             </h2>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
-            <div className="rounded-[6px] border border-[#E5E7EB] bg-white p-6">
-              <Layers className="h-5 w-5 text-[#264B96]" />
-              <h3 className="mt-4 font-serif text-lg font-medium text-[#111827]">
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="rounded-2xl border border-zinc-200/80 bg-white p-6">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F5F6F8] text-zinc-900">
+                <Layers className="h-4 w-4" />
+              </div>
+              <h3 className="mt-4 text-[15px] font-semibold tracking-[-0.015em] text-zinc-950">
                 {t.shop.craftsmanship.archivalTitle}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+              <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
                 {t.shop.craftsmanship.archivalText}
               </p>
             </div>
 
-            <div className="rounded-[6px] border border-[#E5E7EB] bg-white p-6">
-              <Feather className="h-5 w-5 text-[#264B96]" />
-              <h3 className="mt-4 font-serif text-lg font-medium text-[#111827]">
+            <div className="rounded-2xl border border-zinc-200/80 bg-white p-6">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F5F6F8] text-zinc-900">
+                <Feather className="h-4 w-4" />
+              </div>
+              <h3 className="mt-4 text-[15px] font-semibold tracking-[-0.015em] text-zinc-950">
                 {t.shop.craftsmanship.embroideryTitle}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+              <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
                 {t.shop.craftsmanship.embroideryText}
               </p>
             </div>
 
-            <div className="rounded-[6px] border border-[#E5E7EB] bg-white p-6">
-              <Globe className="h-5 w-5 text-[#264B96]" />
-              <h3 className="mt-4 font-serif text-lg font-medium text-[#111827]">
+            <div className="rounded-2xl border border-zinc-200/80 bg-white p-6">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F5F6F8] text-zinc-900">
+                <Globe className="h-4 w-4" />
+              </div>
+              <h3 className="mt-4 text-[15px] font-semibold tracking-[-0.015em] text-zinc-950">
                 {t.shop.craftsmanship.shippingTitle}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+              <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
                 {t.shop.craftsmanship.shippingText}
               </p>
             </div>
           </div>
 
           {!hasCustomCrest && (
-            <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-[6px] border border-[#E5E7EB] bg-white p-6 md:flex-row md:items-center md:p-8">
-              <div>
-                <h3 className="font-serif text-xl font-medium text-[#111827]">
+            <div className="mt-12 flex flex-col items-start justify-between gap-5 rounded-2xl bg-[#09090B] p-7 text-white md:flex-row md:items-center md:p-9">
+              <div className="max-w-xl">
+                <h3 className="text-xl font-semibold tracking-[-0.025em] text-white">
                   {locale === 'nl'
                     ? 'Nog geen eigen familiewapen ontworpen?'
                     : 'Haven’t designed your own family crest yet?'}
                 </h3>
-                <p className="mt-1 text-sm text-[#4B5563]">
+                <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
                   {locale === 'nl'
                     ? 'Begin met uw familienaam en waarden — binnen drie minuten ziet u elk object in deze collectie met uw eigen wapen.'
                     : 'Start with your surname and family story — within minutes you can preview every edition in this collection with your own arms.'}
@@ -279,7 +282,7 @@ export default function ShopPage() {
               </div>
               <Link
                 href="/wizard"
-                className="inline-flex h-10 shrink-0 items-center gap-2 rounded-[6px] bg-[#264B96] px-5 text-sm font-medium text-white transition-colors hover:bg-[#1D3B78]"
+                className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-white px-5 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-100"
               >
                 <span>
                   {locale === 'nl'

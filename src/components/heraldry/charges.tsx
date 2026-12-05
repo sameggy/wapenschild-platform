@@ -10,6 +10,7 @@ export interface ChargeRenderProps {
   highlight?: string;
   renderMode?: RenderMode;
   tincture?: TinctureId;
+  accentFill?: string;
 }
 
 /**
@@ -24,372 +25,674 @@ export function HeraldicChargeGlyph({
   highlight = '#FFFFFF',
   renderMode = 'color',
   tincture,
+  accentFill,
 }: ChargeRenderProps) {
-  const sw = 2.0;
-  const dw = 1.25;
+  const sw = 1.85;
+  const dw = 1.05;
   const facetOpacity = renderMode === 'seal-ink' ? 0.28 : renderMode === 'seal-gold' ? 0.3 : 0.24;
 
+  // Classical Flemish heraldic accent (getongd & genageld: gules by default, azure on gules charge)
+  const resolvedAccent =
+    accentFill ??
+    (renderMode === 'seal-ink'
+      ? detailStroke
+      : renderMode === 'seal-gold'
+        ? '#7B5712'
+        : tincture === 'keel'
+          ? '#264B96'
+          : '#A6262C');
+
+  const isInkMode = renderMode === 'seal-ink';
+
   switch (charge) {
-    /* 1. RAMPANT HERALDIC LION (Klimmende Leeuw, facing dexter/left) */
+    /* 1. RAMPANT HERALDIC LION (Klimmende Vlaamse Leeuw, facing dexter/left) */
     case 'lion':
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* S-curved heraldic tufted tail */}
-          <path
-            d="M 12 10 C 26 8, 36 -2, 34 -16 C 32 -28, 22 -33, 25 -40 C 29 -42, 37 -38, 36 -31 C 41 -30, 42 -22, 37 -18 C 40 -5, 32 14, 15 17 Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth={sw}
-          />
-          {/* Main rampant body, raised forepaws, braced hind legs, roaring head & mane */}
+          {/* Iconic tall S-curved tufted heraldic tail rising behind the back */}
           <path
             d={[
-              // Head & snout facing dexter (left)
-              'M -14 -41',
-              'C -18 -44, -24 -42, -25 -37',
-              'L -31 -35 L -29 -31 L -22 -31',
-              // Open roaring mouth & lower jaw
-              'L -27 -27 L -21 -26 L -17 -28',
-              // Upper raised dexter foreleg reaching up-left
-              'C -19 -23, -24 -22, -32 -25',
-              'L -37 -29 L -35 -23 L -40 -22 L -35 -18 L -38 -15 L -31 -16',
-              'C -24 -15, -18 -14, -14 -16',
-              // Lower sinister foreleg reaching forward-left
-              'L -22 -9 L -31 -11 L -36 -7 L -30 -5 L -34 -1 L -27 -2',
-              'C -20 -3, -15 -4, -11 -7',
-              // Slender tucked lion waist & chest
-              'C -8 0, -9 7, -14 13',
-              // Raised dexter hind leg stepping forward
-              'L -26 17 L -33 15 L -30 20 L -35 23 L -28 24 L -30 28 L -23 24',
-              'C -16 21, -10 20, -6 22',
-              // Lower sinister hind leg braced firmly at base
-              'C -2 28, -2 36, -6 41',
-              'L -14 43 L -9 46 L -3 45 L 3 45',
-              'C 8 44, 11 40, 10 35',
-              'C 9 28, 12 22, 16 14',
-              // Arched back & haunches rising to mane
-              'C 18 5, 13 -5, 11 -13',
-              // Sculpted heraldic mane tufts along neck
-              'C 16 -16, 18 -21, 13 -24',
-              'C 18 -27, 17 -33, 10 -34',
-              'C 13 -39, 7 -43, 1 -40',
-              'C -2 -44, -8 -44, -10 -40',
-              // Ear
-              'L -12 -45 Z',
+              'M 9 14',
+              'C 22 14, 30 6, 30 -5',
+              'C 30 -11, 26 -15, 23 -20',
+              // Mid-tail outward flame tuft
+              'C 27 -20, 32 -17, 34 -11',
+              'C 37 -17, 34 -24, 26 -26',
+              // Upper S-curve sweeping into full twin-flame crown tuft
+              'C 25 -32, 29 -39, 37 -43',
+              'C 33 -47, 26 -46, 21 -41',
+              'C 25 -42, 27 -39, 25 -35',
+              'C 19 -39, 14 -34, 15 -28',
+              'C 18 -31, 21 -30, 21 -27',
+              'C 18 -19, 21 -12, 24 -5',
+              'C 25 3, 19 9, 9 9 Z',
             ].join(' ')}
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Engraved heraldic mane curls, rib lines & fierce eye */}
+          {/* Engraved tail shaft & tuft flow lines */}
           <path
-            d="M -6 -35 C 0 -33, 4 -29, 2 -23 M -2 -30 C 4 -28, 8 -23, 5 -17 M -7 -25 C -2 -23, 1 -18, -2 -13"
+            d="M 14 11 C 23 9, 27 2, 26 -5 C 24 -13, 21 -20, 23 -29 C 25 -35, 29 -40, 33 -42"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={dw * 0.85}
+            strokeOpacity={0.75}
+          />
+
+          {/* Sharp curved heraldic claws (genageld) positioned behind paw tips */}
+          <g fill={resolvedAccent} stroke={stroke} strokeWidth={0.95}>
+            {/* Upper high-raised forepaw claws */}
+            <path d="M -36 -33 C -40 -37, -44 -36, -45 -33 C -42 -33, -39 -31, -36 -30 Z" />
+            <path d="M -39 -28 C -43 -30, -47 -28, -47 -25 C -44 -26, -41 -25, -38 -25 Z" />
+            <path d="M -38 -23 C -42 -23, -45 -21, -44 -18 C -42 -19, -40 -20, -37 -20 Z" />
+            <path d="M -34 -19 C -37 -18, -39 -15, -37 -13 C -36 -15, -34 -16, -32 -17 Z" />
+            {/* Lower forward-thrusting forepaw claws */}
+            <path d="M -35 -6 C -39 -9, -43 -8, -44 -5 C -41 -5, -38 -4, -35 -3 Z" />
+            <path d="M -37 -1 C -41 -2, -44 0, -44 3 C -42 2, -39 2, -36 2 Z" />
+            <path d="M -35 4 C -38 4, -41 6, -40 9 C -38 7, -36 6, -33 6 Z" />
+            {/* Raised stepping hind paw claws */}
+            <path d="M -31 16 C -35 14, -39 15, -40 18 C -37 17, -34 18, -31 19 Z" />
+            <path d="M -33 21 C -37 20, -40 22, -39 25 C -37 24, -34 23, -31 23 Z" />
+            <path d="M -29 25 C -33 26, -35 28, -33 31 C -31 29, -29 27, -27 26 Z" />
+            {/* Planted supporting hind foot claws */}
+            <path d="M -10 42 C -14 41, -17 43, -17 46 C -14 45, -11 45, -8 45 Z" />
+            <path d="M -4 44 C -7 45, -9 47, -7 48 C -5 47, -3 46, -1 46 Z" />
+            <path d="M 2 44 C 0 46, -1 48, 1 48 C 3 47, 4 46, 5 45 Z" />
+          </g>
+
+          {/* Curling roaring heraldic tongue (getongd) */}
+          <path
+            d="M -20 -33 C -25 -34, -30 -35, -34 -33 C -36 -32, -37 -29, -34 -28 C -32 -28, -32 -30, -33 -31 C -30 -32, -25 -31, -20 -30 Z"
+            fill={resolvedAccent}
+            stroke={stroke}
+            strokeWidth={1.05}
+          />
+
+          {/* Main rampant lion silhouette: proud roaring head, high-reaching forepaw, taut feline waist, braced haunches */}
+          <path
+            d={[
+              // Alert pointed ear & noble raised brow
+              'M -8 -47',
+              'L -11 -42',
+              'C -16 -44, -22 -43, -25 -40',
+              'L -30 -39 C -31 -36, -29 -33, -25 -33',
+              // Upper canine fang & wide roaring gape
+              'L -26 -30 L -23 -33 L -18 -33',
+              // Lower jaw & lower canine fang
+              'L -22 -29 L -25 -31 L -25 -28',
+              'C -28 -27, -27 -24, -23 -24',
+              'C -19 -24, -16 -25, -14 -26',
+              // Proud chest curve into high-reaching dexter foreleg
+              'C -17 -24, -23 -26, -29 -29',
+              'L -34 -33 C -36 -33, -38 -31, -37 -29',
+              'L -40 -27 C -40 -25, -38 -24, -36 -24',
+              'L -39 -21 C -38 -19, -36 -19, -34 -20',
+              'L -35 -17 C -33 -16, -30 -17, -28 -19',
+              'C -23 -20, -18 -19, -14 -17',
+              // Lower forward-thrusting sinister foreleg (clear breathing space below upper paw!)
+              'C -15 -11, -20 -7, -28 -5',
+              'L -34 -7 C -36 -6, -37 -4, -35 -2',
+              'L -38 0 C -38 2, -36 3, -34 2',
+              'L -36 5 C -34 6, -31 5, -29 3',
+              'C -22 2, -16 1, -11 -2',
+              // Broad chest tapering sharply into taut feline waist
+              'C -7 2, -4 6, -2 10',
+              // Raised dexter hind leg stepping forward-left
+              'C -9 12, -17 14, -24 17',
+              'L -30 15 C -32 16, -33 18, -31 20',
+              'L -34 22 C -33 24, -31 24, -29 23',
+              'L -30 26 C -28 27, -25 26, -23 24',
+              'C -16 21, -10 19, -3 20',
+              // Tucked belly & powerful planted sinister hind leg
+              'C 2 21, 5 24, 6 29',
+              'C 6 33, 3 37, -2 40',
+              'L -9 41 C -11 42, -11 44, -8 45',
+              'L -3 45 L 3 45',
+              'C 8 45, 13 42, 13 37',
+              // Muscular hock with heraldic tuft
+              'C 13 32, 15 28, 18 25',
+              'C 16 23, 15 20, 16 16',
+              // Powerful rounded haunch curving into taut hollow back
+              'C 18 10, 14 3, 9 -2',
+              'C 8 -6, 9 -11, 11 -15',
+              // Sculpted flame-lock heraldic mane cascading down back & crown
+              'C 16 -15, 19 -17, 21 -21',
+              'C 17 -21, 14 -22, 12 -24',
+              'C 17 -25, 20 -28, 21 -33',
+              'C 16 -32, 13 -32, 10 -33',
+              'C 14 -36, 16 -40, 14 -44',
+              'C 10 -42, 7 -40, 4 -40',
+              'C 6 -44, 4 -48, 0 -48',
+              'C -2 -46, -4 -44, -6 -43',
+              'C -6 -45, -7 -47, -8 -47 Z',
+            ].join(' ')}
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={sw}
+          />
+
+          {/* Layered heraldic mane flame locks overlapping the shoulder & neck */}
+          <path
+            d={[
+              'M -12 -26 C -7 -24, -2 -21, 3 -16 C 0 -15, -4 -16, -7 -18',
+              'M -9 -32 C -3 -31, 3 -28, 8 -22 C 4 -22, 0 -23, -4 -25',
+              'M -6 -38 C 0 -38, 6 -35, 11 -29',
+              'M -2 -43 C 4 -42, 8 -39, 11 -35',
+              'M -9 -19 C -3 -16, 2 -12, 6 -7',
+            ].join(' ')}
             fill="none"
             stroke={detailStroke}
             strokeWidth={dw}
           />
+
+          {/* Crisp anatomical engraving: ribcage, taut waist, shoulder & thigh muscles */}
           <path
-            d="M -4 3 C 2 2, 7 4, 10 9 M -5 10 C 1 10, 6 12, 8 17"
+            d={[
+              'M -2 -3 C 3 -2, 6 1, 8 5',
+              'M -2 3 C 3 4, 6 7, 7 11',
+              'M -1 9 C 3 10, 5 12, 7 15',
+              'M 5 16 C 11 16, 14 21, 12 28',
+              'M -17 -22 C -22 -23, -26 -25, -30 -27',
+              'M -14 -5 C -19 -4, -24 -3, -28 -3',
+              'M -10 16 C -15 17, -20 18, -24 20',
+              'M 9 30 C 9 35, 7 39, 2 42',
+            ].join(' ')}
             fill="none"
             stroke={detailStroke}
             strokeWidth={dw * 0.9}
+            strokeOpacity={0.82}
           />
-          <circle cx={-16} cy={-36.5} r={1.8} fill={detailStroke} />
-          {/* Roaring tongue accent */}
+
+          {/* Fierce leonine brow, almond eye, nostril & ear hollow */}
           <path
-            d="M -25 -30 C -29 -29, -31 -27, -28 -26"
+            d="M -22 -41 C -20 -42.5, -17 -42.5, -15 -41"
             fill="none"
             stroke={detailStroke}
-            strokeWidth={1.3}
+            strokeWidth={1.2}
+          />
+          <ellipse cx={-18.5} cy={-39.8} rx={2.1} ry={1.3} fill={detailStroke} />
+          <circle cx={-27.5} cy={-37.8} r={1.0} fill={detailStroke} />
+          <path
+            d="M -9 -45 L -10 -41.5"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={1.0}
           />
         </g>
       );
 
-    /* 2. DISPLAYED HERALDIC EAGLE (Adelaar met uitgespreide vleugels) */
+    /* 2. DISPLAYED IMPERIAL HERALDIC EAGLE (Adelaar met uitgespreide vleugels) */
     case 'eagle':
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* Symmetric spread wings, body, head turned dexter, talons & fanned tail */}
+          {/* Fierce roaring eagle tongue (getongd) */}
+          <path
+            d="M -14 -36 C -18 -36, -22 -35, -24 -32.5 C -21 -31.5, -18 -32.5, -14 -33.5 Z"
+            fill={resolvedAccent}
+            stroke={stroke}
+            strokeWidth={0.95}
+          />
+
+          {/* Main displayed eagle: crested head dexter, 7-pinion outspread wings, wide splayed talons, fanned tail */}
           <path
             d={[
-              // Head & hooked beak facing dexter (left)
-              'M -2 -43',
-              'C -7 -44, -12 -41, -13 -37',
-              'L -19 -36 C -17 -33, -14 -32, -11 -32',
-              'L -15 -30 L -10 -29',
-              'C -8 -26, -7 -22, -8 -18',
-              // Left (dexter) spread wing top arch
-              'C -14 -28, -26 -35, -42 -33',
-              // 5 primary scalloped pinion feathers (left)
-              'C -44 -26, -38 -22, -31 -20',
-              'C -39 -17, -44 -12, -39 -8',
-              'C -33 -7, -28 -9, -24 -10',
-              'C -33 -6, -39 0, -34 4',
-              'C -28 5, -23 2, -19 0',
-              'C -27 4, -31 10, -26 13',
-              'C -21 13, -16 9, -12 7',
-              // Left leg & grasping talons
-              'L -15 17 L -24 22 L -19 25 L -26 30 L -18 28 L -15 35 L -12 27 L -8 24',
-              // Fanned ornamental tail feathers
-              'L -14 38 L -7 37 L -6 45 L 0 40 L 6 45 L 7 37 L 14 38',
-              // Right leg & grasping talons
-              'L 8 24 L 12 27 L 15 35 L 18 28 L 26 30 L 19 25 L 24 22 L 15 17',
-              // Right (sinister) spread wing bottom to top
-              'L 12 7',
-              'C 16 9, 21 13, 26 13',
-              'C 31 10, 27 4, 19 0',
-              'C 23 2, 28 5, 34 4',
-              'C 39 0, 33 -6, 24 -10',
-              'C 28 -9, 33 -7, 39 -8',
-              'C 44 -12, 39 -17, 31 -20',
-              'C 38 -22, 44 -26, 42 -33',
-              'C 26 -35, 14 -28, 8 -18',
-              // Neck hackles back to crown
-              'C 8 -25, 9 -32, 6 -38',
-              'C 4 -42, 1 -43, -2 -43 Z',
+              // Head crown & fierce hooked raptor beak facing dexter (left)
+              'M -1 -46',
+              'C -6 -47, -11 -44, -13 -40',
+              'C -18 -40, -22 -38, -25 -33',
+              'C -21 -35, -18 -36, -14 -36',
+              // Lower mandible
+              'L -19 -32.5 C -16 -31.5, -12 -31.5, -10 -32.5',
+              // Feathered neck ruff descending to wing shoulder
+              'C -9 -28, -8 -24, -9 -19',
+              // Dexter (left) sweeping arched wing shoulder (kleestok)
+              'C -15 -29, -27 -37, -43 -37',
+              // 7 distinct sharp fanned primary & secondary pinion feathers (left wing)
+              'C -45 -32, -41 -28, -33 -25',
+              'C -41 -24, -46 -20, -45 -16',
+              'C -40 -16, -34 -17, -28 -17',
+              'C -37 -14, -43 -10, -41 -6',
+              'C -36 -6, -30 -8, -25 -10',
+              'C -34 -5, -39 0, -36 4',
+              'C -31 4, -25 1, -21 -2',
+              'C -29 3, -34 8, -30 12',
+              'C -25 11, -20 8, -17 5',
+              'C -23 9, -27 14, -23 17',
+              'C -18 16, -15 12, -12 9',
+              // Dexter feathered thigh (broek), wide splayed leg & 4 razor talons
+              'C -14 14, -19 19, -26 21',
+              'L -33 21 L -28 24 L -36 28 L -28 28 L -31 35 L -24 30 L -19 36 L -18 27 L -10 23',
+              // Ornate 5-plume imperial fanned tail
+              'C -11 29, -15 35, -18 40',
+              'C -13 41, -10 39, -8 37',
+              'C -9 41, -9 44, -6 47',
+              'C -3 45, -2 41, 0 38',
+              'C 2 41, 3 45, 6 47',
+              'C 9 44, 9 41, 8 37',
+              'C 10 39, 13 41, 18 40',
+              'C 15 35, 11 29, 10 23',
+              // Sinister feathered thigh, wide splayed leg & 4 razor talons
+              'L 18 27 L 19 36 L 24 30 L 31 35 L 28 28 L 36 28 L 28 24 L 33 21',
+              'C 19 19, 14 14, 12 9',
+              // Sinister (right) 7 fanned pinion feathers rising to wing shoulder
+              'C 15 12, 18 16, 23 17',
+              'C 27 14, 23 9, 17 5',
+              'C 20 8, 25 11, 30 12',
+              'C 34 8, 29 3, 21 -2',
+              'C 25 1, 31 4, 36 4',
+              'C 39 0, 34 -5, 25 -10',
+              'C 30 -8, 36 -6, 41 -6',
+              'C 43 -10, 37 -14, 28 -17',
+              'C 34 -17, 40 -16, 45 -16',
+              'C 46 -20, 41 -24, 33 -25',
+              'C 41 -28, 45 -32, 43 -37',
+              'C 27 -37, 15 -29, 9 -19',
+              // Feathered nape hackles & sharp heraldic head crest
+              'C 11 -24, 10 -30, 7 -34',
+              'C 10 -37, 10 -41, 6 -42',
+              'C 9 -44, 7 -47, 3 -45',
+              'C 2 -46, 0 -46, -1 -46 Z',
             ].join(' ')}
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Engraved wing covert arcs & breast plumage */}
+
+          {/* Wing covert plumage arcs & pinion feather shaft engravings (dexter) */}
           <path
-            d="M -11 -14 C -20 -20, -29 -24, -36 -25 M -11 -6 C -19 -11, -26 -14, -33 -13 M -10 1 C -16 -2, -22 -4, -27 -2"
-            fill="none"
-            stroke={detailStroke}
-            strokeWidth={dw}
-          />
-          <path
-            d="M 11 -14 C 20 -20, 29 -24, 36 -25 M 11 -6 C 19 -11, 26 -14, 33 -13 M 10 1 C 16 -2, 22 -4, 27 -2"
-            fill="none"
-            stroke={detailStroke}
-            strokeWidth={dw}
-          />
-          <path
-            d="M -6 -10 Q 0 -6 6 -10 M -7 -2 Q 0 2 7 -2 M -6 6 Q 0 10 6 6 M 0 25 L 0 39"
+            d={[
+              'M -10 -15 C -19 -23, -30 -29, -40 -31',
+              'M -12 -10 C -20 -17, -29 -22, -39 -21',
+              'M -12 -4 C -19 -9, -27 -13, -36 -11',
+              'M -11 2 C -17 -1, -24 -4, -31 0',
+              'M -13 -13 C -16 -10, -21 -11, -23 -15 C -26 -12, -31 -13, -33 -17',
+            ].join(' ')}
             fill="none"
             stroke={detailStroke}
             strokeWidth={dw * 0.9}
           />
-          <circle cx={-6.5} cy={-37.5} r={1.6} fill={detailStroke} />
+          {/* Wing covert plumage arcs & pinion feather shaft engravings (sinister) */}
+          <path
+            d={[
+              'M 10 -15 C 19 -23, 30 -29, 40 -31',
+              'M 12 -10 C 20 -17, 29 -22, 39 -21',
+              'M 12 -4 C 19 -9, 27 -13, 36 -11',
+              'M 11 2 C 17 -1, 24 -4, 31 0',
+              'M 13 -13 C 16 -10, 21 -11, 23 -15 C 26 -12, 31 -13, 33 -17',
+            ].join(' ')}
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={dw * 0.9}
+          />
+
+          {/* Layered breast plumage, neck hackles, thigh feathers & tail spines */}
+          <path
+            d={[
+              'M -6 -24 Q 0 -20 6 -24',
+              'M -8 -16 Q 0 -11 8 -16',
+              'M -8 -8 Q 0 -3 8 -8',
+              'M -7 0 Q 0 5 7 0',
+              'M -6 8 Q 0 12 6 8',
+              'M -5 16 Q 0 19 5 16',
+              'M 0 24 L 0 38',
+              'M -4 24 L -12 38',
+              'M 4 24 L 12 38',
+              'M -2 24 L -6 44',
+              'M 2 24 L 6 44',
+            ].join(' ')}
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={dw * 0.85}
+          />
+
+          {/* Fierce brow ridge, eagle eye & cere division */}
+          <path
+            d="M -11 -41 L -5 -42 M -13.5 -40 L -13.5 -36"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={1.15}
+          />
+          <circle cx={-8.2} cy={-39.8} r={1.55} fill={detailStroke} />
         </g>
       );
 
-    /* 3. GRACEFUL HERALDIC SWAN (Zwaan) */
+    /* 3. GRACEFUL HERALDIC SWAN (Zwaan met opgeheven vleugels) */
     case 'swan':
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* Far elevated wing behind */}
-          <path
-            d="M -2 2 C -4 -14, 6 -30, 22 -34 C 26 -24, 24 -12, 16 -2 Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth={sw}
-          />
-          {/* Main swan body, arched S-neck & nearer elevated wing */}
+          {/* Far elevated heraldic wing with fanned primary flight feathers */}
           <path
             d={[
-              // Beak & head facing dexter
-              'M -25 -34',
-              'C -31 -34, -36 -31, -38 -27',
-              'L -31 -26 C -29 -27, -27 -27, -25 -28',
-              // Graceful S-curve neck down to buoyant chest
-              'C -22 -24, -22 -14, -26 -5',
-              'C -31 5, -32 16, -24 25',
-              'C -15 33, 4 35, 21 31',
+              'M -4 2',
+              'C -5 -13, 2 -27, 15 -37',
+              'C 19 -34, 19 -28, 16 -23',
+              'C 22 -27, 25 -23, 22 -17',
+              'C 26 -18, 28 -14, 24 -9',
+              'C 26 -9, 27 -5, 22 -1',
+              'L 10 5 Z',
+            ].join(' ')}
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={sw * 0.92}
+          />
+          <path
+            d="M 4 -8 C 8 -17, 12 -25, 15 -31 M 8 -4 C 13 -11, 17 -17, 20 -21"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={dw * 0.85}
+          />
+
+          {/* Graceful swan body, slender arched S-neck, sculpted head & nearer fanned wing */}
+          <path
+            d={[
+              // Sculpted swan head & beak facing dexter
+              'M -25 -36',
+              'C -29 -37, -33 -35, -36 -32',
+              'L -41 -28 C -39 -26, -35 -26, -31 -27',
+              'C -28 -27, -26 -28, -25 -29',
+              // Elegant slender S-curved neck
+              'C -21 -25, -20 -16, -24 -7',
+              'C -29 2, -33 11, -28 21',
+              // Buoyant curved breast & keel
+              'C -23 30, -9 34, 9 33',
+              'C 21 32, 31 28, 39 20',
               // Pointed upturned tail feathers
-              'C 30 29, 36 24, 41 18',
-              'C 35 18, 30 16, 27 14',
-              // Nearer raised arched heraldic wing
-              'C 36 4, 41 -14, 34 -26',
-              'C 23 -24, 15 -14, 10 -4',
-              'C 5 4, -2 8, -11 8',
-              // Back of S-curve neck rising to crown
-              'C -15 3, -15 -6, -13 -14',
-              'C -11 -23, -14 -33, -21 -35',
-              'C -23 -35, -24 -34, -25 -34 Z',
+              'C 34 20, 30 18, 27 15',
+              // Nearer dramatic elevated wing with 5 fanned primary feather blades
+              'C 34 11, 40 5, 42 -1',
+              'C 37 0, 33 -1, 30 -3',
+              'C 37 -5, 42 -11, 42 -17',
+              'C 37 -15, 32 -14, 28 -14',
+              'C 35 -18, 39 -24, 37 -31',
+              'C 26 -28, 17 -19, 11 -9',
+              'C 6 0, -1 6, -11 7',
+              // Back of slender S-neck rising to crown
+              'C -16 2, -16 -6, -13 -14',
+              'C -11 -22, -13 -32, -20 -36',
+              'C -22 -37, -23 -36, -25 -36 Z',
             ].join(' ')}
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Layered wing feather engraving */}
+
+          {/* Detailed layered wing plumage & feather quills */}
           <path
-            d="M 10 12 C 20 8, 28 -2, 32 -15 M 4 17 C 16 14, 25 6, 30 -4 M -2 22 C 10 21, 20 16, 27 9"
+            d={[
+              'M 9 6 C 20 1, 29 -10, 35 -24',
+              'M 4 13 C 16 9, 27 1, 36 -12',
+              'M -2 19 C 11 17, 23 12, 34 2',
+              'M -14 24 C -4 26, 8 26, 20 22',
+              // Wing covert scallops
+              'M 6 2 C 11 0, 15 -4, 17 -9',
+            ].join(' ')}
             fill="none"
             stroke={detailStroke}
             strokeWidth={dw}
           />
-          {/* Beak division & knob + eye */}
-          <path d="M -29 -32 L -31 -27" stroke={detailStroke} strokeWidth={1.6} />
-          <circle cx={-25.5} cy={-31.5} r={1.5} fill={detailStroke} />
-          {/* Subtle heraldic water ripple beneath swan */}
+
+          {/* Characteristic swan lore (facial mask), beak knob, bill line & eye */}
           <path
-            d="M -30 37 Q -20 33 -10 37 T 10 37 T 30 37"
+            d="M -33 -33 C -31 -34, -29 -33, -29 -30 L -34 -29 Z"
+            fill={detailStroke}
+          />
+          <path
+            d="M -40 -28 L -32 -28.5"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={0.95}
+          />
+          <circle cx={-27.5} cy={-32.5} r={1.45} fill={detailStroke} />
+
+          {/* Crisp double heraldic water ripples beneath swan */}
+          <path
+            d="M -34 38 Q -24 34 -14 38 T 6 38 T 26 38 T 38 37"
             fill="none"
             stroke={stroke}
-            strokeWidth={1.8}
+            strokeWidth={1.7}
+          />
+          <path
+            d="M -26 43 Q -17 40 -8 43 T 10 43 T 28 43"
+            fill="none"
+            stroke={stroke}
+            strokeWidth={1.2}
+            strokeOpacity={0.75}
           />
         </g>
       );
 
-    /* 4. NOBLE ANTLERED STAG HEAD (Hertenkop / Caboshed Stag) */
+    /* 4. NOBLE ROYAL STAG HEAD (Hertenkop met 10-ends gewei / Caboshed Stag) */
     case 'stag':
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* Symmetrical royal antlers */}
-          <path
-            d={[
-              // Left antler main beam & tines
-              'M -8 -14 C -16 -22, -26 -28, -32 -40',
-              'C -34 -34, -30 -27, -25 -24',
-              'C -34 -26, -40 -30, -43 -36',
-              'C -43 -27, -36 -20, -26 -18',
-              'C -33 -16, -39 -17, -43 -21',
-              'C -40 -12, -30 -9, -18 -10',
-              'C -14 -9, -11 -7, -9 -6 Z',
-            ].join(' ')}
-            fill={fill}
-            stroke={stroke}
-            strokeWidth={sw * 0.9}
-          />
-          <path
-            d={[
-              // Right antler mirror
-              'M 8 -14 C 16 -22, 26 -28, 32 -40',
-              'C 34 -34, 30 -27, 25 -24',
-              'C 34 -26, 40 -30, 43 -36',
-              'C 43 -27, 36 -20, 26 -18',
-              'C 33 -16, 39 -17, 43 -21',
-              'C 40 -12, 30 -9, 18 -10',
-              'C 14 -9, 11 -7, 9 -6 Z',
-            ].join(' ')}
-            fill={fill}
-            stroke={stroke}
-            strokeWidth={sw * 0.9}
-          />
-          {/* Inner brow tines */}
-          <path
-            d="M -14 -16 C -15 -26, -11 -35, -15 -42 C -9 -37, -7 -26, -9 -14 Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth={sw * 0.85}
-          />
-          <path
-            d="M 14 -16 C 15 -26, 11 -35, 15 -42 C 9 -37, 7 -26, 9 -14 Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth={sw * 0.85}
-          />
-          {/* Alert pointed ears */}
-          <path
-            d="M -12 -6 C -22 -10, -32 -7, -36 1 C -28 4, -19 4, -13 1 Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth={sw}
-          />
-          <path
-            d="M 12 -6 C 22 -10, 32 -7, 36 1 C 28 4, 19 4, 13 1 Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth={sw}
-          />
-          {/* Sculpted heraldic stag head & muzzle */}
+          {/* Symmetrical 10-point royal antlers (left & right beams with 5 crisp tines each) */}
+          {[-1, 1].map((dir) => (
+            <g key={`antler-${dir}`} transform={`scale(${dir}, 1)`}>
+              {/* Main sweeping antler beam + brow, bez, trez & royal crown tines */}
+              <path
+                d={[
+                  'M 7 -13',
+                  // Inner brow tine rising sharply
+                  'C 9 -22, 8 -32, 13 -40',
+                  'C 13 -32, 14 -24, 14 -18',
+                  // Sweeping main beam outward & upward
+                  'C 20 -24, 27 -33, 29 -45',
+                  // Upper royal fork (crown tines)
+                  'C 32 -39, 31 -32, 29 -28',
+                  'C 34 -33, 39 -38, 43 -42',
+                  'C 42 -34, 37 -27, 30 -23',
+                  // Trez tine sweeping outward
+                  'C 36 -25, 42 -26, 46 -29',
+                  'C 44 -21, 37 -17, 27 -16',
+                  // Lower bez tine
+                  'C 34 -14, 40 -13, 44 -15',
+                  'C 40 -9, 31 -8, 19 -10',
+                  'C 14 -10, 10 -8, 8 -6 Z',
+                ].join(' ')}
+                fill={fill}
+                stroke={stroke}
+                strokeWidth={sw * 0.85}
+              />
+              {/* Pearled coronet burr at antler base */}
+              <path
+                d="M 6 -11 C 9 -13, 13 -12, 15 -9"
+                fill="none"
+                stroke={detailStroke}
+                strokeWidth={1.5}
+              />
+              {/* Antler beam groove engraving */}
+              <path
+                d="M 11 -13 C 19 -17, 27 -24, 32 -32"
+                fill="none"
+                stroke={detailStroke}
+                strokeWidth={dw * 0.8}
+                strokeOpacity={0.75}
+              />
+            </g>
+          ))}
+
+          {/* Alert sculpted ears with inner auricle engraving */}
+          {[-1, 1].map((dir) => (
+            <g key={`ear-${dir}`} transform={`scale(${dir}, 1)`}>
+              <path
+                d="M 11 -6 C 21 -11, 32 -9, 38 -1 C 31 5, 21 5, 13 2 Z"
+                fill={fill}
+                stroke={stroke}
+                strokeWidth={sw}
+              />
+              <path
+                d="M 16 -2 C 22 -5, 29 -4, 33 -1 C 28 2, 22 2, 16 0"
+                fill="none"
+                stroke={detailStroke}
+                strokeWidth={dw}
+              />
+            </g>
+          ))}
+
+          {/* Noble sculpted stag head, cheekbones & tapered muzzle */}
           <path
             d={[
               'M 0 -13',
-              'C 9 -13, 15 -8, 16 1',
-              'C 17 9, 13 18, 10 26',
-              'C 9 33, 6 41, 0 42',
-              'C -6 41, -9 33, -10 26',
-              'C -13 18, -17 9, -16 1',
-              'C -15 -8, -9 -13, 0 -13 Z',
+              'C 8 -13, 14 -8, 16 0',
+              'C 17 7, 15 13, 12 19',
+              'C 10 26, 9 33, 6 39',
+              'C 4 42, 2 43, 0 43',
+              'C -2 43, -4 42, -6 39',
+              'C -9 33, -10 26, -12 19',
+              'C -15 13, -17 7, -16 0',
+              'C -14 -8, -8 -13, 0 -13 Z',
             ].join(' ')}
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Engraved facial structure, eyes, nostrils, ear hollows */}
+
+          {/* Refined copperplate facial planes, nasal bridge, brow hair & muzzle */}
           <path
-            d="M -29 0 Q -22 -2 -16 0 M 29 0 Q 22 -2 16 0"
+            d={[
+              // Forehead crown hair tuft
+              'M -5 -8 Q 0 -5 5 -8',
+              'M -3 -5 L 0 -2 L 3 -5',
+              // Sculpted nasal bridge ridges
+              'M -6 -2 C -5 8, -4 18, -5 28',
+              'M 6 -2 C 5 8, 4 18, 5 28',
+              // Cheekbone contour lines
+              'M -13 6 C -11 12, -9 16, -8 21',
+              'M 13 6 C 11 12, 9 16, 8 21',
+              // Chin & lip crease
+              'M -5 36 Q 0 39 5 36',
+            ].join(' ')}
             fill="none"
             stroke={detailStroke}
-            strokeWidth={dw}
+            strokeWidth={dw * 0.9}
+          />
+          {/* Alert almond stag eyes */}
+          <path
+            d="M -12.5 5.5 C -10.5 3.2, -7.5 3.5, -6.5 6.5 C -8 8.8, -11 8.5, -12.5 5.5 Z"
+            fill={detailStroke}
           />
           <path
-            d="M -6 -6 L -4 14 M 6 -6 L 4 14 M -5 33 Q 0 36 5 33"
-            fill="none"
-            stroke={detailStroke}
-            strokeWidth={dw}
+            d="M 12.5 5.5 C 10.5 3.2, 7.5 3.5, 6.5 6.5 C 8 8.8, 11 8.5, 12.5 5.5 Z"
+            fill={detailStroke}
           />
-          <ellipse cx={-8.5} cy={7} rx={2.2} ry={3} fill={detailStroke} />
-          <ellipse cx={8.5} cy={7} rx={2.2} ry={3} fill={detailStroke} />
-          <circle cx={-3.5} cy={31} r={1.3} fill={detailStroke} />
-          <circle cx={3.5} cy={31} r={1.3} fill={detailStroke} />
+          {/* Sculpted nose pad & nostrils */}
+          <path
+            d="M -5.5 31 C -3 29.5, 3 29.5, 5.5 31 C 4.5 34.5, 2 35.5, 0 35.5 C -2 35.5, -4.5 34.5, -5.5 31 Z"
+            fill={detailStroke}
+            fillOpacity={0.25}
+            stroke={detailStroke}
+            strokeWidth={1.1}
+          />
+          <ellipse cx={-3.2} cy={32.2} rx={1.3} ry={0.9} fill={detailStroke} />
+          <ellipse cx={3.2} cy={32.2} rx={1.3} ry={0.9} fill={detailStroke} />
         </g>
       );
 
-    /* 5. ROOTED HERALDIC OAK TREE (Uitgerukte Eik) */
+    /* 5. ROOTED HERALDIC OAK TREE (Uitgerukte Eik met eikels) */
     case 'oak':
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* Sturdy trunk & intertwined uprooted heraldic roots */}
+          {/* Gnarled muscular trunk & 5 intertwined uprooted heraldic roots */}
           <path
             d={[
-              'M -8 6',
-              'C -7 16, -9 24, -14 30',
-              'C -20 33, -27 33, -32 38',
-              'C -24 40, -18 38, -13 35',
-              'C -15 40, -18 43, -21 46',
-              'C -13 45, -8 41, -4 36',
-              'L 0 45 L 4 36',
-              'C 8 41, 13 45, 21 46',
-              'C 18 43, 15 40, 13 35',
-              'C 18 38, 24 40, 32 38',
-              'C 27 33, 20 33, 14 30',
-              'C 9 24, 7 16, 8 6 Z',
+              'M -7 6',
+              'C -6 15, -8 23, -13 29',
+              // Outer left sweeping root
+              'C -20 31, -28 31, -34 36',
+              'C -28 39, -20 37, -14 34',
+              // Lower left root
+              'C -17 39, -20 43, -23 46',
+              'C -15 46, -9 41, -5 35',
+              // Center taproot
+              'C -3 40, -1 44, 0 47',
+              'C 1 44, 3 40, 5 35',
+              // Lower right root
+              'C 9 41, 15 46, 23 46',
+              'C 20 43, 17 39, 14 34',
+              // Outer right sweeping root
+              'C 20 37, 28 39, 34 36',
+              'C 28 31, 20 31, 13 29',
+              'C 8 23, 6 15, 7 6 Z',
             ].join(' ')}
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Rich symmetrical 7-lobed heraldic oak canopy */}
+          {/* Engraved gnarled bark grain & root ribs */}
           <path
             d={[
-              'M -12 12',
-              'C -24 14, -36 8, -36 -3',
-              'C -42 -11, -38 -24, -27 -27',
-              'C -26 -38, -14 -44, -4 -40',
-              'C 0 -46, 0 -46, 4 -40',
-              'C 14 -44, 26 -38, 27 -27',
-              'C 38 -24, 42 -11, 36 -3',
-              'C 36 8, 24 14, 12 12',
-              'C 6 15, -6 15, -12 12 Z',
+              'M -3 12 C -2 20, -4 26, -9 32',
+              'M 3 12 C 2 20, 4 26, 9 32',
+              'M 0 14 L 0 36',
+              'M -14 32 C -20 34, -25 35, -30 36',
+              'M 14 32 C 20 34, 25 35, 30 36',
+            ].join(' ')}
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={dw * 0.9}
+          />
+
+          {/* Rich scalloped multi-lobed heraldic oak-leaf canopy */}
+          <path
+            d={[
+              'M -10 11',
+              'C -18 15, -28 14, -33 7',
+              'C -41 4, -44 -5, -38 -12',
+              'C -43 -19, -39 -29, -30 -31',
+              'C -30 -40, -21 -45, -12 -42',
+              'C -7 -47, 7 -47, 12 -42',
+              'C 21 -45, 30 -40, 30 -31',
+              'C 39 -29, 43 -19, 38 -12',
+              'C 44 -5, 41 4, 33 7',
+              'C 28 14, 18 15, 10 11',
+              'C 4 14, -4 14, -10 11 Z',
             ].join(' ')}
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Interior foliage cluster engraving & bark lines */}
+
+          {/* Layered interior scalloped oak foliage clusters & radiating boughs */}
           <path
-            d="M -22 -14 C -16 -22, -6 -22, -2 -14 M 2 -14 C 6 -22, 16 -22, 22 -14 M -14 0 C -6 -6, 6 -6, 14 0 M -2 15 L -3 30 M 2 15 L 3 30"
+            d={[
+              // Interior bough forks rising from trunk
+              'M 0 11 L 0 -6 M 0 4 L -13 -5 M 0 4 L 13 -5',
+              // Scalloped leaf cluster tiers
+              'M -28 -18 C -24 -25, -15 -26, -10 -20 C -5 -26, 5 -26, 10 -20 C 15 -26, 24 -25, 28 -18',
+              'M -31 -2 C -25 -9, -15 -9, -10 -3 C -4 -9, 4 -9, 10 -3 C 15 -9, 25 -9, 31 -2',
+              'M -18 -32 C -12 -38, -4 -38, 0 -33 C 4 -38, 12 -38, 18 -32',
+            ].join(' ')}
             fill="none"
             stroke={detailStroke}
             strokeWidth={dw}
           />
-          {/* Three sculpted heraldic acorns in canopy */}
+
+          {/* Five sculpted heraldic acorns (eikels) nestled in the oak crown */}
           {[
-            { cx: -19, cy: -3 },
-            { cx: 0, cy: -26 },
-            { cx: 19, cy: -3 },
+            { cx: -24, cy: -14, rot: -18 },
+            { cx: 24, cy: -14, rot: 18 },
+            { cx: 0, cy: -31, rot: 0 },
+            { cx: -17, cy: 1, rot: -10 },
+            { cx: 17, cy: 1, rot: 10 },
           ].map((a, idx) => (
-            <g key={idx} transform={`translate(${a.cx}, ${a.cy})`}>
-              <ellipse cx={0} cy={3} rx={3.5} ry={4.6} fill={fill} stroke={detailStroke} strokeWidth={1.3} />
+            <g key={idx} transform={`translate(${a.cx}, ${a.cy}) rotate(${a.rot})`}>
+              {/* Acorn stem */}
+              <line x1={0} y1={-6.5} x2={0} y2={-3.5} stroke={detailStroke} strokeWidth={1.1} />
+              {/* Smooth ovoid nut with apical tip */}
               <path
-                d="M -4.2 0 C -4 -4, 4 -4, 4.2 0 Z"
-                fill={detailStroke}
+                d="M -3.4 -0.5 C -3.8 4.2, -2 7.2, 0 8.2 C 2 7.2, 3.8 4.2, 3.4 -0.5 Z"
+                fill={fill}
                 stroke={detailStroke}
-                strokeWidth={0.8}
+                strokeWidth={1.25}
+              />
+              {/* Textured cupule (acorn cap) */}
+              <path
+                d="M -4.4 -0.5 C -4.2 -4.2, 4.2 -4.2, 4.4 -0.5 Z"
+                fill={detailStroke}
+                fillOpacity={0.78}
+                stroke={detailStroke}
+                strokeWidth={0.9}
               />
             </g>
           ))}
@@ -400,58 +703,102 @@ export function HeraldicChargeGlyph({
     case 'wheat':
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* Flaring lower stalks base */}
-          <path
-            d="M -10 10 L -25 40 C -14 44, 14 44, 25 40 L 10 10 Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth={sw}
-          />
-          {/* Seven fanning sculpted wheat ears rising from cinched waist */}
+          {/* Fine radiating wheat awns (beards) behind ear tips */}
           {[
-            { rot: -34, len: 34 },
-            { rot: -22, len: 38 },
-            { rot: -11, len: 42 },
-            { rot: 0, len: 45 },
-            { rot: 11, len: 42 },
-            { rot: 22, len: 38 },
-            { rot: 34, len: 34 },
-          ].map((ear, i) => (
-            <g key={i} transform={`translate(0, 8) rotate(${ear.rot})`}>
-              <path
-                d={`M -3.2 0 C -5 -12, -5.5 ${-ear.len * 0.65}, 0 ${-ear.len} C 5.5 ${-ear.len * 0.65}, 5 -12, 3.2 0 Z`}
-                fill={fill}
+            { rot: -38, len: 39 },
+            { rot: -28, len: 43 },
+            { rot: -18, len: 47 },
+            { rot: -9, len: 50 },
+            { rot: 0, len: 52 },
+            { rot: 9, len: 50 },
+            { rot: 18, len: 47 },
+            { rot: 28, len: 43 },
+            { rot: 38, len: 39 },
+          ].map((awn, i) => (
+            <g key={`awn-${i}`} transform={`translate(0, 10) rotate(${awn.rot})`}>
+              <line
+                x1={0}
+                y1={-awn.len + 10}
+                x2={0}
+                y2={-awn.len}
                 stroke={stroke}
-                strokeWidth={1.65}
-              />
-              {/* Engraved wheat grain chevrons */}
-              <path
-                d={`M 0 -8 L 0 ${-ear.len + 4} M -2.8 -14 L 0 -18 L 2.8 -14 M -3 -22 L 0 -26 L 3 -22 M -2.5 -30 L 0 -34 L 2.5 -30`}
-                fill="none"
-                stroke={detailStroke}
                 strokeWidth={1.0}
               />
             </g>
           ))}
-          {/* Stalk engraving lines in base */}
+
+          {/* Lush flaring lower straw stalks base */}
           <path
-            d="M -7 14 L -15 40 M -2 14 L -5 41 M 2 14 L 5 41 M 7 14 L 15 40"
+            d="M -10 10 C -14 22, -20 32, -27 40 C -14 45, 14 45, 27 40 C 20 32, 14 22, 10 10 Z"
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={sw}
+          />
+          {/* Cut stalk engraving lines */}
+          <path
+            d="M -7 14 L -18 41 M -3.5 14 L -9 42 M 0 14 L 0 43 M 3.5 14 L 9 42 M 7 14 L 18 41"
             fill="none"
             stroke={detailStroke}
             strokeWidth={dw}
           />
-          {/* Tied heraldic waist ribbon band */}
+
+          {/* Nine fanning sculpted wheat ears with engraved grain chevrons */}
+          {[
+            { rot: -38, len: 32 },
+            { rot: -28, len: 36 },
+            { rot: -18, len: 40 },
+            { rot: -9, len: 43 },
+            { rot: 0, len: 45 },
+            { rot: 9, len: 43 },
+            { rot: 18, len: 40 },
+            { rot: 28, len: 36 },
+            { rot: 38, len: 32 },
+          ].map((ear, i) => (
+            <g key={i} transform={`translate(0, 10) rotate(${ear.rot})`}>
+              <path
+                d={`M -2.7 0 C -4.4 -10, -4.8 ${-ear.len * 0.68}, 0 ${-ear.len} C 4.8 ${-ear.len * 0.68}, 4.4 -10, 2.7 0 Z`}
+                fill={fill}
+                stroke={stroke}
+                strokeWidth={1.45}
+              />
+              <path
+                d={`M 0 -7 L 0 ${-ear.len + 3} M -2.4 -13 L 0 -16 L 2.4 -13 M -2.7 -20 L 0 -23 L 2.7 -20 M -2.3 -27 L 0 -30 L 2.3 -27`}
+                fill="none"
+                stroke={detailStroke}
+                strokeWidth={0.9}
+              />
+            </g>
+          ))}
+
+          {/* Ornate twisted heraldic binding band with fluttering ribbon ends */}
+          <path
+            d="M -12 10 C -17 14, -21 20, -23 25 L -18 23 L -15 27 C -14 21, -11 16, -8 12 Z"
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={1.4}
+          />
+          <path
+            d="M 12 10 C 17 14, 21 20, 23 25 L 18 23 L 15 27 C 14 21, 11 16, 8 12 Z"
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={1.4}
+          />
           <rect
-            x={-13}
+            x={-13.5}
             y={5}
-            width={26}
+            width={27}
             height={8.5}
             rx={3}
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          <line x1={-11} y1={9.2} x2={11} y2={9.2} stroke={detailStroke} strokeWidth={1.1} />
+          <path
+            d="M -10 5.5 L -5 13 M -3 5.5 L 2 13 M 4 5.5 L 9 13"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={1.0}
+          />
         </g>
       );
 
@@ -460,49 +807,64 @@ export function HeraldicChargeGlyph({
       const angles = [0, 72, 144, 216, 288];
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* 5 barbed pointed sepals peeking between petals */}
+          {/* 5 sharp barbed sepals (kelkbladeren) peeking between petals */}
           {angles.map((a) => (
             <g key={`sep-${a}`} transform={`rotate(${a + 36})`}>
               <path
-                d="M -6 -22 L 0 -44 L 6 -22 Z"
+                d="M -6.5 -20 C -5 -30, -2.5 -38, 0 -45 C 2.5 -38, 5 -30, 6.5 -20 Z"
                 fill={fill}
                 stroke={stroke}
                 strokeWidth={sw * 0.9}
               />
-              <line x1={0} y1={-24} x2={0} y2={-38} stroke={detailStroke} strokeWidth={1.0} />
+              <path
+                d="M 0 -22 L 0 -40 M -2.5 -28 L 0 -32 L 2.5 -28"
+                fill="none"
+                stroke={detailStroke}
+                strokeWidth={0.95}
+              />
             </g>
           ))}
-          {/* 5 broad scalloped outer heraldic petals */}
+          {/* 5 broad ruffled outer heraldic petals */}
           {angles.map((a) => (
             <g key={`pet-${a}`} transform={`rotate(${a})`}>
               <path
-                d="M 0 -8 C -14 -12, -24 -26, -15 -37 C -9 -43, -3 -39, 0 -34 C 3 -39, 9 -43, 15 -37 C 24 -26, 14 -12, 0 -8 Z"
+                d="M 0 -8 C -14 -11, -25 -25, -16 -37 C -10 -44, -3 -40, 0 -34 C 3 -40, 10 -44, 16 -37 C 25 -25, 14 -11, 0 -8 Z"
                 fill={fill}
                 stroke={stroke}
                 strokeWidth={sw}
               />
+              {/* Delicate copperplate petal fold & radial veins */}
               <path
-                d="M -7 -28 Q 0 -22 7 -28"
+                d="M -8 -29 Q 0 -22 8 -29 M -5 -16 L -9 -26 M 0 -15 L 0 -26 M 5 -16 L 9 -26"
                 fill="none"
                 stroke={detailStroke}
-                strokeWidth={dw * 0.9}
+                strokeWidth={dw * 0.85}
+                strokeOpacity={0.78}
               />
             </g>
           ))}
-          {/* 5 inner rosette petals */}
+          {/* 5 sculpted inner rosette petals */}
           {angles.map((a) => (
             <g key={`in-${a}`} transform={`rotate(${a + 36})`}>
               <path
-                d="M 0 -4 C -7 -8, -11 -16, -5 -21 C -2 -23, 0 -20, 0 -18 C 0 -20, 2 -23, 5 -21 C 11 -16, 7 -8, 0 -4 Z"
+                d="M 0 -4 C -7.5 -7.5, -12 -16, -6 -22 C -2.5 -24, 0 -20.5, 0 -18 C 0 -20.5, 2.5 -24, 6 -22 C 12 -16, 7.5 -7.5, 0 -4 Z"
                 fill={fill}
                 stroke={stroke}
                 strokeWidth={1.45}
+              />
+              <path
+                d="M -3.5 -15 Q 0 -12 3.5 -15"
+                fill="none"
+                stroke={detailStroke}
+                strokeWidth={0.85}
+                strokeOpacity={0.65}
               />
             </g>
           ))}
           {/* Classic seeded heraldic center (geknopt) */}
           <circle cx={0} cy={0} r={9.5} fill={fill} stroke={stroke} strokeWidth={sw} />
-          <circle cx={0} cy={0} r={2.2} fill={detailStroke} />
+          <circle cx={0} cy={0} r={6.8} fill="none" stroke={detailStroke} strokeWidth={0.8} strokeDasharray="1.8 1.8" />
+          <circle cx={0} cy={0} r={2.3} fill={detailStroke} />
           {angles.map((a) => {
             const rad = (a * Math.PI) / 180;
             return (
@@ -510,7 +872,7 @@ export function HeraldicChargeGlyph({
                 key={`seed-${a}`}
                 cx={Math.cos(rad) * 5.2}
                 cy={Math.sin(rad) * 5.2}
-                r={1.4}
+                r={1.45}
                 fill={detailStroke}
               />
             );
@@ -680,57 +1042,73 @@ export function HeraldicChargeGlyph({
     case 'fleur-de-lis':
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* Lower tri-lobed base */}
+          {/* Lower tri-lobed base with recurved tips */}
           <path
             d={[
-              'M -12 12',
-              'C -14 23, -21 30, -29 28',
-              'C -23 36, -12 34, -8 24',
-              'C -7 33, -4 41, 0 46',
-              'C 4 41, 7 33, 8 24',
-              'C 12 34, 23 36, 29 28',
-              'C 21 30, 14 23, 12 12 Z',
+              'M -12 13',
+              'C -14 24, -21 31, -30 28',
+              'C -25 37, -13 36, -8 25',
+              'C -7 34, -4 42, 0 47',
+              'C 4 42, 7 34, 8 25',
+              'C 13 36, 25 37, 30 28',
+              'C 21 31, 14 24, 12 13 Z',
             ].join(' ')}
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Left recurved side petal */}
+          {/* Left & right gracefully recurved lateral petals */}
+          {[-1, 1].map((dir) => (
+            <g key={`fdl-${dir}`} transform={`scale(${dir}, 1)`}>
+              <path
+                d="M 6 12 C 11 -5, 17 -21, 31 -23 C 41 -24, 44 -11, 38 -3 C 34 2, 27 0, 28 -6 C 29 -10, 24 -13, 20 -9 C 16 -4, 14 4, 13 12 Z"
+                fill={fill}
+                stroke={stroke}
+                strokeWidth={sw}
+              />
+              <path
+                d="M 10 9 C 15 -5, 22 -16, 33 -17 C 37 -16, 38 -11, 35 -7"
+                fill="none"
+                stroke={detailStroke}
+                strokeWidth={dw * 0.9}
+                strokeOpacity={0.78}
+              />
+            </g>
+          ))}
+          {/* Tall pointed lancet central petal with subtle heraldic facet shading */}
           <path
-            d="M -7 12 C -12 -4, -18 -20, -31 -22 C -40 -23, -43 -11, -37 -4 C -33 0, -28 -2, -29 -7 C -31 -11, -26 -14, -22 -10 C -17 -4, -15 4, -14 12 Z"
+            d="M 0 -47 C -12 -31, -14 -13, -8 12 L 8 12 C 14 -13, 12 -31, 0 -47 Z"
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Right recurved side petal */}
+          {!isInkMode && (
+            <path
+              d="M 0 -47 C 12 -31, 14 -13, 8 12 L 0 12 Z"
+              fill={detailStroke}
+              fillOpacity={0.11}
+            />
+          )}
+          {/* Central ridge & lower-petal engraving */}
           <path
-            d="M 7 12 C 12 -4, 18 -20, 31 -22 C 40 -23, 43 -11, 37 -4 C 33 0, 28 -2, 29 -7 C 31 -11, 26 -14, 22 -10 C 17 -4, 15 4, 14 12 Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth={sw}
+            d="M 0 -42 L 0 10 M 0 21 L 0 42 M -10 21 C -13 28, -19 32, -25 31 M 10 21 C 13 28, 19 32, 25 31"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={dw}
           />
-          {/* Tall pointed central petal */}
-          <path
-            d="M 0 -46 C -11 -32, -14 -14, -8 12 L 8 12 C 14 -14, 11 -32, 0 -46 Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth={sw}
-          />
-          {/* Central ridge engraving */}
-          <line x1={0} y1={-39} x2={0} y2={10} stroke={detailStroke} strokeWidth={dw} />
-          <line x1={0} y1={21} x2={0} y2={40} stroke={detailStroke} strokeWidth={dw} />
-          {/* Molded horizontal tying band */}
+          {/* Molded horizontal binding band (dwarsband) with beaded trim */}
           <rect
-            x={-20}
+            x={-21}
             y={9}
-            width={40}
-            height={9}
+            width={42}
+            height={9.5}
             rx={2.5}
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          <line x1={-17} y1={13.5} x2={17} y2={13.5} stroke={detailStroke} strokeWidth={1.1} />
+          <line x1={-18} y1={12.2} x2={18} y2={12.2} stroke={detailStroke} strokeWidth={0.95} />
+          <line x1={-18} y1={15.5} x2={18} y2={15.5} stroke={detailStroke} strokeWidth={0.95} />
         </g>
       );
 
@@ -787,124 +1165,203 @@ export function HeraldicChargeGlyph({
         </g>
       );
 
-    /* 10. HANSEATIC SAILING SHIP (Kogge / Zeilschip) */
+    /* 10. HISTORIC FLEMISH / HANSEATIC COG (Kogge / Zeilschip) */
     case 'ship':
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* Rigging shrouds */}
+          {/* Standing rigging shrouds, forestay & backstay with ratlines */}
           <path
-            d="M 0 -36 L -28 16 M 0 -36 L 28 16"
+            d={[
+              'M 0 -38 L -34 11 M 0 -38 L 34 11',
+              'M 0 -30 L -25 17 M 0 -30 L 25 17',
+              // Fine horizontal ratline rungs on shrouds
+              'M -20 6 L -15 6 M -23 11 L -17 11',
+              'M 15 6 L 20 6 M 17 11 L 23 11',
+            ].join(' ')}
             fill="none"
+            stroke={stroke}
+            strokeWidth={1.15}
+          />
+
+          {/* Tapered timber mast */}
+          <path
+            d="M -2 -44 L 2 -44 L 3 21 L -3 21 Z"
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={1.5}
+          />
+          {/* Masthead finial */}
+          <circle cx={0} cy={-45} r={2} fill={fill} stroke={stroke} strokeWidth={1.2} />
+
+          {/* Billowing swallowtail heraldic pennant */}
+          <path
+            d="M 2 -44 C 13 -47, 22 -40, 33 -43 L 26 -38 L 33 -33 C 22 -36, 13 -31, 2 -34 Z"
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={1.55}
+          />
+          <path
+            d="M 6 -39 C 13 -40, 19 -38, 24 -38"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={0.9}
+          />
+
+          {/* Staved wooden crow's nest (mars) */}
+          <path
+            d="M -9 -31 L 9 -31 L 6.5 -24 L -6.5 -24 Z"
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={1.55}
+          />
+          <path
+            d="M -5 -31 L -4 -24 M 0 -31 L 0 -24 M 5 -31 L 4 -24"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={0.9}
+          />
+
+          {/* Heavy horizontal yardarm */}
+          <path
+            d="M -31 -21 L 31 -21 L 29 -18.5 L -29 -18.5 Z"
+            fill={fill}
             stroke={stroke}
             strokeWidth={1.4}
           />
-          {/* Mast & crow's nest */}
-          <rect x={-2.5} y={-41} width={5} height={60} fill={fill} stroke={stroke} strokeWidth={1.6} />
-          <path d="M -8 -29 L 8 -29 L 6 -23 L -6 -23 Z" fill={fill} stroke={stroke} strokeWidth={1.6} />
-          {/* Fluttering swallowtail pennant at masthead */}
+
+          {/* Full billowing square sail with vertical canvas seams & horizontal reef bands */}
           <path
-            d="M 2 -41 C 12 -43, 20 -38, 28 -41 L 23 -36.5 L 28 -32 C 19 -35, 11 -31, 2 -33 Z"
-            fill={fill}
-            stroke={stroke}
-            strokeWidth={1.6}
-          />
-          {/* Billowing square sail with yardarm */}
-          <line x1={-28} y1={-20} x2={28} y2={-20} stroke={stroke} strokeWidth={2.6} />
-          <path
-            d="M -25 -19 C -32 -6, -32 5, -24 14 C -8 10, 8 10, 24 14 C 31 5, 31 -6, 25 -19 Z"
+            d="M -27 -19 C -34 -7, -34 4, -26 14 C -9 9, 9 9, 26 14 C 33 4, 33 -7, 27 -19 Z"
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Sail canvas seams */}
-          <path
-            d="M -12 -18 C -15 -6, -15 4, -11 11 M 0 -18 L 0 10 M 12 -18 C 15 -6, 15 4, 11 11"
-            fill="none"
-            stroke={detailStroke}
-            strokeWidth={dw * 0.9}
-          />
-          {/* Clinker-built hull with raised forecastle & sterncastle */}
+          {/* Sail canvas seams & two horizontal reef-point bands */}
           <path
             d={[
-              'M -39 10 L -31 10 L -31 16 L -22 16 L -22 20',
-              'L 22 20 L 22 16 L 31 16 L 31 10 L 39 10',
-              'C 37 25, 29 35, 18 37',
-              'L -18 37',
-              'C -29 35, -37 25, -39 10 Z',
+              'M -14 -18 C -18 -7, -18 3, -13 11',
+              'M 0 -18 L 0 10',
+              'M 14 -18 C 18 -7, 18 3, 13 11',
+              // Horizontal reef bands
+              'M -30 -9 C -10 -12, 10 -12, 30 -9',
+              'M -30 2 C -10 -1, 10 -1, 30 2',
+            ].join(' ')}
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={dw * 0.85}
+          />
+
+          {/* Clinker-planked curved cog hull with crenellated forecastle & sterncastle */}
+          <path
+            d={[
+              // Forecastle crenellations (left)
+              'M -41 8 L -36 8 L -36 11 L -31 11 L -31 8 L -26 8 L -26 11 L -22 11',
+              'L -22 18 L 22 18 L 22 11',
+              // Sterncastle crenellations (right)
+              'L 26 11 L 26 8 L 31 8 L 31 11 L 36 11 L 36 8 L 41 8',
+              // Sweeping curved hull down to keel
+              'C 39 24, 31 35, 19 38',
+              'L -19 38',
+              'C -31 35, -39 24, -41 8 Z',
             ].join(' ')}
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Hull plank strakes & portholes */}
+          {/* Clinker plank strakes, castle deck lines & timber ribs */}
           <path
-            d="M -33 25 Q 0 29 33 25 M -28 31 Q 0 34 28 31"
+            d={[
+              'M -40 16 L -22 16 M 22 16 L 40 16',
+              'M -37 23 Q 0 28 37 23',
+              'M -32 29 Q 0 33 32 29',
+              'M -25 34 Q 0 37 25 34',
+              // Decorative shield-rail ports on waist
+              'M -12 18 L -12 24 M 0 18 L 0 24 M 12 18 L 12 24',
+            ].join(' ')}
             fill="none"
             stroke={detailStroke}
             strokeWidth={dw}
           />
-          {/* Heraldic wave beneath keel */}
+          {/* Crisp double heraldic waves beneath keel */}
           <path
-            d="M -38 41 Q -28 36 -19 41 T 0 41 T 19 41 T 38 41"
+            d="M -41 42 Q -31 37 -21 42 T 0 42 T 21 42 T 41 42"
             fill="none"
             stroke={stroke}
-            strokeWidth={2.0}
+            strokeWidth={1.85}
+          />
+          <path
+            d="M -32 46.5 Q -23 43 -15 46.5 T 2 46.5 T 19 46.5 T 32 46.5"
+            fill="none"
+            stroke={stroke}
+            strokeWidth={1.2}
+            strokeOpacity={0.7}
           />
         </g>
       );
 
-    /* 11. HERALDIC ANCHOR (Anker) */
+    /* 11. FORGED HERALDIC ANCHOR (Anker) */
     case 'anchor':
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* Top shackle ring */}
+          {/* Forged top shackle ring */}
           <circle
             cx={0}
-            cy={-35}
+            cy={-36}
             r={7.5}
             fill="none"
             stroke={stroke}
-            strokeWidth={4.8}
+            strokeWidth={5.0}
           />
           <circle
             cx={0}
-            cy={-35}
+            cy={-36}
             r={7.5}
             fill="none"
             stroke={fill}
-            strokeWidth={2.4}
+            strokeWidth={2.5}
           />
-          {/* Transverse stock (crossbar) */}
+          {/* Beveled wooden stock (crossbar) with iron banding */}
           <path
-            d="M -26 -24 L 26 -24 L 24 -17 L -24 -17 Z"
+            d="M -28 -25 L 28 -25 L 25 -17.5 L -25 -17.5 Z"
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          <line x1={-16} y1={-24} x2={-16} y2={-17} stroke={detailStroke} strokeWidth={dw} />
-          <line x1={16} y1={-24} x2={16} y2={-17} stroke={detailStroke} strokeWidth={dw} />
-          {/* Central shank + curved arms + barbed flukes */}
+          <path
+            d="M -18 -25 L -18 -17.5 M -15 -25 L -15 -17.5 M 15 -25 L 15 -17.5 M 18 -25 L 18 -17.5"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={dw}
+          />
+          {/* Tapered shank, sweeping curved arms & sharp barbed flukes */}
           <path
             d={[
-              'M -4 -27 L 4 -27 L 5 29',
-              // Right curved arm to barbed fluke
-              'C 16 29, 24 22, 28 11',
-              'L 21 10 L 34 -3 L 38 15 L 32 13',
-              'C 28 29, 17 39, 3 41',
-              'L 0 45 L -3 41',
-              // Left curved arm to barbed fluke
-              'C -17 39, -28 29, -32 13',
-              'L -38 15 L -34 -3 L -21 10 L -28 11',
-              'C -24 22, -16 29, -5 29 Z',
+              'M -4 -28 L 4 -28 L 5.2 28',
+              // Right arm & barbed fluke
+              'C 16 28, 24 21, 28 10',
+              'L 21 9 L 35 -5 L 39 14 L 32 12',
+              'C 28 29, 17 39, 3.5 41',
+              'L 0 46 L -3.5 41',
+              // Left arm & barbed fluke
+              'C -17 39, -28 29, -32 12',
+              'L -39 14 L -35 -5 L -21 9 L -28 10',
+              'C -24 21, -16 28, -5.2 28 Z',
             ].join(' ')}
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Engraved center spine & fluke ribs */}
-          <line x1={0} y1={-14} x2={0} y2={37} stroke={detailStroke} strokeWidth={dw} />
-          <line x1={-33} y1={0} x2={-29} y2={11} stroke={detailStroke} strokeWidth={dw} />
-          <line x1={33} y1={0} x2={29} y2={11} stroke={detailStroke} strokeWidth={dw} />
+          {/* Forged central ridge, crown collar & fluke bevel lines */}
+          <path
+            d={[
+              'M 0 -24 L 0 42',
+              'M -34 -1 L -29 10 M 34 -1 L 29 10',
+              'M -5 32 Q 0 35 5 32',
+            ].join(' ')}
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={dw}
+          />
         </g>
       );
 
@@ -912,57 +1369,63 @@ export function HeraldicChargeGlyph({
     case 'tower':
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* Embattled stone tower body with stepped plinth & 3 merlons */}
+          {/* Embattled medieval Flemish stone tower with 4 merlons, corbels & stepped plinth */}
           <path
             d={[
-              // Top 3 merlons & 2 embrasures
-              'M -27 -41 L -15 -41 L -15 -31 L -6 -31 L -6 -41',
-              'L 6 -41 L 6 -31 L 15 -31 L 15 -41 L 27 -41',
-              // Overhanging corbel parapet
-              'L 27 -20 L 21 -15',
-              // Slightly battered tower walls to stepped plinth
-              'L 25 35 L 30 35 L 30 42 L -30 42 L -30 35 L -25 35',
-              'L -21 -15 L -27 -20 Z',
+              // Top 4 crenellations (merlons) & 3 embrasures
+              'M -29 -42 L -20 -42 L -20 -33 L -12 -33 L -12 -42',
+              'L -3 -42 L -3 -33 L 3 -33 L 3 -42',
+              'L 12 -42 L 12 -33 L 20 -33 L 20 -42 L 29 -42',
+              // Overhanging corbeled parapet
+              'L 29 -21 L 22 -15',
+              // Battered stone walls down to stepped plinth
+              'L 26 35 L 32 35 L 32 43 L -32 43 L -32 35 L -26 35',
+              'L -22 -15 L -29 -21 Z',
             ].join(' ')}
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Horizontal parapet moldings & ashlar stone courses */}
+          {/* Corbel brackets, stringcourse & staggered ashlar stone masonry */}
           <path
             d={[
-              'M -27 -20 L 27 -20',
-              'M -21 -15 L 21 -15',
-              'M -22 -2 L 22 -2',
-              'M -23 11 L 23 11',
-              'M -24 24 L 24 24',
-              // Vertical masonry joints
-              'M -9 -15 L -9 -2 M 9 -15 L 9 -2',
-              'M 0 -2 L 0 11 M -14 11 L -14 24 M 14 11 L 14 24',
+              'M -29 -21 L 29 -21',
+              'M -22 -15 L 22 -15',
+              // Machicolation corbels
+              'M -22 -21 L -22 -16 M -14 -21 L -14 -16 M -6 -21 L -6 -16 M 6 -21 L 6 -16 M 14 -21 L 14 -16 M 22 -21 L 22 -16',
+              // Horizontal ashlar courses
+              'M -23 -3 L 23 -3',
+              'M -24 9 L 24 9',
+              'M -25 21 L 25 21',
+              'M -26 35 L 26 35',
+              // Vertical staggered mortar joints
+              'M -9 -15 L -9 -3 M 9 -15 L 9 -3',
+              'M 0 -3 L 0 9 M -15 9 L -15 21 M 15 9 L 15 21',
+              'M -17 21 L -17 35 M 17 21 L 17 35',
             ].join(' ')}
             fill="none"
             stroke={detailStroke}
-            strokeWidth={dw}
-            strokeOpacity={0.75}
+            strokeWidth={dw * 0.9}
+            strokeOpacity={0.78}
           />
-          {/* Twin arrow-slit windows */}
+          {/* Twin cruciform arrow-slit windows */}
           <path
-            d="M -11 -11 L -11 -4 M 11 -11 L 11 -4"
+            d="M -12 -12 L -12 -5 M -14.5 -9 L -9.5 -9 M 12 -12 L 12 -5 M 9.5 -9 L 14.5 -9"
             stroke={detailStroke}
-            strokeWidth={2.6}
+            strokeWidth={1.8}
           />
-          {/* Arched gate with iron portcullis */}
+          {/* Recessed pointed-arch gothic gateway with iron portcullis */}
           <path
-            d="M -10 42 L -10 24 C -10 15, 10 15, 10 24 L 10 42 Z"
+            d="M -11 43 L -11 23 C -11 16, -5 12, 0 11 C 5 12, 11 16, 11 23 L 11 43 Z"
             fill={detailStroke}
             stroke={stroke}
             strokeWidth={1.6}
           />
           <path
-            d="M -4 18 L -4 41 M 4 18 L 4 41 M -9 27 L 9 27 M -9 34 L 9 34"
+            d="M -5 14 L -5 42 M 0 12 L 0 42 M 5 14 L 5 42 M -10 23 L 10 23 M -10 31 L 10 31 M -10 38 L 10 38"
             stroke={fill}
-            strokeWidth={1.1}
-            strokeOpacity={0.7}
+            strokeWidth={1.0}
+            strokeOpacity={0.72}
           />
         </g>
       );
@@ -971,18 +1434,17 @@ export function HeraldicChargeGlyph({
     case 'bridge':
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* 3-arch masonry bridge silhouette */}
+          {/* 3-arch masonry bridge silhouette with crenellated parapet & cutwater piers */}
           <path
             d={[
-              // Crenellated/coped parapet top
-              'M -44 -16 L -34 -16 L -34 -11 L -22 -11 L -22 -16 L -8 -16 L -8 -11',
-              'L 8 -11 L 8 -16 L 22 -16 L 22 -11 L 34 -11 L 34 -16 L 44 -16',
+              'M -44 -17 L -35 -17 L -35 -12 L -23 -12 L -23 -17 L -9 -17 L -9 -12',
+              'L 9 -12 L 9 -17 L 23 -17 L 23 -12 L 35 -12 L 35 -17 L 44 -17',
               'L 44 26 L 37 26',
               // Right arch
               'L 37 14 C 37 3, 21 3, 21 14 L 21 26',
               'L 13 26',
               // Tall center arch
-              'L 13 11 C 13 -3, -13 -3, -13 11 L -13 26',
+              'L 13 10 C 13 -4, -13 -4, -13 10 L -13 26',
               'L -21 26',
               // Left arch
               'L -21 14 C -21 3, -37 3, -37 14 L -37 26',
@@ -992,127 +1454,196 @@ export function HeraldicChargeGlyph({
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Roadway cornice & ashlar masonry lines */}
+          {/* Roadway cornice, voussoir arch rings, cutwater ridges & ashlar joints */}
           <path
             d={[
-              'M -44 -5 L 44 -5',
-              'M -44 1 L 44 1',
-              'M -17 1 L -17 25 M 17 1 L 17 25',
-              'M -29 -5 L -29 1 M 0 -5 L 0 1 M 29 -5 L 29 1',
+              'M -44 -6 L 44 -6',
+              'M -44 0 L 44 0',
+              // Cutwater pier ridges
+              'M -17 0 L -17 26 M 17 0 L 17 26',
+              'M -20 12 L -17 9 L -14 12 M 14 12 L 17 9 L 20 12',
+              // Staggered parapet joints
+              'M -29 -6 L -29 0 M -14 -6 L -14 0 M 0 -6 L 0 0 M 14 -6 L 14 0 M 29 -6 L 29 0',
+              // Arch voussoir ticks
+              'M 0 -4 L 0 -1 M -8 -1 L -6 2 M 8 -1 L 6 2',
+              'M -29 3 L -29 6 M 29 3 L 29 6',
             ].join(' ')}
             fill="none"
             stroke={detailStroke}
-            strokeWidth={dw}
+            strokeWidth={dw * 0.95}
           />
-          {/* Heraldic river waves below the arches */}
+          {/* Crisp double heraldic river waves below arches */}
           <path
-            d="M -42 32 Q -31 27 -21 32 T 0 32 T 21 32 T 42 32"
+            d="M -43 32 Q -32 27 -21.5 32 T 0 32 T 21.5 32 T 43 32"
             fill="none"
             stroke={stroke}
-            strokeWidth={2.0}
+            strokeWidth={1.9}
           />
           <path
             d="M -36 39 Q -27 35 -18 39 T 0 39 T 18 39 T 36 39"
             fill="none"
             stroke={stroke}
-            strokeWidth={1.5}
+            strokeWidth={1.4}
             strokeOpacity={0.75}
           />
         </g>
       );
 
-    /* 14. DUTCH / FLEMISH WINDMILL (Windmolen) */
+    /* 14. CLASSIC FLEMISH POST WINDMILL (Standerdmolen) */
     case 'windmill':
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* Tapered octagonal mill tower & conical cap */}
+          {/* Diagonal timber tailpole (staart) & wooden access stairs descending sinister */}
+          <path
+            d="M 10 8 L 29 41 L 24 41 L 8 12 Z"
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={1.45}
+          />
+          <path
+            d="M 14 15 L 18 15 M 17 21 L 21 21 M 20 27 L 24 27 M 23 33 L 27 33"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={0.95}
+          />
+
+          {/* Stepped timber trestle base (kruisplaten & schoren) on brick piers */}
           <path
             d={[
-              'M 0 -36',
-              'C -9 -32, -13 -24, -14 -16',
-              'L -21 38 L -25 38 L -25 43 L 25 43 L 25 38 L 21 38',
-              'L 14 -16',
-              'C 13 -24, 9 -32, 0 -36 Z',
+              // Central oak post (standerd) & flared diagonal timber braces
+              'M -4 14 L -4 38 L 4 38 L 4 14 Z',
+              'M -4 18 L -21 38 L -14 38 L -4 26 Z',
+              'M 4 18 L 21 38 L 14 38 L 4 26 Z',
+            ].join(' ')}
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={1.55}
+          />
+          {/* Horizontal timber crossbeam & stepped brick base piers (teerlingen) */}
+          <rect x={-26} y={38} width={52} height={5.5} rx={1} fill={fill} stroke={stroke} strokeWidth={sw} />
+          <path
+            d="M -18 38 L -18 43.5 M 0 38 L 0 43.5 M 18 38 L 18 43.5"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={dw}
+          />
+
+          {/* Shingled wooden mill house (kast) with peaked gable roof & finial */}
+          <path
+            d={[
+              'M 0 -33',
+              'L -15 -20',
+              'L -14 16',
+              'L 14 16',
+              'L 15 -20 Z',
             ].join(' ')}
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Mill gallery (stelling) & cap cornice */}
-          <rect x={-23} y={13} width={46} height={4.5} rx={1.5} fill={fill} stroke={stroke} strokeWidth={1.6} />
-          <line x1={-14} y1={-16} x2={14} y2={-16} stroke={detailStroke} strokeWidth={dw} />
-          {/* Arched door & window */}
-          <path d="M -5 43 L -5 30 C -5 25, 5 25, 5 30 L 5 43 Z" fill={detailStroke} />
-          <rect x={-3} y={-2} width={6} height={8} rx={1} fill={detailStroke} />
-          {/* Four diagonal wooden lattice sails (wieken) */}
+          {/* Roof ridge finial & overhanging gable eaves */}
+          <line x1={0} y1={-33} x2={0} y2={-38} stroke={stroke} strokeWidth={1.6} />
+          <path
+            d="M -17 -18 L 0 -33 L 17 -18"
+            fill="none"
+            stroke={stroke}
+            strokeWidth={sw}
+          />
+          {/* Vertical timber board siding & gable shingle courses */}
+          <path
+            d={[
+              'M -14 -18 L 14 -18',
+              'M -9 -18 L -9 16 M -3 -18 L -3 16 M 3 -18 L 3 16 M 9 -18 L 9 16',
+              'M -9 -24 L 9 -24 M -4 -28 L 4 -28',
+            ].join(' ')}
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={dw * 0.8}
+            strokeOpacity={0.72}
+          />
+          {/* Small arched miller's loft window */}
+          <path d="M -3.5 10 L -3.5 2 C -3.5 -1, 3.5 -1, 3.5 2 L 3.5 10 Z" fill={detailStroke} />
+
+          {/* Four crisp diagonal Flemish lattice-grid sails (wieken) */}
           {[45, 135, 225, 315].map((angle) => (
             <g key={angle} transform={`translate(0, -14) rotate(${angle})`}>
-              {/* Main wooden stock spar */}
-              <rect x={-2.2} y={-36} width={4.4} height={36} fill={fill} stroke={stroke} strokeWidth={1.5} />
-              {/* Sail lattice frame */}
+              {/* Leading-edge windboard & main tapered stock spar (roede) */}
+              <path
+                d="M -2.2 0 L -1.6 -37 L 1.8 -37 L 2.2 0 Z"
+                fill={fill}
+                stroke={stroke}
+                strokeWidth={1.35}
+              />
+              {/* Lattice sail grid frame (hekwerk) */}
               <rect
-                x={2.2}
-                y={-35}
-                width={9.5}
+                x={2.0}
+                y={-36}
+                width={9.2}
                 height={27}
                 fill={fill}
-                fillOpacity={0.85}
+                fillOpacity={0.88}
                 stroke={stroke}
-                strokeWidth={1.4}
+                strokeWidth={1.3}
               />
-              {/* Lattice crossbars */}
+              {/* Fine lattice crossbars & longitudinal lath */}
               <path
-                d="M 2.2 -29 L 11.7 -29 M 2.2 -23 L 11.7 -23 M 2.2 -17 L 11.7 -17 M 2.2 -11 L 11.7 -11 M 7 -35 L 7 -8"
+                d="M 2 -31 L 11.2 -31 M 2 -26 L 11.2 -26 M 2 -21 L 11.2 -21 M 2 -16 L 11.2 -16 M 2 -11 L 11.2 -11 M 6.6 -36 L 6.6 -9"
                 stroke={detailStroke}
-                strokeWidth={0.9}
+                strokeWidth={0.85}
               />
             </g>
           ))}
-          {/* Center hub */}
-          <circle cx={0} cy={-14} r={4.2} fill={fill} stroke={stroke} strokeWidth={1.8} />
+          {/* Bolted iron windshaft hub (askop) */}
+          <circle cx={0} cy={-14} r={4.2} fill={fill} stroke={stroke} strokeWidth={1.7} />
           <circle cx={0} cy={-14} r={1.6} fill={detailStroke} />
         </g>
       );
 
-    /* 15. ORNATE HERALDIC KEY (Sleutel) */
+    /* 15. ORNATE GOTHIC HERALDIC KEY (Sleutel) */
     case 'key':
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* Ornate trefoil gothic bow at bottom + turned shaft + notched ward bit at top */}
+          {/* Gothic trefoil bow, turned shaft & intricate cruciform ward bit */}
           <path
             d={[
-              // Shaft top finial
-              'M -4 -43 L 4 -43 L 4 -38',
-              // Intricate heraldic ward bit extending right
-              'L 23 -38 L 23 -29 L 15 -29 L 15 -33 L 11 -33 L 11 -24 L 22 -24 L 22 -15 L 4 -15',
-              // Vertical shaft down to gothic bow
-              'L 4 14',
-              // Right lobe of trefoil bow
-              'C 16 14, 24 22, 21 32',
-              'C 19 39, 11 41, 6 38',
-              // Bottom lobe of trefoil bow
-              'C 5 43, 3 45, 0 45',
-              'C -3 45, -5 43, -6 38',
-              // Left lobe of trefoil bow
-              'C -11 41, -19 39, -21 32',
-              'C -24 22, -16 14, -4 14 Z',
+              // Finial cap at top of barrel
+              'M -4 -44 L 4 -44 L 4 -39',
+              // Detailed heraldic ward bit extending right
+              'L 24 -39 L 24 -30 L 16 -30 L 16 -34 L 11 -34 L 11 -25 L 17 -25 L 17 -28 L 23 -28 L 23 -15 L 4 -15',
+              // Cylindrical shaft down to Gothic bow
+              'L 4 13',
+              // Right lobe of Gothic trefoil bow
+              'C 17 13, 25 21, 22 32',
+              'C 20 39, 12 41, 6.5 38',
+              // Pointed lower lobe
+              'C 5.5 43.5, 3 46, 0 46',
+              'C -3 46, -5.5 43.5, -6.5 38',
+              // Left lobe of Gothic trefoil bow
+              'C -12 41, -20 39, -22 32',
+              'C -25 21, -17 13, -4 13 Z',
             ].join(' ')}
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Pierced gothic quatrefoil opening inside bow */}
+          {/* Pierced Gothic quatrefoil opening with cusped tracery */}
           <path
-            d="M 0 20 C 8 20, 14 25, 12 31 C 10 35, 5 35, 0 33 C -5 35, -10 35, -12 31 C -14 25, -8 20, 0 20 Z"
+            d="M 0 19 C 8 19, 15 24.5, 13 31 C 11 35.5, 5.5 35.5, 0 33 C -5.5 35.5, -11 35.5, -13 31 C -15 24.5, -8 19, 0 19 Z"
             fill={detailStroke}
             fillOpacity={0.28}
             stroke={stroke}
-            strokeWidth={1.6}
+            strokeWidth={1.55}
           />
-          {/* Decorative collar rings on shaft */}
-          <rect x={-7.5} y={-11} width={15} height={4.5} rx={1.5} fill={fill} stroke={stroke} strokeWidth={1.5} />
-          <rect x={-7.5} y={6} width={15} height={4.5} rx={1.5} fill={fill} stroke={stroke} strokeWidth={1.5} />
-          <line x1={0} y1={-39} x2={0} y2={13} stroke={detailStroke} strokeWidth={dw} />
+          {/* Turned decorative baluster collar rings on shaft */}
+          <rect x={-7.5} y={-11.5} width={15} height={4.5} rx={1.5} fill={fill} stroke={stroke} strokeWidth={1.45} />
+          <rect x={-7.5} y={5.5} width={15} height={4.5} rx={1.5} fill={fill} stroke={stroke} strokeWidth={1.45} />
+          {/* Engraved shaft flute & ward bevels */}
+          <path
+            d="M 0 -40 L 0 12 M 8 -36 L 20 -36 M 8 -19 L 19 -19"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={dw}
+          />
         </g>
       );
 
@@ -1183,63 +1714,102 @@ export function HeraldicChargeGlyph({
       );
     }
 
-    /* 17. HERALDIC CROWN (Bladerkroon / Gravenkroon) */
+    /* 17. CLASSICAL FLEMISH HERALDIC CROWN (Bladerkroon / Gravenkroon) */
     case 'crown':
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* Rising 5 fleurons & curved jeweled circlet */}
+          {/* Main crown body with 3 sculpted strawberry-leaf fleurons & 2 raised pearl stalks */}
           <path
             d={[
               'M -35 20',
-              'L -41 -14 L -26 -2 L -21 -22 L -11 -4',
-              'L 0 -29 L 11 -4 L 21 -22 L 26 -2 L 41 -14',
+              // Left outer trefoil fleuron
+              'L -36 5 C -43 2, -45 -7, -39 -11 C -41 -17, -35 -21, -31 -16 C -27 -11, -28 -3, -30 3',
+              // Left pearl stalk
+              'L -22 3 C -21 -5, -21 -14, -19 -18 L -16 -18 C -14 -14, -14 -5, -13 3',
+              // Tall central trefoil fleuron (acanthus leaf)
+              'L -6 3 C -12 -4, -14 -14, -7 -19 C -6 -27, 6 -27, 7 -19 C 14 -14, 12 -4, 6 3',
+              // Right pearl stalk
+              'L 13 3 C 14 -5, 14 -14, 16 -18 L 19 -18 C 21 -14, 21 -5, 22 3',
+              // Right outer trefoil fleuron
+              'L 30 3 C 28 -3, 27 -11, 31 -16 C 35 -21, 41 -17, 39 -11 C 45 -7, 43 2, 36 5',
               'L 35 20',
-              'C 16 28, -16 28, -35 20 Z',
+              // Curved jeweled circlet base
+              'C 16 29, -16 29, -35 20 Z',
             ].join(' ')}
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Pearl tips atop the 5 points */}
-          {[
-            { cx: -41, cy: -17, r: 3.6 },
-            { cx: -21, cy: -25, r: 3.8 },
-            { cx: 0, cy: -33, r: 4.5 },
-            { cx: 21, cy: -25, r: 3.8 },
-            { cx: 41, cy: -17, r: 3.6 },
-          ].map((p, idx) => (
-            <circle key={idx} cx={p.cx} cy={p.cy} r={p.r} fill={fill} stroke={stroke} strokeWidth={1.6} />
-          ))}
-          {/* Curved circlet double rim */}
+          {/* Raised pearls atop the two intermediate stalks & finial on center leaf */}
+          <circle cx={-17.5} cy={-21} r={4.0} fill={fill} stroke={stroke} strokeWidth={1.6} />
+          <circle cx={17.5} cy={-21} r={4.0} fill={fill} stroke={stroke} strokeWidth={1.6} />
+          <circle cx={0} cy={-29} r={3.2} fill={fill} stroke={stroke} strokeWidth={1.45} />
+
+          {/* Fleuron acanthus leaf vein engravings */}
           <path
-            d="M -35 9 C -15 16, 15 16, 35 9 M -35 20 C -15 27, 15 27, 35 20"
+            d={[
+              'M 0 -21 L 0 2 M -5 -12 L 0 -7 L 5 -12',
+              'M -35 -12 L -33 3 M 35 -12 L 33 3',
+            ].join(' ')}
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={dw * 0.9}
+          />
+
+          {/* Curved circlet double molded rims */}
+          <path
+            d="M -35 7 C -15 15, 15 15, 35 7 M -35 19 C -15 27, 15 27, 35 19"
             fill="none"
             stroke={stroke}
-            strokeWidth={1.8}
+            strokeWidth={1.75}
           />
-          {/* Engraved circlet jewels (diamonds & cabochons) */}
-          <polygon points="0,12 5,17 0,22 -5,17" fill={detailStroke} fillOpacity={0.45} stroke={detailStroke} strokeWidth={1.1} />
-          <ellipse cx={-16} cy={16} rx={3.8} ry={2.8} fill={detailStroke} fillOpacity={0.45} stroke={detailStroke} strokeWidth={1.1} />
-          <ellipse cx={16} cy={16} rx={3.8} ry={2.8} fill={detailStroke} fillOpacity={0.45} stroke={detailStroke} strokeWidth={1.1} />
-          <circle cx={-28} cy={13.5} r={2} fill={detailStroke} />
-          <circle cx={28} cy={13.5} r={2} fill={detailStroke} />
+          {/* Faceted lozenge & oval cabochon jewels on circlet */}
+          <polygon
+            points="0,12 5.5,17.5 0,23 -5.5,17.5"
+            fill={detailStroke}
+            fillOpacity={0.42}
+            stroke={detailStroke}
+            strokeWidth={1.1}
+          />
+          <ellipse
+            cx={-17}
+            cy={16}
+            rx={4.2}
+            ry={2.8}
+            fill={detailStroke}
+            fillOpacity={0.42}
+            stroke={detailStroke}
+            strokeWidth={1.1}
+          />
+          <ellipse
+            cx={17}
+            cy={16}
+            rx={4.2}
+            ry={2.8}
+            fill={detailStroke}
+            fillOpacity={0.42}
+            stroke={detailStroke}
+            strokeWidth={1.1}
+          />
+          <circle cx={-29} cy={13.5} r={2.0} fill={detailStroke} />
+          <circle cx={29} cy={13.5} r={2.0} fill={detailStroke} />
         </g>
       );
 
-    /* 18. OPEN CHRONICLE BOOK (Open Boek) */
+    /* 18. ILLUMINATED CHRONICLE BOOK (Open Boek) */
     case 'book':
       return (
         <g strokeLinejoin="round" strokeLinecap="round">
-          {/* Bookmark ribbon tail hanging below spine */}
+          {/* Bifurcated silk bookmark ribbon hanging below spine */}
           <path
-            d="M -4 25 L -4 41 L 0 36 L 4 41 L 4 25 Z"
+            d="M -4.2 25 L -4.2 42 L 0 36.5 L 4.2 42 L 4.2 25 Z"
             fill={fill}
             stroke={stroke}
-            strokeWidth={1.6}
+            strokeWidth={1.55}
           />
-          {/* Bound leather cover boards peeking beneath pages */}
+          {/* Bound leather cover boards with corner bosses peeking beneath pages */}
           <path
-            d="M -43 -18 L -43 26 C -26 24, -10 26, 0 32 C 10 26, 26 24, 43 26 L 43 -18 Z"
+            d="M -43 -19 L -43 26 C -26 24, -10 26, 0 32 C 10 26, 26 24, 43 26 L 43 -19 Z"
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
@@ -1258,43 +1828,48 @@ export function HeraldicChargeGlyph({
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Engraved manuscript ruled lines & illuminated drop cap */}
+          {/* Illuminated drop-cap initial box & flourished letter */}
           <rect
             x={-32}
-            y={-18}
-            width={9}
-            height={10}
+            y={-19}
+            width={10}
+            height={11}
             rx={1}
             fill={detailStroke}
-            fillOpacity={0.28}
+            fillOpacity={0.22}
             stroke={detailStroke}
             strokeWidth={1.1}
           />
           <path
+            d="M -29 -10 L -27 -17 L -25 -10 M -28.5 -12.5 L -25.5 -12.5"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={1.15}
+          />
+          {/* Calligraphic manuscript ruled lines */}
+          <path
             d={[
-              // Left page text lines
-              'M -20 -16 C -14 -17, -9 -16, -5 -13',
-              'M -20 -10 C -14 -11, -9 -10, -5 -7',
-              'M -32 -2 C -21 -4, -12 -3, -5 0',
-              'M -32 4 C -21 2, -12 3, -5 6',
-              'M -32 10 C -21 8, -12 9, -5 12',
-              // Right page text lines
-              'M 5 -13 C 12 -17, 22 -18, 32 -15',
-              'M 5 -7 C 12 -11, 22 -12, 32 -9',
-              'M 5 0 C 12 -3, 22 -4, 32 -1',
-              'M 5 6 C 12 3, 22 2, 32 5',
-              'M 5 12 C 12 9, 22 8, 32 11',
+              'M -19 -17 C -13 -18, -9 -17, -5 -14',
+              'M -19 -11 C -13 -12, -9 -11, -5 -8',
+              'M -32 -3 C -21 -5, -12 -4, -5 -1',
+              'M -32 3 C -21 1, -12 2, -5 5',
+              'M -32 9 C -21 7, -12 8, -5 11',
+              'M 5 -14 C 12 -18, 22 -19, 32 -16',
+              'M 5 -8 C 12 -12, 22 -13, 32 -10',
+              'M 5 -1 C 12 -4, 22 -5, 32 -2',
+              'M 5 5 C 12 2, 22 1, 32 4',
+              'M 5 11 C 12 8, 22 7, 32 10',
             ].join(' ')}
             fill="none"
             stroke={detailStroke}
-            strokeWidth={dw}
+            strokeWidth={dw * 0.95}
           />
-          {/* Page-edge thickness lines */}
+          {/* Layered page-block edge lines */}
           <path
-            d="M -41 23 C -26 20, -10 22, 0 29 C 10 22, 26 20, 41 23"
+            d="M -41 22.5 C -26 19.5, -10 21.5, 0 28.5 C 10 21.5, 26 19.5, 41 22.5"
             fill="none"
             stroke={detailStroke}
-            strokeWidth={1.1}
+            strokeWidth={1.05}
           />
         </g>
       );

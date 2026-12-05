@@ -497,12 +497,14 @@ describe('designStore AI Locale, Proposals & CustomValues Extensions', () => {
     expect(useDesignStore.getState().proposals).toEqual(customProposals);
     expect(useDesignStore.getState().config).toEqual(customProposals[0].config);
 
-    // Switching locale to 'nl' clears stale English AI etymology, proposals, and dossier overrides
+    // Switching locale to 'nl' preserves aiProposals & active config (never regenerates coat of arms)
+    // while clearing cross-locale AI etymology and dossier text overrides so text re-translates
     useDesignStore.getState().setAiLocale('nl');
     const afterSwitch = useDesignStore.getState();
     expect(afterSwitch.aiLocale).toBe('nl');
     expect(afterSwitch.aiEtymology).toBeNull();
-    expect(afterSwitch.aiProposals).toBeNull();
+    expect(afterSwitch.aiProposals).toEqual(customProposals);
+    expect(afterSwitch.config).toEqual(customProposals[0].config);
     expect(afterSwitch.aiDossierText).toBeNull();
     expect(afterSwitch.aiDossierOverrides).toBeNull();
   });

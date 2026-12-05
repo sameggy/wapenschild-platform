@@ -226,25 +226,21 @@ export function StepFamilyOrigin({
   );
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <span className="editorial-eyebrow">
-        {t.wizard.stepPrefix} 1 &middot; {t.wizard.steps.origin.shortLabel}
-      </span>
-
-      <h1 className="mt-4 font-serif text-3xl font-normal text-[#111827] sm:text-4xl">
+    <div className="min-w-0">
+      <h1 className="text-2xl font-semibold tracking-[-0.03em] text-zinc-950 sm:text-3xl">
         {t.wizard.steps.origin.title}
       </h1>
 
-      <p className="mt-3 text-base leading-relaxed text-[#4B5563]">
+      <p className="mt-2 text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
         {t.wizard.steps.origin.subtitle}
       </p>
 
-      <div className="mt-10 space-y-7">
+      <div className="mt-8 space-y-6">
         {/* Family name */}
         <div className="min-w-0">
           <label
             htmlFor="wizard-family-name"
-            className="block text-sm font-medium text-[#111827]"
+            className="block text-sm font-medium text-zinc-900"
           >
             {t.wizard.origin.familyNameLabel}
           </label>
@@ -258,16 +254,16 @@ export function StepFamilyOrigin({
             autoComplete="family-name"
             aria-invalid={Boolean(nameError)}
             aria-describedby={nameError ? "wizard-family-name-error" : undefined}
-            className={`mt-2 h-11 w-full rounded-md border bg-white px-3.5 text-base text-[#111827] placeholder:text-[#6B7280] transition-colors focus:outline-none focus:ring-2 ${
+            className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 transition-all focus:outline-none focus:ring-4 sm:text-[15px] ${
               nameError
-                ? "border-[#A6262C] focus:border-[#A6262C] focus:ring-[#A6262C]/15"
-                : "border-[#D1D5DB] focus:border-[#264B96] focus:ring-[#264B96]/15"
+                ? "border-[#A6262C] focus:border-[#A6262C] focus:ring-[#A6262C]/10"
+                : "border-zinc-200 focus:border-zinc-400 focus:ring-zinc-950/[0.04]"
             }`}
           />
           {nameError && (
             <p
               id="wizard-family-name-error"
-              className="mt-2 text-xs font-medium text-[#A6262C]"
+              className="mt-1.5 text-xs font-medium text-[#A6262C]"
             >
               {nameError}
             </p>
@@ -277,20 +273,20 @@ export function StepFamilyOrigin({
           {displayedEtymology && (
             <div
               aria-live="polite"
-              className="mt-4 rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-5 transition-opacity duration-200"
+              className="mt-3.5 rounded-xl border border-zinc-200/75 bg-[#F6F7F9] p-4 transition-opacity duration-200 sm:p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#264B96]">
+                <span className="text-xs font-medium text-zinc-500">
                   {t.wizard.origin.etymologyHeading}
                 </span>
 
                 <div className="flex items-center gap-2">
                   {isLoadingAi ? (
-                    <span className="text-[11px] text-[#6B7280]">
+                    <span className="text-[11px] text-zinc-400">
                       {locale === "en" ? "Analysing..." : "Analyseren..."}
                     </span>
                   ) : isFromOpenRouter ? (
-                    <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-[#6B7280]">
+                    <span className="text-[11px] font-medium text-zinc-400">
                       AI
                     </span>
                   ) : canDeepenExact ? (
@@ -305,13 +301,13 @@ export function StepFamilyOrigin({
                 </div>
               </div>
 
-              <p className="mt-2 font-serif text-xl font-normal text-[#111827]">
+              <p className="mt-2 font-serif text-lg font-medium text-zinc-950">
                 {displayedEtymology.surname} &mdash; &ldquo;
                 {displayedEtymology.literalMeaning}&rdquo;
               </p>
 
               {displayedEtymology.parts.length > 0 && (
-                <ul className="mt-3 space-y-1.5 border-t border-[#E5E7EB] pt-3">
+                <ul className="mt-3 space-y-1.5 border-t border-zinc-200/75 pt-3">
                   {displayedEtymology.parts.map((part, index) => (
                     <li
                       key={`${part.morpheme}-${index}`}
@@ -322,10 +318,10 @@ export function StepFamilyOrigin({
                         aria-hidden="true"
                       />
                       <span className="min-w-0">
-                        <strong className="font-medium text-[#111827]">
+                        <strong className="font-medium text-zinc-950">
                           {part.morpheme}
                         </strong>
-                        <span className="text-[#4B5563]">
+                        <span className="text-zinc-600">
                           {" "}
                           &mdash; {part.meaning}
                         </span>
@@ -335,7 +331,7 @@ export function StepFamilyOrigin({
                 </ul>
               )}
 
-              <p className="mt-3 text-sm leading-relaxed text-[#4B5563]">
+              <p className="mt-3 text-sm leading-relaxed text-zinc-600">
                 {displayedEtymology.originNote}
               </p>
             </div>
@@ -346,7 +342,7 @@ export function StepFamilyOrigin({
         <div className="min-w-0">
           <label
             htmlFor="wizard-origin-place"
-            className="block text-sm font-medium text-[#111827]"
+            className="block text-sm font-medium text-zinc-900"
           >
             {t.wizard.origin.originPlaceLabel}
           </label>
@@ -356,7 +352,7 @@ export function StepFamilyOrigin({
             value={answers.originPlace}
             onChange={(e) => onUpdate({ originPlace: e.target.value })}
             placeholder={t.wizard.origin.originPlacePlaceholder}
-            className="mt-2 h-11 w-full rounded-md border border-[#D1D5DB] bg-white px-3.5 text-base text-[#111827] placeholder:text-[#6B7280] transition-colors focus:border-[#264B96] focus:outline-none focus:ring-2 focus:ring-[#264B96]/15"
+            className="mt-1.5 h-11 w-full rounded-lg border border-zinc-200 bg-white px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 transition-all focus:border-zinc-400 focus:outline-none focus:ring-4 focus:ring-zinc-950/[0.04] sm:text-[15px]"
           />
         </div>
 
@@ -364,7 +360,7 @@ export function StepFamilyOrigin({
         <div className="min-w-0">
           <label
             htmlFor="wizard-craft"
-            className="block text-sm font-medium text-[#111827]"
+            className="block text-sm font-medium text-zinc-900"
           >
             {t.wizard.origin.craftLabel}
           </label>
@@ -374,7 +370,7 @@ export function StepFamilyOrigin({
             value={answers.craftOrTradition}
             onChange={(e) => onUpdate({ craftOrTradition: e.target.value })}
             placeholder={t.wizard.origin.craftPlaceholder}
-            className="mt-2 h-11 w-full rounded-md border border-[#D1D5DB] bg-white px-3.5 text-base text-[#111827] placeholder:text-[#6B7280] transition-colors focus:border-[#264B96] focus:outline-none focus:ring-2 focus:ring-[#264B96]/15"
+            className="mt-1.5 h-11 w-full rounded-lg border border-zinc-200 bg-white px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 transition-all focus:border-zinc-400 focus:outline-none focus:ring-4 focus:ring-zinc-950/[0.04] sm:text-[15px]"
           />
         </div>
 
@@ -382,7 +378,7 @@ export function StepFamilyOrigin({
         <div className="min-w-0">
           <label
             htmlFor="wizard-founded-year"
-            className="block text-sm font-medium text-[#111827]"
+            className="block text-sm font-medium text-zinc-900"
           >
             {t.wizard.origin.foundedYearLabel}
           </label>
@@ -394,7 +390,7 @@ export function StepFamilyOrigin({
             value={answers.foundedYear}
             onChange={(e) => onUpdate({ foundedYear: e.target.value })}
             placeholder={t.wizard.origin.foundedYearPlaceholder}
-            className="mt-2 h-11 w-full max-w-[220px] rounded-md border border-[#D1D5DB] bg-white px-3.5 text-base text-[#111827] placeholder:text-[#6B7280] transition-colors focus:border-[#264B96] focus:outline-none focus:ring-2 focus:ring-[#264B96]/15"
+            className="mt-1.5 h-11 w-full max-w-[220px] rounded-lg border border-zinc-200 bg-white px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 transition-all focus:border-zinc-400 focus:outline-none focus:ring-4 focus:ring-zinc-950/[0.04] sm:text-[15px]"
           />
         </div>
       </div>

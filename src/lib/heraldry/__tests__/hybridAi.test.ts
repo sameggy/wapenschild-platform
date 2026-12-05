@@ -2,13 +2,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST as etymologyPost } from '@/app/api/ai/etymology/route';
 import { POST as mottosPost } from '@/app/api/ai/mottos/route';
 import { POST as dossierPost } from '@/app/api/ai/dossier/route';
-import { POST as illustratePost, buildHeraldicIllustrationPrompt } from '@/app/api/ai/illustrate/route';
+import {
+  POST as illustratePost,
+  buildHeraldicIllustrationPrompt,
+  isLikelyLatinMotto,
+  sanitizeLatinMotto,
+} from '@/app/api/ai/illustrate/route';
 import { POST as checkoutPost } from '@/app/api/checkout/route';
 import { DEFAULT_CREST_CONFIG } from '@/data/examples';
 import {
   clearOpenRouterCache,
   extractImageUrlFromOpenRouterPayload,
   extractJsonFromText,
+  getOpenRouterImageModels,
   isClicheMotto,
   isOpenRouterConfigured,
   requestOpenRouterJson,
@@ -477,13 +483,27 @@ describe('Hybrid API Routes (Fallback Safety, OpenRouter Parsing & Checkout Inte
     expect(json.fallbackReason).toBe('http_error');
   });
 
-  it('POST /api/ai/illustrate crafts faithful heraldic prompt and handles unavailable + success modes gracefully', async () => {
-    const prompt = buildHeraldicIllustrationPrompt(DEFAULT_CREST_CONFIG);
+  it('POST /api/ai/illustrate prioritizes OpenAI image model, enforces Classical Latin motto, supports referenceImageDataUrl, and handles unavailable + success modes gracefully', async () => {
+    expect(getOpenRouterImageModels()[0]).toBe('openai/gpt-image-2.6-sunburst');
+    expect(sanitizeLatinMotto('Levando Alios, Ascendimus!')).toBe(
+      'LEVANDO ALIOS ASCENDIMUS'
+    );
+    expect(isLikelyLatinMotto('Levando Alios Ascendimus')).toBe(true);
+    expect(isLikelyLatinMotto('Door anderen op te tillen, stijgen wij')).toBe(false);
+    expect(isLikelyLatinMotto('By lifting others we rise')).toBe(false);
+
+    const prompt = buildHeraldicIllustrationPrompt(DEFAULT_CREST_CONFIG, undefined, {
+      latinMotto: 'LEVANDO ALIOS ASCENDIMUS',
+      hasReferenceImage: true,
+    });
     expect(prompt).toContain('triple mount');
     expect(prompt).toContain('peony');
     expect(prompt).toContain('eight-pointed heraldic star');
     expect(prompt).toContain('#FFFFFF');
     expect(prompt).toContain('steekhelm');
+    expect(prompt).toContain('EXACT SCROLL RIBBON TEXT');
+    expect(prompt).toContain('"LEVANDO ALIOS ASCENDIMUS"');
+    expect(prompt).toContain('REFERENCE IMAGE FIDELITY');
 
     // Unconfigured -> clean 200 unavailable
     const unavailRes = await illustratePost(
@@ -494,25 +514,73 @@ describe('Hybrid API Routes (Fallback Safety, OpenRouter Parsing & Checkout Inte
     expect(unavailJson.source).toBe('unavailable');
     expect(unavailJson.imageUrl).toBeNull();
 
-    // Configured -> returns extracted data URI
+    // Configured with Dutch-only motto + referenceImageDataUrl -> translates to Latin first, then generates OpenAI image via /api/v1/images/generations
     process.env.OPENROUTER_API_KEY = 'test-key-never-logged';
-    const fakeDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ';
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(
+    const fakeBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk';
+    const fakeDataUri = `data:image/png;base64,${fakeBase64}`;
+    const refDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0k';
+    const fetchCalls: Array<{ url: string; body: Record<string, unknown> }> = [];
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      const parsedBody = JSON.parse(String(init?.body ?? '{}')) as Record<
+        string,
+        unknown
+      >;
+      fetchCalls.push({ url: String(url), body: parsedBody });
+
+      // 1st call: Latin motto translation via OpenRouter JSON
+      if (fetchCalls.length === 1) {
+        return new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({ latinMotto: 'RADICE FIRMA CRESCIMUS' }),
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // 2nd call: OpenAI dedicated /api/v1/images/generations endpoint
+      return new Response(
         JSON.stringify({
-          choices: [{ message: { images: [{ image_url: { url: fakeDataUri } }] } }],
+          data: [{ b64_json: fakeBase64 }],
         }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
-      )
-    );
+      );
+    });
+
+    const dutchOnlyConfig = {
+      ...DEFAULT_CREST_CONFIG,
+      motto: 'Met vaste wortels groeien wij',
+      mottoLatin: undefined,
+    };
 
     const okRes = await illustratePost(
-      jsonRequest({ config: DEFAULT_CREST_CONFIG, locale: 'nl' })
+      jsonRequest({
+        config: dutchOnlyConfig,
+        locale: 'nl',
+        referenceImageDataUrl: refDataUri,
+      })
     );
     expect(okRes.status).toBe(200);
     const okJson = await okRes.json();
     expect(okJson.source).toBe('ai');
     expect(okJson.imageUrl).toBe(fakeDataUri);
+    expect(okJson.latinMotto).toBe('RADICE FIRMA CRESCIMUS');
+    expect(okJson.model).toBe('openai/gpt-image-2.6-sunburst');
+
+    // Verify image request used OpenAI model on /api/v1/images/generations, reference image, and Latin spelling lock
+    expect(fetchCalls).toHaveLength(2);
+    expect(fetchCalls[1].url).toBe('https://openrouter.ai/api/v1/images/generations');
+    const imgReq = fetchCalls[1].body;
+    expect(imgReq.model).toBe('openai/gpt-image-2.6-sunburst');
+    expect(imgReq.size).toBe('1024x1536');
+    expect(String(imgReq.prompt)).toContain('"RADICE FIRMA CRESCIMUS"');
+    expect(imgReq.image).toBe(refDataUri);
   });
 
   it('POST /api/checkout enforces canonical server-side prices, shipping tiers, and fulfillment spec', async () => {

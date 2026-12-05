@@ -140,7 +140,7 @@ export function ChargesTab() {
             className={cn(
               'rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors',
               categoryFilter === 'alle'
-                ? 'border-[#264B96] bg-[#264B96] text-white'
+                ? 'border-zinc-950 bg-[#09090B] text-white'
                 : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:border-[#D1D5DB] hover:text-[#111827]'
             )}
           >
@@ -156,7 +156,7 @@ export function ChargesTab() {
               className={cn(
                 'rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors',
                 categoryFilter === cat.id
-                  ? 'border-[#264B96] bg-[#264B96] text-white'
+                  ? 'border-zinc-950 bg-[#09090B] text-white'
                   : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:border-[#D1D5DB] hover:text-[#111827]'
               )}
             >
@@ -180,7 +180,7 @@ export function ChargesTab() {
                 className={cn(
                   'group flex flex-col items-center gap-1 rounded-md border px-2 py-2.5 text-center transition-colors',
                   active
-                    ? 'border-[#264B96] bg-[#EEF2FA]/60 ring-1 ring-[#264B96]/30'
+                    ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
                     : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
                 )}
               >
@@ -261,7 +261,7 @@ export function ChargesTab() {
                 className={cn(
                   'rounded-md border p-3 text-left transition-colors',
                   active
-                    ? 'border-[#264B96] bg-[#EEF2FA]/60 ring-1 ring-[#264B96]/30'
+                    ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
                     : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
                 )}
               >

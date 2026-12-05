@@ -19,12 +19,76 @@ import { Button } from '@/components/ui/button';
 import {
   downloadCoatOfArmsPng,
   downloadCoatOfArmsSvg,
+  serializeCoatOfArmsSvg,
   type ExportBackground,
 } from '@/lib/export';
 import { buildShareUrl, generateBlazon } from '@/lib/heraldry';
 import { useLocale } from '@/lib/i18n';
 import { useDesignStore } from '@/store/designStore';
+import type { CoatOfArmsConfig } from '@/types/heraldry';
 import { cn } from '@/lib/utils';
+
+const REFERENCE_SNAPSHOT_WIDTH = 768;
+const REFERENCE_SNAPSHOT_HEIGHT = 890;
+
+/**
+ * Captures a crisp 768×890 white-background PNG data URL of the mounted
+ * <CoatOfArmsSvg /> to guide the AI Illustrated Edition 1:1.
+ * Gracefully returns undefined if canvas/image rendering is unavailable.
+ */
+async function captureReferencePngDataUrl(
+  svgElement: SVGSVGElement | null,
+  config: CoatOfArmsConfig,
+  blazon?: string
+): Promise<string | undefined> {
+  if (!svgElement || typeof document === 'undefined') return undefined;
+  try {
+    const svgString = serializeCoatOfArmsSvg(svgElement, config, blazon);
+    const svgDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgString)}`;
+
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error('Reference SVG load failed'));
+      image.src = svgDataUrl;
+    });
+
+    const canvas = document.createElement('canvas');
+    canvas.width = REFERENCE_SNAPSHOT_WIDTH;
+    canvas.height = REFERENCE_SNAPSHOT_HEIGHT;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return undefined;
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, REFERENCE_SNAPSHOT_WIDTH, REFERENCE_SNAPSHOT_HEIGHT);
+
+    const pad = 0.05;
+    const availW = REFERENCE_SNAPSHOT_WIDTH * (1 - pad * 2);
+    const availH = REFERENCE_SNAPSHOT_HEIGHT * (1 - pad * 2);
+    const svgAspect = 500 / 580;
+
+    let drawW = availW;
+    let drawH = drawW / svgAspect;
+    if (drawH > availH) {
+      drawH = availH;
+      drawW = drawH * svgAspect;
+    }
+
+    const drawX = (REFERENCE_SNAPSHOT_WIDTH - drawW) / 2;
+    const drawY = (REFERENCE_SNAPSHOT_HEIGHT - drawH) / 2;
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+    const dataUrl = canvas.toDataURL('image/png');
+    return dataUrl.startsWith('data:image/') ? dataUrl : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export type ResultViewTab = 'dossier' | 'wapenbrief';
 
@@ -57,20 +121,87 @@ export function WapenbriefActionBar({
   isIllustrating,
   hasIllustration,
   illustrationNotice,
-  onGenerateIllustration,
   onDownloadIllustration,
   onDismissIllustrationNotice,
 }: WapenbriefActionBarProps) {
   const { locale, t } = useLocale();
   const config = useDesignStore((s) => s.config);
+  const updateConfig = useDesignStore((s) => s.updateConfig);
+  const setAiIllustrationUrl = useDesignStore((s) => s.setAiIllustrationUrl);
 
   const [pngMenuOpen, setPngMenuOpen] = useState(false);
   const [isExportingPng, setIsExportingPng] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [localIllustrating, setLocalIllustrating] = useState(false);
+  const [localIllustrationNotice, setLocalIllustrationNotice] = useState<
+    string | null
+  >(null);
 
   const pngMenuRef = useRef<HTMLDivElement | null>(null);
   const blazon = generateBlazon(config);
+  const effectiveIsIllustrating = isIllustrating || localIllustrating;
+  const effectiveIllustrationNotice =
+    localIllustrationNotice ?? illustrationNotice;
+
+  const handleGenerateIllustratedEdition = async () => {
+    if (effectiveIsIllustrating) return;
+    setLocalIllustrating(true);
+    setLocalIllustrationNotice(null);
+    onDismissIllustrationNotice();
+
+    try {
+      const referenceImageDataUrl = await captureReferencePngDataUrl(
+        svgRef.current,
+        config,
+        blazon
+      );
+
+      const response = await fetch('/api/ai/illustrate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          config,
+          blazon,
+          locale,
+          ...(referenceImageDataUrl ? { referenceImageDataUrl } : {}),
+        }),
+      });
+
+      const data = (await response.json()) as {
+        imageUrl?: string | null;
+        latinMotto?: string | null;
+        error?: string;
+        source?: 'ai' | 'unavailable';
+      };
+
+      if (response.ok && data.source === 'ai' && data.imageUrl) {
+        if (data.latinMotto && !config.mottoLatin?.trim()) {
+          updateConfig(
+            { mottoLatin: data.latinMotto },
+            { recordHistory: false }
+          );
+        }
+        // Set illustration URL after updateConfig so it is not cleared by config update
+        setAiIllustrationUrl(data.imageUrl);
+      } else {
+        setLocalIllustrationNotice(
+          data.error ||
+            (locale === 'en'
+              ? 'The AI Illustrated Edition is currently unavailable. Your crisp vector coat of arms remains ready for print and download.'
+              : 'De geïllustreerde editie is momenteel niet beschikbaar. Uw scherpe vectorwapen blijft direct klaar voor druk en download.')
+        );
+      }
+    } catch {
+      setLocalIllustrationNotice(
+        locale === 'en'
+          ? 'Could not generate the Illustrated Edition right now. Please try again shortly.'
+          : 'Kon de geïllustreerde editie nu niet genereren. Probeer het later opnieuw.'
+      );
+    } finally {
+      setLocalIllustrating(false);
+    }
+  };
 
   const pngMenuOptions: {
     id: ExportBackground;
@@ -376,11 +507,11 @@ export function WapenbriefActionBar({
           {!hasIllustration ? (
             <button
               type="button"
-              onClick={onGenerateIllustration}
-              disabled={isIllustrating}
+              onClick={handleGenerateIllustratedEdition}
+              disabled={effectiveIsIllustrating}
               className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#264B96]/30 bg-white px-3 text-xs font-medium text-[#264B96] transition-colors hover:border-[#264B96] hover:bg-[#EEF2FA]/60 disabled:cursor-not-allowed disabled:opacity-65"
             >
-              {isIllustrating ? (
+              {effectiveIsIllustrating ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   <span>{t.result.actions.generatingIllustration}</span>
@@ -406,7 +537,7 @@ export function WapenbriefActionBar({
       </div>
 
       {/* Calm Inline Notices */}
-      {(exportError || illustrationNotice || enrichNotice) && (
+      {(exportError || effectiveIllustrationNotice || enrichNotice) && (
         <div className="space-y-2 border-t border-[#E5E7EB] px-4 py-2.5">
           {exportError && (
             <p className="rounded border border-[#A6262C]/30 bg-red-50 px-3 py-2 text-xs text-[#A6262C]">
@@ -414,12 +545,15 @@ export function WapenbriefActionBar({
             </p>
           )}
 
-          {illustrationNotice && (
+          {effectiveIllustrationNotice && (
             <div className="flex items-center justify-between gap-2 rounded border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2 text-xs text-[#4B5563]">
-              <span>{illustrationNotice}</span>
+              <span>{effectiveIllustrationNotice}</span>
               <button
                 type="button"
-                onClick={onDismissIllustrationNotice}
+                onClick={() => {
+                  setLocalIllustrationNotice(null);
+                  onDismissIllustrationNotice();
+                }}
                 aria-label={locale === 'en' ? 'Dismiss' : 'Sluit'}
                 className="shrink-0 rounded p-0.5 text-[#6B7280] hover:text-[#111827]"
               >

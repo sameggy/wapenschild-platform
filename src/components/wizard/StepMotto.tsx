@@ -270,24 +270,20 @@ export function StepMotto({ answers, onUpdate }: StepMottoProps) {
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <span className="editorial-eyebrow">
-        {t.wizard.stepPrefix} 3 &middot; {t.wizard.steps.motto.shortLabel}
-      </span>
-
-      <h1 className="mt-4 font-serif text-3xl font-normal text-[#111827] sm:text-4xl">
+    <div className="min-w-0">
+      <h1 className="text-2xl font-semibold tracking-[-0.03em] text-zinc-950 sm:text-3xl">
         {t.wizard.steps.motto.title}
       </h1>
 
-      <p className="mt-3 text-base leading-relaxed text-[#4B5563]">
+      <p className="mt-2 text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
         {t.wizard.steps.motto.subtitle}
       </p>
 
       {/* Personal Motto Input */}
-      <div className="mt-9 min-w-0">
+      <div className="mt-8 min-w-0">
         <label
           htmlFor="wizard-motto-input"
-          className="block text-sm font-medium text-[#111827]"
+          className="block text-sm font-medium text-zinc-900"
         >
           {t.wizard.motto.customLabel}
         </label>
@@ -297,7 +293,7 @@ export function StepMotto({ answers, onUpdate }: StepMottoProps) {
           value={answers.motto}
           onChange={(e) => onUpdate({ motto: e.target.value })}
           placeholder={t.wizard.motto.customPlaceholder}
-          className="mt-2 h-11 w-full rounded-md border border-[#D1D5DB] bg-white px-3.5 text-base text-[#111827] placeholder:text-[#6B7280] transition-colors focus:border-[#264B96] focus:outline-none focus:ring-2 focus:ring-[#264B96]/15"
+          className="mt-1.5 h-11 w-full rounded-lg border border-zinc-200 bg-white px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 transition-all focus:border-zinc-400 focus:outline-none focus:ring-4 focus:ring-zinc-950/[0.04] sm:text-[15px]"
         />
       </div>
 
@@ -305,11 +301,11 @@ export function StepMotto({ answers, onUpdate }: StepMottoProps) {
       <div className="mt-8 min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
-            <p className="text-xs font-medium uppercase tracking-[0.08em] text-[#6B7280]">
+            <p className="text-xs font-medium text-zinc-500">
               {t.wizard.motto.suggestedHeading}
             </p>
             {isFromOpenRouter && (
-              <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-[#6B7280]">
+              <span className="text-[11px] font-medium text-zinc-400">
                 &middot; AI
               </span>
             )}
@@ -319,7 +315,7 @@ export function StepMotto({ answers, onUpdate }: StepMottoProps) {
             type="button"
             onClick={handleRefreshSuggestions}
             disabled={isRefreshing}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#264B96] transition-colors hover:border-[#264B96]/40 hover:bg-[#F8F9FB] disabled:cursor-wait disabled:opacity-65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-1"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 disabled:cursor-wait disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96]"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
@@ -333,7 +329,7 @@ export function StepMotto({ answers, onUpdate }: StepMottoProps) {
           </button>
         </div>
 
-        <div className="mt-3 space-y-3" aria-live="polite">
+        <div className="mt-3 space-y-2.5" aria-live="polite">
           {suggestions.map((suggestion) => {
             const primaryText = getPrimaryText(suggestion);
             const isSelected =
@@ -348,30 +344,30 @@ export function StepMotto({ answers, onUpdate }: StepMottoProps) {
                 type="button"
                 onClick={() => handleSelectSuggestion(suggestion)}
                 aria-pressed={isSelected}
-                className={`block w-full min-w-0 cursor-pointer rounded-md border p-5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-1 ${
+                className={`block w-full min-w-0 cursor-pointer rounded-xl border p-4 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] ${
                   isSelected
-                    ? "border-[#264B96] bg-[#EEF2FA]"
-                    : "border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]"
+                    ? "border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950"
+                    : "border-zinc-200/80 bg-white hover:border-zinc-300 hover:bg-[#FAFAFA]"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <p className="min-w-0 font-serif text-lg font-normal leading-snug text-[#111827]">
+                  <p className="min-w-0 font-serif text-lg font-medium leading-snug text-zinc-950">
                     &ldquo;{primaryText}&rdquo;
                   </p>
                   {isSelected && (
-                    <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#264B96]">
+                    <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-zinc-950">
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                       {t.wizard.motto.selectedBadge}
                     </span>
                   )}
                 </div>
 
-                <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">
+                <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 sm:text-sm">
                   {suggestion.rationale}
                 </p>
 
                 {suggestion.latin && (
-                  <p className="mt-2 text-xs italic text-[#6B7280]">
+                  <p className="mt-1.5 font-serif text-xs italic text-zinc-500">
                     {suggestion.latin}
                   </p>
                 )}
@@ -382,15 +378,15 @@ export function StepMotto({ answers, onUpdate }: StepMottoProps) {
       </div>
 
       {/* Optional Classic Latin Translation Toggle */}
-      <div className="mt-9 border-t border-[#E5E7EB] pt-6">
+      <div className="mt-8 border-t border-zinc-200/75 pt-6">
         <label className="flex cursor-pointer items-start gap-3">
           <input
             type="checkbox"
             checked={answers.useLatinOnRibbon}
             onChange={(e) => handleToggleLatin(e.target.checked)}
-            className="mt-1 h-4 w-4 shrink-0 rounded border-[#D1D5DB] accent-[#264B96]"
+            className="mt-1 h-4 w-4 shrink-0 rounded border-zinc-300 accent-[#09090B]"
           />
-          <span className="min-w-0 text-sm leading-relaxed text-[#4B5563]">
+          <span className="min-w-0 text-sm leading-relaxed text-zinc-600">
             {t.wizard.motto.latinCheckboxLabel}
           </span>
         </label>
@@ -399,7 +395,7 @@ export function StepMotto({ answers, onUpdate }: StepMottoProps) {
           <div className="mt-4 pl-7">
             <label
               htmlFor="wizard-motto-latin"
-              className="block text-xs font-medium uppercase tracking-[0.06em] text-[#6B7280]"
+              className="block text-xs font-medium text-zinc-500"
             >
               {t.wizard.motto.latinPreviewLabel}
             </label>
@@ -409,9 +405,9 @@ export function StepMotto({ answers, onUpdate }: StepMottoProps) {
               value={answers.mottoLatin}
               onChange={(e) => onUpdate({ mottoLatin: e.target.value })}
               placeholder="Levando Alios Ascendimus"
-              className="mt-1.5 h-10 w-full rounded-md border border-[#D1D5DB] bg-white px-3.5 text-sm text-[#111827] placeholder:text-[#6B7280] transition-colors focus:border-[#264B96] focus:outline-none focus:ring-2 focus:ring-[#264B96]/15"
+              className="mt-1.5 h-10 w-full rounded-lg border border-zinc-200 bg-white px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 transition-all focus:border-zinc-400 focus:outline-none focus:ring-4 focus:ring-zinc-950/[0.04]"
             />
-            <p className="mt-1.5 text-xs text-[#6B7280]">
+            <p className="mt-1.5 text-xs text-zinc-500">
               {t.wizard.motto.latinCheckboxHint}
             </p>
           </div>

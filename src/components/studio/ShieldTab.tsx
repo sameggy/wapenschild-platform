@@ -39,7 +39,7 @@ function ShieldShapeMiniature({ shape }: { shape: ShieldShape }) {
     >
       <path
         d={pathByShape[shape]}
-        fill="#EEF2FA"
+        fill="#F4F4F5"
         stroke="#264B96"
         strokeWidth="1.6"
       />
@@ -187,7 +187,7 @@ export function ShieldTab() {
 
         {/* Live Canting Arms discovery callout */}
         {cantingMatch && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#264B96]/20 bg-[#EEF2FA] px-3 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200/80 bg-[#F6F7F9] px-3.5 py-2.5 text-xs">
             <div className="flex min-w-0 items-start gap-2">
               <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#264B96]" />
               <p className="leading-snug text-[#111827]">
@@ -239,7 +239,7 @@ export function ShieldTab() {
                       : {}),
                   })
                 }
-                className="shrink-0 rounded bg-[#264B96] px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-[#1D3B78]"
+                className="shrink-0 cursor-pointer rounded-md bg-[#09090B] px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-zinc-800"
               >
                 {locale === 'en' ? 'Apply' : 'Pas toe'}
               </button>
@@ -271,7 +271,7 @@ export function ShieldTab() {
                 className={cn(
                   'flex min-w-0 items-center gap-3 rounded-md border p-2.5 text-left transition-colors',
                   active
-                    ? 'border-[#264B96] bg-[#EEF2FA]/60 ring-1 ring-[#264B96]/30'
+                    ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
                     : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
                 )}
               >
@@ -312,7 +312,7 @@ export function ShieldTab() {
                 className={cn(
                   'flex flex-col items-center gap-1.5 rounded-md border px-2.5 py-2.5 text-center transition-colors',
                   active
-                    ? 'border-[#264B96] bg-[#EEF2FA]/60 ring-1 ring-[#264B96]/30'
+                    ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
                     : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
                 )}
               >

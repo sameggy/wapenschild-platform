@@ -49,17 +49,17 @@ function TinctureSwatchButton({
       aria-pressed={selected}
       title={`${localized.name} (${localized.commonName})`}
       className={cn(
-        'group relative flex min-w-0 items-center gap-2.5 rounded-md border px-2.5 py-2 text-left transition-colors',
+        'group relative flex min-w-0 cursor-pointer items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-all',
         selected
-          ? 'border-[#264B96] bg-[#EEF2FA]/65 ring-1 ring-[#264B96]/30'
-          : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]',
-        isAvoided && !selected && 'opacity-70'
+          ? 'border-zinc-950 bg-white ring-1 ring-zinc-950'
+          : 'border-zinc-200/80 bg-white hover:border-zinc-300',
+        isAvoided && !selected && 'opacity-65'
       )}
     >
       <span
         className={cn(
-          'relative flex h-7 w-7 shrink-0 items-center justify-center rounded border transition-transform group-hover:scale-105',
-          isLight ? 'border-[#D1D5DB]' : 'border-black/15'
+          'relative flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-transform group-hover:scale-105',
+          isLight ? 'border-zinc-300' : 'border-black/15'
         )}
         style={{ backgroundColor: tincture.hex }}
       >
@@ -71,7 +71,7 @@ function TinctureSwatchButton({
           />
         ) : contrasts === true && !isAvoided ? (
           <span
-            className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#1F6341] text-white"
+            className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-emerald-700 text-white"
             title={
               locale === 'en'
                 ? 'Satisfies rule of tincture'
@@ -84,7 +84,7 @@ function TinctureSwatchButton({
       </span>
 
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1 text-xs font-medium leading-tight text-[#111827]">
+        <span className="flex items-center gap-1 text-xs font-medium leading-tight text-zinc-950">
           <span className="truncate">{localized.name}</span>
           {contrasts === false && selected && (
             <AlertTriangle
@@ -97,7 +97,7 @@ function TinctureSwatchButton({
             />
           )}
         </span>
-        <span className="block truncate text-[11px] leading-tight text-[#6B7280]">
+        <span className="block truncate text-[11px] leading-tight text-zinc-500">
           {localized.commonName}
         </span>
       </span>
@@ -179,9 +179,9 @@ export function TincturePicker({
         <p className="text-xs leading-relaxed text-[#6B7280]">{helperText}</p>
       )}
 
-      <div className="space-y-3 rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-3">
+      <div className="space-y-3 rounded-xl border border-zinc-200/75 bg-[#F6F7F9] p-3">
         {renderGroup(locale === 'en' ? 'Metals' : 'Metalen', METALS)}
-        <div className="border-t border-[#E5E7EB] pt-2.5">
+        <div className="border-t border-zinc-200/75 pt-2.5">
           {renderGroup(locale === 'en' ? 'Colours' : 'Kleuren', COLOURS)}
         </div>
       </div>

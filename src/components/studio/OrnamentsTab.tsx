@@ -166,7 +166,7 @@ export function OrnamentsTab() {
                 className={cn(
                   'block w-full rounded-md border p-3 text-left transition-colors',
                   active
-                    ? 'border-[#264B96] bg-[#EEF2FA]/60 ring-1 ring-[#264B96]/30'
+                    ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
                     : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
                 )}
               >
@@ -275,7 +275,7 @@ export function OrnamentsTab() {
             className={cn(
               'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors',
               config.showMotto
-                ? 'border-[#264B96] bg-[#264B96]'
+                ? 'border-zinc-950 bg-[#09090B]'
                 : 'border-[#D1D5DB] bg-[#F8F9FB]'
             )}
           >
@@ -349,7 +349,7 @@ export function OrnamentsTab() {
                 className={cn(
                   'relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors',
                   useLatin
-                    ? 'border-[#264B96] bg-[#264B96]'
+                    ? 'border-zinc-950 bg-[#09090B]'
                     : 'border-[#D1D5DB] bg-white'
                 )}
               >
@@ -411,7 +411,7 @@ export function OrnamentsTab() {
               type="button"
               onClick={handleRefreshMottos}
               disabled={isRefreshingMottos}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#264B96] transition-colors hover:border-[#264B96]/40 hover:bg-[#EEF2FA]/60 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <RefreshCw
                 className={cn(
@@ -451,7 +451,7 @@ export function OrnamentsTab() {
                   className={cn(
                     'block w-full rounded-md border p-3 text-left transition-colors',
                     selected
-                      ? 'border-[#264B96] bg-[#EEF2FA]/65 ring-1 ring-[#264B96]/30'
+                      ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
                       : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
                   )}
                 >

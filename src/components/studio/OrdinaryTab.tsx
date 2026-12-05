@@ -129,7 +129,7 @@ export function OrdinaryTab() {
                 className={cn(
                   'flex min-w-0 items-center gap-2.5 rounded-md border p-2.5 text-left transition-colors',
                   active
-                    ? 'border-[#264B96] bg-[#EEF2FA]/60 ring-1 ring-[#264B96]/30'
+                    ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
                     : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
                 )}
               >

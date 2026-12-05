@@ -96,8 +96,8 @@ function ShowcaseTile({
   };
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[6px] border border-[#E5E7EB] bg-white transition-colors hover:border-[#D1D5DB]">
-      <div className="relative border-b border-[#E5E7EB] bg-[#F8F9FB]">
+    <article className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-zinc-200/80 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-zinc-300/90 hover:shadow-[0_10px_28px_-14px_rgba(9,9,11,0.12)]">
+      <div className="relative overflow-hidden bg-[#F5F6F8]">
         <Link
           href={`/shop#${product.id}`}
           className="block"
@@ -110,12 +110,12 @@ function ShowcaseTile({
             frameOption={selectedOptions.frame}
             finishOption={selectedOptions.finish}
             illustratedImageUrl={showIllustrated ? illustratedImageUrl : null}
-            className="transition-transform duration-500 ease-out group-hover:scale-[1.015]"
+            className="transition-transform duration-500 ease-out group-hover:scale-[1.02]"
           />
         </Link>
 
         {supportsIllustration && (
-          <div className="absolute right-3 bottom-3 z-10 inline-flex items-center gap-0.5 rounded-[6px] border border-[#E5E7EB]/90 bg-white/90 p-1 shadow-sm backdrop-blur-sm">
+          <div className="absolute right-2.5 bottom-2.5 z-10 inline-flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/90 p-0.5 shadow-sm backdrop-blur-md">
             <button
               type="button"
               onClick={(e) => {
@@ -124,10 +124,10 @@ function ShowcaseTile({
               }}
               aria-pressed={showIllustrated}
               className={cn(
-                'rounded-[4px] px-2 py-0.5 text-[10px] font-medium transition-colors',
+                'rounded-md px-2 py-0.5 text-[10px] font-medium transition-colors',
                 showIllustrated
-                  ? 'bg-[#264B96] text-white'
-                  : 'text-[#4B5563] hover:text-[#111827]'
+                  ? 'bg-[#09090B] text-white'
+                  : 'text-zinc-600 hover:text-zinc-950'
               )}
             >
               {locale === 'nl' ? 'Geïllustreerd' : 'Illustrated'}
@@ -140,10 +140,10 @@ function ShowcaseTile({
               }}
               aria-pressed={!showIllustrated}
               className={cn(
-                'rounded-[4px] px-2 py-0.5 text-[10px] font-medium transition-colors',
+                'rounded-md px-2 py-0.5 text-[10px] font-medium transition-colors',
                 !showIllustrated
-                  ? 'bg-[#264B96] text-white'
-                  : 'text-[#4B5563] hover:text-[#111827]'
+                  ? 'bg-[#09090B] text-white'
+                  : 'text-zinc-600 hover:text-zinc-950'
               )}
             >
               Vector
@@ -152,28 +152,28 @@ function ShowcaseTile({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 className="font-serif text-[17px] font-medium leading-snug text-[#111827]">
+          <h3 className="truncate text-[15px] font-semibold tracking-[-0.015em] text-zinc-950">
             <Link
               href={`/shop#${product.id}`}
-              className="transition-colors hover:text-[#264B96]"
+              className="transition-colors hover:text-zinc-600"
             >
               {product.title[locale]}
             </Link>
           </h3>
-          <span className="shrink-0 text-sm font-medium text-[#111827]">
+          <span className="shrink-0 text-sm font-medium tabular-nums text-zinc-900">
             {formatPriceEur(product.priceCents, locale)}
           </span>
         </div>
 
-        <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563]">
+        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-500">
           {product.subtitle[locale]}
         </p>
 
-        {/* Quiet Live Swatch Switcher */}
+        {/* Clean Swatch Dots */}
         {primarySwatchGroup && (
-          <div className="mt-4 flex items-center gap-2">
+          <div className="mt-3.5 flex items-center gap-2">
             {primarySwatchGroup.choices.map((choice) => {
               const isSelected =
                 selectedOptions[primarySwatchGroup.key] === choice.id;
@@ -188,16 +188,16 @@ function ShowcaseTile({
                   aria-label={`${primarySwatchGroup.label[locale]}: ${choice.label[locale]}`}
                   aria-pressed={isSelected}
                   className={cn(
-                    'h-4 w-4 rounded-full border border-[#D1D5DB] transition-all',
+                    'h-3.5 w-3.5 rounded-full border border-black/15 transition-all',
                     isSelected
-                      ? 'ring-2 ring-[#264B96] ring-offset-2'
+                      ? 'ring-2 ring-zinc-900 ring-offset-2'
                       : 'hover:scale-110'
                   )}
                   style={{ backgroundColor: choice.hex ?? '#E5E7EB' }}
                 />
               );
             })}
-            <span className="ml-1 truncate text-[11px] text-[#6B7280]">
+            <span className="ml-1 truncate text-[11px] text-zinc-500">
               {
                 primarySwatchGroup.choices.find(
                   (c) => c.id === selectedOptions[primarySwatchGroup.key]
@@ -207,15 +207,15 @@ function ShowcaseTile({
           </div>
         )}
 
-        <div className="mt-auto pt-5">
+        <div className="mt-auto pt-4">
           <button
             type="button"
             onClick={handleQuickAdd}
             className={cn(
-              'inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[5px] border px-3 text-xs font-medium transition-colors',
+              'inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors',
               justAdded
-                ? 'border-[#264B96] bg-[#EEF2FA] text-[#264B96]'
-                : 'border-[#E5E7EB] bg-white text-[#111827] hover:border-[#264B96] hover:bg-[#264B96] hover:text-white'
+                ? 'border-zinc-900 bg-[#09090B] text-white'
+                : 'border-zinc-200 bg-white text-zinc-900 hover:border-[#09090B] hover:bg-[#09090B] hover:text-white'
             )}
           >
             {justAdded ? (
@@ -265,10 +265,6 @@ export function ProductShowcaseStrip({
     PRODUCTS.find((p) => p.id === id)
   ).filter((p): p is Product => Boolean(p));
 
-  const eyebrow =
-    variant === 'landing'
-      ? t.landing.objectsEyebrow
-      : t.result.shopStrip.eyebrow;
   const title =
     variant === 'landing' ? t.landing.objectsTitle : t.result.shopStrip.title;
   const subtitle =
@@ -283,32 +279,31 @@ export function ProductShowcaseStrip({
   return (
     <section
       className={cn(
-        'no-print border-t border-[#E5E7EB] bg-white py-16 md:py-20',
+        'no-print border-t border-zinc-200/75 bg-white py-16 md:py-24',
         className
       )}
     >
       <div className="mx-auto max-w-6xl px-6">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div className="max-w-2xl">
-            <span className="editorial-eyebrow">{eyebrow}</span>
-            <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight text-[#111827] md:text-[34px]">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="max-w-xl">
+            <h2 className="text-2xl font-semibold tracking-[-0.03em] text-zinc-950 sm:text-3xl">
               {title}
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#4B5563] md:text-[15px]">
+            <p className="mt-2 text-sm leading-relaxed text-zinc-500 sm:text-[15px]">
               {subtitle}
             </p>
           </div>
 
           <Link
             href="/shop"
-            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-[#264B96] transition-colors hover:text-[#1D3B78]"
+            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-zinc-900 transition-colors hover:text-[#264B96]"
           >
             <span>{viewAllCta}</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {showcaseProducts.map((product) => (
             <ShowcaseTile
               key={product.id}

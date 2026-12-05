@@ -1,4 +1,5 @@
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const OPENROUTER_IMAGES_API_URL = 'https://openrouter.ai/api/v1/images/generations';
 const DEFAULT_OPENROUTER_MODEL = 'google/gemini-3.5-flash-lite';
 const FALLBACK_OPENROUTER_MODELS = [
   'google/gemini-3.5-flash-lite',
@@ -6,11 +7,16 @@ const FALLBACK_OPENROUTER_MODELS = [
   'google/gemini-2.5-flash-lite',
   'openai/gpt-4o-mini',
 ];
-const DEFAULT_OPENROUTER_IMAGE_MODEL = 'google/gemini-2.5-flash-image-preview';
-const FALLBACK_OPENROUTER_IMAGE_MODELS = ['google/gemini-2.5-flash-image'];
+const DEFAULT_OPENROUTER_IMAGE_MODEL = 'openai/gpt-image-2.6-sunburst';
+const FALLBACK_OPENROUTER_IMAGE_MODELS = [
+  'openai/gpt-5.4-image-2',
+  'openai/gpt-image-2',
+  'google/gemini-3-pro-image',
+  'google/gemini-3.1-flash-image',
+];
 const DEFAULT_SITE_URL = 'https://armorial.vercel.app';
 const DEFAULT_TIMEOUT_MS = 14_000;
-const DEFAULT_IMAGE_TIMEOUT_MS = 26_000;
+const DEFAULT_IMAGE_TIMEOUT_MS = 65_000;
 const MAX_CACHE_ENTRIES = 200;
 const MAX_IMAGE_CACHE_ENTRIES = 24;
 const DEFAULT_CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes
@@ -427,12 +433,24 @@ export function extractImageUrlFromOpenRouterPayload(
 ): string | null {
   if (!payload || typeof payload !== 'object') return null;
   const root = payload as Record<string, unknown>;
+  // 0. OpenAI Images API-style `data: [{ url | b64_json }]` shape (defensive)
+  if (Array.isArray(root.data)) {
+    for (const item of root.data) {
+      if (!item || typeof item !== 'object') continue;
+      const rec = item as Record<string, unknown>;
+      if (isUsableImageUrl(rec.url)) return rec.url.trim();
+      if (typeof rec.b64_json === 'string' && rec.b64_json.length > 32) {
+        return `data:image/png;base64,${rec.b64_json}`;
+      }
+    }
+  }
+
   const choices = Array.isArray(root.choices) ? root.choices : [];
   const firstChoice = choices[0] as Record<string, unknown> | undefined;
   const message = firstChoice?.message as Record<string, unknown> | undefined;
   if (!message) return null;
 
-  // 1. Standard OpenRouter Gemini image output: choices[0].message.images[]
+  // 1. Standard OpenRouter image output: choices[0].message.images[]
   if (Array.isArray(message.images)) {
     for (const img of message.images) {
       if (isUsableImageUrl(img)) return img.trim();
@@ -462,6 +480,9 @@ export function extractImageUrlFromOpenRouterPayload(
       }
       if (isUsableImageUrl(rec.image_url)) return rec.image_url.trim();
       if (isUsableImageUrl(rec.url)) return rec.url.trim();
+      if (typeof rec.b64_json === 'string' && rec.b64_json.length > 32) {
+        return `data:image/png;base64,${rec.b64_json}`;
+      }
       if (rec.inline_data && typeof rec.inline_data === 'object') {
         const inline = rec.inline_data as Record<string, unknown>;
         if (typeof inline.data === 'string' && inline.data.length > 32) {
@@ -484,12 +505,19 @@ export function extractImageUrlFromOpenRouterPayload(
   return null;
 }
 
+function usesDedicatedImagesEndpoint(model: string): boolean {
+  return model.startsWith('openai/gpt-image-');
+}
+
 /**
- * Generates a heraldic illustration via OpenRouter using `modalities: ['image', 'text']`,
- * trying configured primary + fallback image models with timeout and bounded cache.
+ * Generates a heraldic illustration via OpenRouter, prioritizing OpenAI image models
+ * (`openai/gpt-image-2.6-sunburst` via `/api/v1/images/generations`, with fallbacks
+ * across `/api/v1/chat/completions` multimodal image models), optional reference image
+ * input with graceful text-only fallback, and bounded in-memory caching.
  */
 export async function requestOpenRouterImage(options: {
   prompt: string;
+  referenceImageDataUrl?: string;
   cacheKey?: string;
   timeoutMs?: number;
 }): Promise<OpenRouterImageResult> {
@@ -520,7 +548,78 @@ export async function requestOpenRouterImage(options: {
   const siteUrl =
     process.env.NEXT_PUBLIC_SITE_URL?.trim() || DEFAULT_SITE_URL;
   const models = getOpenRouterImageModels();
+  const validReferenceImage =
+    typeof options.referenceImageDataUrl === 'string' &&
+    options.referenceImageDataUrl.trim().startsWith('data:image/')
+      ? options.referenceImageDataUrl.trim()
+      : undefined;
   let lastError = 'Image generation failed.';
+
+  const headers = {
+    Authorization: `Bearer ${apiKey}`,
+    'Content-Type': 'application/json',
+    'HTTP-Referer': siteUrl,
+    'X-Title': 'Armorial',
+  };
+
+  const sendDedicatedImageAttempt = async (
+    model: string,
+    includeReference: boolean,
+    signal: AbortSignal
+  ): Promise<{ response: Response; payload: unknown }> => {
+    const body: Record<string, unknown> = {
+      model,
+      prompt: options.prompt,
+      size: '1024x1536',
+    };
+    if (includeReference && validReferenceImage) {
+      body.image = validReferenceImage;
+    }
+
+    const response = await fetch(OPENROUTER_IMAGES_API_URL, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      signal,
+    });
+
+    const payload = await response.json().catch(() => null);
+    return { response, payload };
+  };
+
+  const sendChatImageAttempt = async (
+    model: string,
+    modalities: string[],
+    includeReference: boolean,
+    signal: AbortSignal
+  ): Promise<{ response: Response; payload: unknown }> => {
+    const userContent =
+      includeReference && validReferenceImage
+        ? [
+            { type: 'text', text: options.prompt },
+            { type: 'image_url', image_url: { url: validReferenceImage } },
+          ]
+        : options.prompt;
+
+    const response = await fetch(OPENROUTER_API_URL, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model,
+        modalities,
+        messages: [
+          {
+            role: 'user',
+            content: userContent,
+          },
+        ],
+      }),
+      signal,
+    });
+
+    const payload = await response.json().catch(() => null);
+    return { response, payload };
+  };
 
   for (const model of models) {
     const controller = new AbortController();
@@ -530,28 +629,50 @@ export async function requestOpenRouterImage(options: {
     );
 
     try {
-      const response = await fetch(OPENROUTER_API_URL, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-          'HTTP-Referer': siteUrl,
-          'X-Title': 'Armorial',
-        },
-        body: JSON.stringify({
-          model,
-          modalities: ['image', 'text'],
-          messages: [
-            {
-              role: 'user',
-              content: options.prompt,
-            },
-          ],
-        }),
-        signal: controller.signal,
-      });
+      let response: Response;
+      let payload: unknown;
 
-      const payload = await response.json().catch(() => null);
+      if (usesDedicatedImagesEndpoint(model)) {
+        ({ response, payload } = await sendDedicatedImageAttempt(
+          model,
+          Boolean(validReferenceImage),
+          controller.signal
+        ));
+
+        // Gracefully retry text-only if the Images endpoint rejects inline reference image
+        if (
+          !response.ok &&
+          validReferenceImage &&
+          (response.status === 400 || response.status === 422)
+        ) {
+          ({ response, payload } = await sendDedicatedImageAttempt(
+            model,
+            false,
+            controller.signal
+          ));
+        }
+      } else {
+        ({ response, payload } = await sendChatImageAttempt(
+          model,
+          ['image', 'text'],
+          Boolean(validReferenceImage),
+          controller.signal
+        ));
+
+        // If multimodal reference image input is rejected by provider, retry text-only on same model
+        if (
+          !response.ok &&
+          validReferenceImage &&
+          (response.status === 400 || response.status === 422)
+        ) {
+          ({ response, payload } = await sendChatImageAttempt(
+            model,
+            ['image', 'text'],
+            false,
+            controller.signal
+          ));
+        }
+      }
 
       if (!response.ok) {
         const apiMessage =

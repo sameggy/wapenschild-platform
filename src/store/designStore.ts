@@ -576,7 +576,6 @@ export const useDesignStore = create<DesignStore>()(
         set({
           aiLocale: locale,
           aiEtymology: keepEtymology,
-          aiProposals: null,
           aiDossierText: null,
           aiDossierOverrides: null,
         });

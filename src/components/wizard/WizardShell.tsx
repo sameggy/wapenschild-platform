@@ -52,8 +52,7 @@ export function WizardShell() {
   const nextLabels: Record<number, string> = {
     1: `${t.wizard.next}: ${t.wizard.steps.values.shortLabel}`,
     2: `${t.wizard.next}: ${t.wizard.steps.motto.shortLabel}`,
-    3:
-      locale === "en" ? "View your proposal" : "Toon uw voorstel",
+    3: locale === "en" ? "View your proposal" : "Toon uw voorstel",
   };
 
   function scrollTop() {
@@ -108,31 +107,37 @@ export function WizardShell() {
 
   if (!mounted) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-white">
-        <div className="border-b border-[#E5E7EB] bg-white">
-          <div className="mx-auto max-w-5xl px-4 py-4 sm:px-6 lg:px-8">
-            <div className="h-4 w-24 rounded bg-[#F8F9FB]" />
-            <div className="mt-3 h-[2px] w-full bg-[#E5E7EB]" />
+      <div className="min-h-[calc(100vh-4rem)] bg-[#FAFAFA]">
+        <div className="border-b border-zinc-200/75 bg-white">
+          <div className="mx-auto max-w-5xl px-4 py-3.5 sm:px-6 lg:px-8">
+            <div className="h-4 w-16 rounded bg-zinc-100" />
+            <div className="mt-3 h-[2px] w-full bg-zinc-100" />
           </div>
         </div>
-        <div className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
-          <div className="h-5 w-32 rounded bg-[#F8F9FB]" />
-          <div className="mt-4 h-10 w-3/4 rounded bg-[#F8F9FB]" />
-          <div className="mt-4 h-5 w-full rounded bg-[#F8F9FB]" />
+        <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+          <div className="rounded-2xl border border-zinc-200/80 bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <div className="h-8 w-3/4 rounded bg-zinc-100" />
+            <div className="mt-4 h-4 w-full rounded bg-zinc-100" />
+            <div className="mt-8 h-11 w-full rounded-lg bg-zinc-100" />
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-white">
+    <div
+      className={`min-h-[calc(100vh-4rem)] ${
+        currentStep < 4 ? "bg-[#FAFAFA]" : "bg-white"
+      }`}
+    >
       <WizardProgress
         currentStep={currentStep}
         canNavigateToStep={canNavigateToStep}
         onSelectStep={handleGoToStep}
       />
 
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         {currentStep < 4 ? (
           <form
             onSubmit={(event) => {
@@ -140,6 +145,7 @@ export function WizardShell() {
               handleNext();
             }}
             noValidate
+            className="mx-auto max-w-2xl rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-10"
           >
             {currentStep === 1 && (
               <StepFamilyOrigin
@@ -165,11 +171,11 @@ export function WizardShell() {
             )}
 
             {/* Calm Bottom Navigation for Steps 1–3 */}
-            <div className="mx-auto mt-12 flex max-w-2xl items-center justify-between gap-4 border-t border-[#E5E7EB] pt-6">
+            <div className="mt-10 flex items-center justify-between gap-4 border-t border-zinc-200/75 pt-6">
               {currentStep === 1 ? (
                 <Link
                   href="/"
-                  className="inline-flex shrink-0 items-center gap-1.5 text-sm text-[#4B5563] transition-colors hover:text-[#111827]"
+                  className="inline-flex shrink-0 items-center gap-1.5 text-sm text-zinc-500 transition-colors hover:text-zinc-950"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   <span>{t.wizard.back}</span>
@@ -178,7 +184,7 @@ export function WizardShell() {
                 <button
                   type="button"
                   onClick={handlePrev}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#D1D5DB] bg-white px-4 py-2.5 text-sm font-medium text-[#111827] transition-colors hover:bg-[#F8F9FB]"
+                  className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-50"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   <span>{t.wizard.back}</span>
@@ -187,7 +193,7 @@ export function WizardShell() {
 
               <button
                 type="submit"
-                className="inline-flex h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#264B96] px-5 text-sm font-medium text-white transition-colors hover:bg-[#1D3B78] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-2 sm:px-6"
+                className="inline-flex h-10 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#09090B] px-5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-2"
               >
                 <span className="truncate">{nextLabels[currentStep]}</span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -196,11 +202,11 @@ export function WizardShell() {
           </form>
         ) : (
           <>
-            <div className="mx-auto mb-8 max-w-5xl">
+            <div className="mx-auto mb-6 max-w-5xl">
               <button
                 type="button"
                 onClick={handlePrev}
-                className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-[#4B5563] transition-colors hover:text-[#111827]"
+                className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-zinc-500 transition-colors hover:text-zinc-950"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 <span>

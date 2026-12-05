@@ -26,16 +26,18 @@ export function WizardProgress({
     4: t.wizard.steps.proposal.shortLabel,
   };
 
-  const stepCounterText = `${t.wizard.stepPrefix} ${clampedStep} ${t.wizard.ofSeparator} ${totalSteps}`;
+  const stepCounterText = `${clampedStep} / ${totalSteps}`;
 
   return (
-    <div className="border-b border-[#E5E7EB] bg-white">
-      <div className="mx-auto max-w-5xl px-4 py-4 sm:px-6 lg:px-8">
+    <div className="border-b border-zinc-200/75 bg-white">
+      <div className="mx-auto max-w-5xl px-4 py-3.5 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-          <span className="font-medium text-[#111827]">{stepCounterText}</span>
+          <span className="font-mono text-[11px] font-medium text-zinc-500">
+            {stepCounterText}
+          </span>
 
           <nav aria-label={t.wizard.eyebrow} className="min-w-0">
-            <ol className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-x-6">
+            <ol className="flex flex-wrap items-center gap-x-5 gap-y-1">
               {INTERVIEW_STEPS.map((step) => {
                 const isCurrent = step.number === clampedStep;
                 const isReachable = canNavigateToStep(step.number);
@@ -51,10 +53,10 @@ export function WizardProgress({
                       aria-current={isCurrent ? "step" : undefined}
                       className={`transition-colors ${
                         isCurrent
-                          ? "font-medium text-[#264B96]"
+                          ? "font-medium text-zinc-950"
                           : isReachable
-                            ? "cursor-pointer text-[#4B5563] hover:text-[#111827]"
-                            : "cursor-default text-[#9CA3AF]"
+                            ? "cursor-pointer text-zinc-500 hover:text-zinc-950"
+                            : "cursor-default text-zinc-300"
                       }`}
                     >
                       {stepShortLabels[step.number] ?? step.shortTitle}
@@ -67,15 +69,15 @@ export function WizardProgress({
         </div>
 
         <div
-          className="mt-3 h-[2px] w-full overflow-hidden bg-[#E5E7EB]"
+          className="mt-3 h-[2px] w-full overflow-hidden rounded-full bg-zinc-100"
           role="progressbar"
           aria-valuenow={clampedStep}
           aria-valuemin={1}
           aria-valuemax={totalSteps}
-          aria-label={stepCounterText}
+          aria-label={`${t.wizard.stepPrefix} ${clampedStep} ${t.wizard.ofSeparator} ${totalSteps}`}
         >
           <div
-            className="h-full bg-[#264B96] transition-all duration-300 ease-out"
+            className="h-full bg-[#09090B] transition-all duration-300 ease-out"
             style={{ width: `${progressPercent}%` }}
           />
         </div>

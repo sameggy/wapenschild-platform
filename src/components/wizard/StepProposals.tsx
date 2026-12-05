@@ -70,10 +70,9 @@ export function StepProposals() {
 
   const valuesKey = surveyAnswers.values.join(",");
   const customValuesKey = (surveyAnswers.customValues ?? []).join(",");
-  const etymologyKey = matchingAiEtymology
-    ? `${matchingAiEtymology.normalized}:${matchingAiEtymology.literalMeaning}:${matchingAiEtymology.suggestedCharge}:${matchingAiEtymology.locale}`
-    : "";
 
+  // Intentionally locale-independent: toggling EN <-> NL must NEVER regenerate
+  // the coat of arms — only the UI and narrative dossier re-translate.
   const composeSignature = [
     surveyAnswers.familyName.trim(),
     surveyAnswers.originPlace.trim(),
@@ -85,12 +84,10 @@ export function StepProposals() {
     surveyAnswers.motto.trim(),
     surveyAnswers.mottoLatin.trim(),
     String(surveyAnswers.useLatinOnRibbon),
-    etymologyKey,
-    locale,
   ].join("|");
 
   const alreadyHasFreshAiProposals = Boolean(
-    aiProposals && aiProposals.length > 0 && aiLocale === locale
+    aiProposals && aiProposals.length > 0
   );
 
   // Compose 3 bespoke, visually distinct coats of arms via POST /api/ai/compose
@@ -150,14 +147,8 @@ export function StepProposals() {
       controller.abort();
       regenerateControllerRef.current?.abort();
     };
-  }, [
-    alreadyHasFreshAiProposals,
-    composeSignature,
-    locale,
-    matchingAiEtymology,
-    setAiProposals,
-    surveyAnswers,
-  ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alreadyHasFreshAiProposals, composeSignature, setAiProposals]);
 
   const isInitialComposing =
     !alreadyHasFreshAiProposals &&
@@ -362,6 +353,9 @@ export function StepProposals() {
     };
   }, [baseDossier, activeOverrides, effectiveEtymology, locale]);
 
+  // Remove unused aiLocale reference warning by checking it cleanly or omitting
+  void aiLocale;
+
   // Dignified initial composition state while OpenRouter crafts 3 bespoke coats of arms
   if (isInitialComposing) {
     const familyLabel = surveyAnswers.familyName.trim();
@@ -376,29 +370,26 @@ export function StepProposals() {
     return (
       <div
         aria-live="polite"
-        className="mx-auto flex max-w-2xl flex-col items-center py-16 text-center sm:py-24"
+        className="mx-auto flex max-w-xl flex-col items-center rounded-2xl border border-zinc-200/80 bg-[#F6F7F9] px-6 py-16 text-center sm:px-10 sm:py-20"
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#264B96]/20 bg-[#EEF2FA]">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full border border-zinc-200 bg-white shadow-xs">
           <RefreshCw
-            className="h-5 w-5 animate-spin text-[#264B96]"
+            className="h-4 w-4 animate-spin text-zinc-950"
             aria-hidden="true"
           />
         </div>
-        <span className="editorial-eyebrow mt-6">
-          {t.wizard.proposal.revealEyebrow}
-        </span>
-        <h1 className="mt-4 font-serif text-3xl font-normal text-[#111827] sm:text-4xl">
+        <h1 className="mt-6 text-2xl font-semibold tracking-[-0.03em] text-zinc-950 sm:text-3xl">
           {locale === "en"
-            ? "Composing your bespoke family coat of arms..."
-            : "Uw persoonlijk familiewapen wordt samengesteld..."}
+            ? "Composing your coat of arms..."
+            : "Uw familiewapen wordt samengesteld..."}
         </h1>
-        <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#4B5563]">
+        <p className="mt-2.5 max-w-md text-sm leading-relaxed text-zinc-600">
           {locale === "en"
-            ? "Our heraldic master is crafting three distinct compositions rooted in your surname, origins, and chosen virtues — balancing tinctures, divisions, and symbols under classical European rules."
-            : "Onze wapenmeester stelt drie onderscheidende ontwerpen samen op basis van uw familienaam, herkomst en gekozen kernwaarden — volledig getoetst aan de klassieke Europese wapenleer."}
+            ? "Crafting three distinct heraldic compositions rooted in your surname, heritage, and core values."
+            : "Drie onderscheidende ontwerpen worden samengesteld op basis van uw familienaam, herkomst en kernwaarden."}
         </p>
         {contextBits.length > 0 && (
-          <p className="mt-5 text-xs font-medium uppercase tracking-[0.08em] text-[#6B7280]">
+          <p className="mt-5 text-xs font-medium text-zinc-500">
             {contextBits.join(" · ")}
           </p>
         )}
@@ -438,10 +429,10 @@ export function StepProposals() {
       }`}
     >
       {/* Main Confident Reveal */}
-      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
-        {/* Left: Unframed Coat of Arms on Pure White */}
-        <div className="flex min-w-0 flex-col items-center lg:sticky lg:top-24 lg:col-span-5">
-          <div className="w-full max-w-[340px] sm:max-w-[360px]">
+      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+        {/* Left: Calm Studio Pedestal Canvas */}
+        <div className="flex min-w-0 flex-col items-center rounded-2xl border border-zinc-200/75 bg-[#F6F7F9] p-8 sm:p-10 lg:sticky lg:top-24 lg:col-span-5">
+          <div className="w-full max-w-[300px] sm:max-w-[330px]">
             <CoatOfArmsSvg
               config={activeProposal.config}
               renderMode="color"
@@ -449,70 +440,70 @@ export function StepProposals() {
             />
           </div>
 
-          <div className="mt-5 text-center">
-            <p className="font-serif text-xl font-medium text-[#111827]">
+          <div className="mt-6 text-center">
+            <p className="font-serif text-xl font-medium text-zinc-950">
               {familyPrefix} {dossier.familyName}
             </p>
             {dossier.originPlace && (
-              <p className="mt-0.5 text-xs tracking-[0.02em] text-[#6B7280]">
+              <p className="mt-0.5 text-xs text-zinc-500">
                 {dossier.originPlace}
                 {dossier.foundedYear ? ` · ${dossier.foundedYear}` : ""}
               </p>
             )}
             {dossier.mottoPhilosophy.dutch && (
-              <p className="mt-1.5 font-serif text-sm italic text-[#4B5563]">
+              <p className="mt-2 font-serif text-sm italic text-zinc-600">
                 &ldquo;{dossier.mottoPhilosophy.dutch}&rdquo;
               </p>
             )}
             {activeProposal.config.useLatinMotto &&
               dossier.mottoPhilosophy.latin && (
-                <p className="mt-1 text-xs uppercase tracking-[0.08em] text-[#6B7280]">
+                <p className="mt-1 text-xs uppercase tracking-[0.06em] text-zinc-500">
                   {dossier.mottoPhilosophy.latin}
                 </p>
               )}
           </div>
         </div>
 
-        {/* Right: Editorial Dossier Highlights */}
-        <div className="min-w-0 space-y-8 lg:col-span-7">
+        {/* Right: Structured Dossier Highlights */}
+        <div className="min-w-0 space-y-7 lg:col-span-7">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="editorial-eyebrow">
+              <span className="text-xs font-medium text-zinc-500">
                 {t.wizard.proposal.revealEyebrow}
               </span>
               {isComposedByAi && (
-                <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-[#6B7280]">
+                <span className="text-[11px] font-medium text-zinc-400">
                   AI
                 </span>
               )}
             </div>
-            <h1 className="mt-4 font-serif text-3xl font-normal text-[#111827] sm:text-4xl">
+            <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-zinc-950 sm:text-3xl">
               {locale === "en"
                 ? `${t.wizard.proposal.revealTitle} ${dossier.familyName}`
                 : "Waarom dit wapen bij jullie past"}
             </h1>
-            <p className="mt-3 text-base leading-relaxed text-[#4B5563]">
+            <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
               {introReasoning}
             </p>
           </div>
 
           {/* Etymology Summary */}
-          <section className="border-t border-[#E5E7EB] pt-6">
-            <h2 className="font-sans text-xs font-medium uppercase tracking-[0.08em] text-[#6B7280]">
+          <section className="border-t border-zinc-200/75 pt-6">
+            <h2 className="text-xs font-medium text-zinc-500">
               {t.wizard.origin.etymologyHeading}
             </h2>
-            <p className="mt-2 font-serif text-lg text-[#111827]">
+            <p className="mt-2 font-serif text-lg font-medium text-zinc-950">
               {dossier.etymology.surname} &mdash; &ldquo;
               {dossier.etymology.literalMeaning}&rdquo;
             </p>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
+            <p className="mt-1 text-sm leading-relaxed text-zinc-600">
               {dossier.etymology.originNote}
             </p>
           </section>
 
           {/* Numbered 1-5 Elements Overview */}
-          <section className="border-t border-[#E5E7EB] pt-6">
-            <h2 className="font-sans text-xs font-medium uppercase tracking-[0.08em] text-[#6B7280]">
+          <section className="border-t border-zinc-200/75 pt-6">
+            <h2 className="text-xs font-medium text-zinc-500">
               {t.wizard.proposal.elementsLabel}
             </h2>
             <ol className="mt-4 space-y-3.5">
@@ -525,13 +516,13 @@ export function StepProposals() {
                     0{element.number}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#111827]">
+                    <p className="text-sm font-medium text-zinc-950">
                       {element.title}{" "}
-                      <span className="font-normal text-[#6B7280]">
+                      <span className="font-normal text-zinc-500">
                         &middot; {element.subtitle}
                       </span>
                     </p>
-                    <p className="mt-0.5 text-sm leading-relaxed text-[#4B5563]">
+                    <p className="mt-0.5 text-sm leading-relaxed text-zinc-600">
                       {element.description}
                     </p>
                   </div>
@@ -542,15 +533,15 @@ export function StepProposals() {
 
           {/* Key Symbol Meanings */}
           {dossier.symbolDeepMeanings.length > 0 && (
-            <section className="border-t border-[#E5E7EB] pt-6">
+            <section className="border-t border-zinc-200/75 pt-6">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-sans text-xs font-medium uppercase tracking-[0.08em] text-[#6B7280]">
+                <h2 className="text-xs font-medium text-zinc-500">
                   {locale === "en"
                     ? "Symbolism from your story"
                     : "Symboliek uit uw verhaal"}
                 </h2>
                 {isAiEnriched && (
-                  <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-[#6B7280]">
+                  <span className="text-[11px] font-medium text-zinc-400">
                     AI
                   </span>
                 )}
@@ -566,14 +557,14 @@ export function StepProposals() {
                       chargeColor={symbol.tincture}
                       fieldColor={symbol.fieldColor}
                       shape="circle"
-                      size={52}
+                      size={48}
                       className="shrink-0"
                     />
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#111827]">
+                      <p className="text-sm font-medium text-zinc-950">
                         {symbol.title}
                       </p>
-                      <div className="mt-1 space-y-1.5 text-sm leading-relaxed text-[#4B5563]">
+                      <div className="mt-1 space-y-1.5 text-sm leading-relaxed text-zinc-600">
                         {symbol.paragraphs.map((paragraph, pIdx) => (
                           <p key={pIdx}>{paragraph}</p>
                         ))}
@@ -586,21 +577,21 @@ export function StepProposals() {
           )}
 
           {/* Formal Heraldic Blazon */}
-          <section className="border-t border-[#E5E7EB] pt-6">
-            <h2 className="font-sans text-xs font-medium uppercase tracking-[0.08em] text-[#6B7280]">
+          <section className="border-t border-zinc-200/75 pt-6">
+            <h2 className="text-xs font-medium text-zinc-500">
               {t.wizard.proposal.blazonLabel}
             </h2>
-            <blockquote className="editorial-quote mt-3 font-serif text-[15px] italic leading-relaxed text-[#111827]">
+            <blockquote className="editorial-quote mt-3 font-serif text-[15px] italic leading-relaxed text-zinc-900">
               {dossier.blazon}
             </blockquote>
           </section>
 
-          {/* Two Clean Actions */}
-          <div className="flex flex-col gap-3 border-t border-[#E5E7EB] pt-6 sm:flex-row sm:items-center">
+          {/* Primary Actions */}
+          <div className="flex flex-col gap-3 border-t border-zinc-200/75 pt-6 sm:flex-row sm:items-center">
             <button
               type="button"
               onClick={handleViewDossier}
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#264B96] px-5 py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-[#1D3B78] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-2"
+              className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#09090B] px-5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-2"
             >
               <span>{t.wizard.proposal.openDossierCta}</span>
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -609,7 +600,7 @@ export function StepProposals() {
             <button
               type="button"
               onClick={handleRefineInStudio}
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-[#D1D5DB] bg-white px-5 py-2.5 text-center text-sm font-medium text-[#111827] transition-colors hover:bg-[#F8F9FB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-2"
+              className="inline-flex h-11 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white px-5 text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-2"
             >
               {t.wizard.proposal.refineInStudioCta}
             </button>
@@ -617,15 +608,15 @@ export function StepProposals() {
         </div>
       </div>
 
-      {/* Calm Alternative Interpretations Strip + New Compositions Refresh */}
+      {/* Alternative Interpretations Strip + New Compositions Refresh */}
       {proposals.length > 1 && (
-        <section className="mt-14 border-t border-[#E5E7EB] pt-10">
+        <section className="mt-14 border-t border-zinc-200/75 pt-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0 max-w-xl">
-              <h2 className="font-serif text-2xl font-normal text-[#111827]">
+              <h2 className="text-xl font-semibold tracking-[-0.025em] text-zinc-950">
                 {t.wizard.proposal.alternativesHeading}
               </h2>
-              <p className="mt-1.5 text-sm text-[#4B5563]">
+              <p className="mt-1 text-sm text-zinc-600">
                 {t.wizard.proposal.alternativesSubtitle}
               </p>
             </div>
@@ -634,7 +625,7 @@ export function StepProposals() {
               type="button"
               onClick={handleRegenerateProposals}
               disabled={isRegenerating}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-medium text-[#264B96] transition-colors hover:border-[#264B96]/40 hover:bg-[#F8F9FB] disabled:cursor-wait disabled:opacity-65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-1"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 disabled:cursor-wait disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96]"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isRegenerating ? "animate-spin" : ""}`}
@@ -652,7 +643,7 @@ export function StepProposals() {
             </button>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
             {proposals.map((proposal, index) => {
               const isSelected = proposal.id === activeProposal.id;
               const tagLabel =
@@ -670,13 +661,13 @@ export function StepProposals() {
                   type="button"
                   onClick={() => applyProposal(proposal.id)}
                   aria-pressed={isSelected}
-                  className={`flex min-w-0 cursor-pointer items-center gap-4 rounded-md border p-4 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-1 ${
+                  className={`flex min-w-0 cursor-pointer items-center gap-4 rounded-xl border p-4 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] ${
                     isSelected
-                      ? "border-[#264B96] bg-[#EEF2FA]"
-                      : "border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]"
+                      ? "border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950"
+                      : "border-zinc-200/80 bg-white hover:border-zinc-300 hover:bg-[#FAFAFA]"
                   }`}
                 >
-                  <div className="w-16 shrink-0">
+                  <div className="w-16 shrink-0 rounded-lg bg-[#F6F7F9] p-1.5">
                     <CoatOfArmsSvg
                       config={proposal.config}
                       renderMode="color"
@@ -685,16 +676,16 @@ export function StepProposals() {
                   </div>
                   <div className="min-w-0">
                     <span
-                      className={`text-[11px] font-medium uppercase tracking-[0.08em] ${
-                        isSelected ? "text-[#264B96]" : "text-[#6B7280]"
+                      className={`text-[11px] font-medium ${
+                        isSelected ? "text-[#264B96]" : "text-zinc-400"
                       }`}
                     >
                       {tagLabel}
                     </span>
-                    <p className="mt-0.5 text-sm font-medium text-[#111827]">
+                    <p className="mt-0.5 text-sm font-medium text-zinc-950">
                       {proposal.title}
                     </p>
-                    <p className="mt-0.5 text-xs leading-snug text-[#4B5563]">
+                    <p className="mt-0.5 text-xs leading-snug text-zinc-500">
                       {proposal.subtitle}
                     </p>
                   </div>

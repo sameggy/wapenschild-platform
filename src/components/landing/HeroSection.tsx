@@ -35,7 +35,8 @@ export function HeroSection() {
       const familyPrefix = locale === "en" ? "Family" : "Familie";
       return {
         config: FLAGSHIP_EXAMPLE.config,
-        caption: `${familyPrefix} ${FLAGSHIP_EXAMPLE.familyName} — ${flagshipEtymology.literalMeaning} (Aigremont)`,
+        title: `${familyPrefix} ${FLAGSHIP_EXAMPLE.familyName}`,
+        caption: `${flagshipEtymology.literalMeaning} · Aigremont`,
         isLive: false,
       };
     }
@@ -53,7 +54,8 @@ export function HeroSection() {
 
     return {
       config: synthesis.primary,
-      caption: `${localizedEtymology.surname} — ${localizedEtymology.literalMeaning}${partsLabel}`,
+      title: localizedEtymology.surname,
+      caption: `${localizedEtymology.literalMeaning}${partsLabel}`,
       isLive: true,
     };
   }, [trimmedName, locale]);
@@ -65,7 +67,19 @@ export function HeroSection() {
         trimmedName.toLowerCase() !== currentFamilyName.trim().toLowerCase();
       updateSurvey(
         isDifferentFamily
-          ? { ...DEFAULT_SURVEY_ANSWERS, familyName: trimmedName }
+          ? {
+              ...DEFAULT_SURVEY_ANSWERS,
+              familyName: trimmedName,
+              originPlace: "",
+              craftOrTradition: "",
+              foundedYear: "",
+              values: [],
+              customValues: [],
+              familyStory: "",
+              motto: "",
+              mottoLatin: "",
+              useLatinOnRibbon: false,
+            }
           : { familyName: trimmedName }
       );
     }
@@ -73,33 +87,27 @@ export function HeroSection() {
     router.push("/wizard");
   }
 
-  const captionPrefix = livePreview.isLive
-    ? locale === "en"
-      ? "Etymology: "
-      : "Etymologie: "
-    : locale === "en"
-      ? "Example: "
-      : "Voorbeeld: ";
-
   return (
-    <section className="bg-white py-16 sm:py-24 lg:py-28">
+    <section className="bg-white pb-20 pt-14 sm:pb-28 sm:pt-20 lg:pb-32 lg:pt-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Left: Editorial Copy & Surname Entry */}
+          {/* Left: Modern SaaS Headline & Command Input Bar */}
           <div className="min-w-0 lg:col-span-6">
-            <span className="editorial-eyebrow">{t.landing.heroEyebrow}</span>
-
-            <h1 className="mt-6 font-serif text-4xl font-normal leading-[1.12] tracking-[-0.02em] text-[#111827] sm:text-5xl lg:text-[3.25rem]">
-              {t.landing.heroTitle}
+            <h1 className="text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-zinc-950 sm:text-5xl lg:text-[3.35rem]">
+              {locale === "en"
+                ? "Bespoke family heraldry, designed with precision."
+                : "Een tijdloos familiewapen, op maat ontworpen."}
             </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-[#4B5563] sm:text-lg">
-              {t.landing.heroSubtitle}
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-zinc-600 sm:text-[17px]">
+              {locale === "en"
+                ? "From surname etymology to an official blazon, armorial dossier, and heirloom objects."
+                : "Van naametymologie tot officiële blazoenering, wapendossier en erfstukken op maat."}
             </p>
 
             <form
               onSubmit={handleStart}
-              className="mt-9 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-stretch"
+              className="mt-8 flex min-w-0 flex-col gap-2 rounded-xl border border-zinc-200/90 bg-white p-1.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all focus-within:border-zinc-400 focus-within:ring-4 focus-within:ring-zinc-950/[0.04] sm:flex-row sm:items-center"
             >
               <label htmlFor="hero-surname-input" className="sr-only">
                 {t.landing.surnameLabel}
@@ -111,45 +119,60 @@ export function HeroSection() {
                 onChange={(e) => setSurnameInput(e.target.value)}
                 placeholder={t.landing.surnamePlaceholder}
                 autoComplete="family-name"
-                className="h-12 min-w-0 flex-1 rounded-md border border-[#D1D5DB] bg-white px-4 text-base text-[#111827] placeholder:text-[#6B7280] transition-colors focus:border-[#264B96] focus:outline-none focus:ring-2 focus:ring-[#264B96]/15"
+                className="h-11 min-w-0 flex-1 bg-transparent px-3.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none sm:text-[15px]"
               />
               <button
                 type="submit"
-                className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#264B96] px-6 text-sm font-medium text-white transition-colors hover:bg-[#1D3B78] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-2"
+                className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#09090B] px-5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-2"
               >
-                <span>{t.landing.startButton}</span>
+                <span>{locale === "en" ? "Start" : "Ontwerp"}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </form>
 
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-zinc-500">
               <Link
                 href="/configurator"
-                className="inline-flex items-center gap-1 text-sm text-[#4B5563] transition-colors hover:text-[#264B96]"
+                className="inline-flex items-center gap-1.5 font-medium text-zinc-600 transition-colors hover:text-zinc-950"
               >
                 <span>{t.landing.studioLink}</span>
                 <span aria-hidden="true">&rarr;</span>
               </Link>
+              <span className="text-zinc-300" aria-hidden="true">
+                ·
+              </span>
+              <Link
+                href="/#voorbeelden"
+                className="transition-colors hover:text-zinc-950"
+              >
+                {locale === "en" ? "Browse archive" : "Bekijk archief"}
+              </Link>
             </div>
           </div>
 
-          {/* Right: Unframed Museum-Clean Coat of Arms on Pure White */}
-          <div className="flex min-w-0 flex-col items-center lg:col-span-6">
-            <div className="w-full max-w-[340px] sm:max-w-[390px]">
-              <CoatOfArmsSvg
-                config={livePreview.config}
-                renderMode="color"
-                className="h-auto w-full"
-              />
-            </div>
+          {/* Right: Studio-Lit Neutral Pedestal */}
+          <div className="min-w-0 lg:col-span-6">
+            <div className="flex flex-col items-center rounded-2xl border border-zinc-200/70 bg-[#F6F7F9] px-6 py-10 sm:px-12 sm:py-12">
+              <div className="w-full max-w-[300px] transition-transform duration-300 ease-out hover:scale-[1.015] sm:max-w-[350px]">
+                <CoatOfArmsSvg
+                  config={livePreview.config}
+                  renderMode="color"
+                  className="h-auto w-full"
+                />
+              </div>
 
-            <p
-              aria-live="polite"
-              className="mt-4 max-w-sm text-center text-xs leading-relaxed tracking-[0.02em] text-[#6B7280]"
-            >
-              {captionPrefix}
-              <span className="text-[#4B5563]">{livePreview.caption}</span>
-            </p>
+              <div
+                aria-live="polite"
+                className="mt-6 flex flex-col items-center text-center"
+              >
+                <p className="font-serif text-base font-medium text-zinc-950">
+                  {livePreview.title}
+                </p>
+                <p className="mt-0.5 text-xs text-zinc-500">
+                  {livePreview.caption}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
