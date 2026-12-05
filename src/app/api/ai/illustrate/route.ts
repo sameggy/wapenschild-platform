@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+
+export const maxDuration = 60;
 import { getTincture, isColour, isMetal } from '@/data/tinctures';
 import {
   IllustrateRequestSchema,
@@ -238,7 +240,7 @@ export async function resolveClassicalLatinMotto(
       cacheKey: `latin-motto:${sourceMotto.toLowerCase()}`,
       temperature: 0.2,
       maxTokens: 300,
-      timeoutMs: 10_000,
+      timeoutMs: 6_000,
       messages: [
         {
           role: 'system',

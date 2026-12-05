@@ -7,16 +7,16 @@ const FALLBACK_OPENROUTER_MODELS = [
   'google/gemini-2.5-flash-lite',
   'openai/gpt-4o-mini',
 ];
-const DEFAULT_OPENROUTER_IMAGE_MODEL = 'openai/gpt-image-2.6-sunburst';
+const DEFAULT_OPENROUTER_IMAGE_MODEL = 'openai/gpt-image-2.6-flare';
 const FALLBACK_OPENROUTER_IMAGE_MODELS = [
-  'openai/gpt-5.4-image-2',
+  'openai/gpt-image-2.6-sunburst',
   'openai/gpt-image-2',
-  'google/gemini-3-pro-image',
   'google/gemini-3.1-flash-image',
+  'google/gemini-3-pro-image',
 ];
 const DEFAULT_SITE_URL = 'https://armorial.vercel.app';
 const DEFAULT_TIMEOUT_MS = 14_000;
-const DEFAULT_IMAGE_TIMEOUT_MS = 65_000;
+const DEFAULT_IMAGE_TIMEOUT_MS = 38_000;
 const MAX_CACHE_ENTRIES = 200;
 const MAX_IMAGE_CACHE_ENTRIES = 24;
 const DEFAULT_CACHE_TTL_MS = 30 * 60 * 1000; // 30 minutes

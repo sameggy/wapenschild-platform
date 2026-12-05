@@ -484,7 +484,7 @@ describe('Hybrid API Routes (Fallback Safety, OpenRouter Parsing & Checkout Inte
   });
 
   it('POST /api/ai/illustrate prioritizes OpenAI image model, enforces Classical Latin motto, supports referenceImageDataUrl, and handles unavailable + success modes gracefully', async () => {
-    expect(getOpenRouterImageModels()[0]).toBe('openai/gpt-image-2.6-sunburst');
+    expect(getOpenRouterImageModels()[0]).toBe('openai/gpt-image-2.6-flare');
     expect(sanitizeLatinMotto('Levando Alios, Ascendimus!')).toBe(
       'LEVANDO ALIOS ASCENDIMUS'
     );
@@ -571,13 +571,13 @@ describe('Hybrid API Routes (Fallback Safety, OpenRouter Parsing & Checkout Inte
     expect(okJson.source).toBe('ai');
     expect(okJson.imageUrl).toBe(fakeDataUri);
     expect(okJson.latinMotto).toBe('RADICE FIRMA CRESCIMUS');
-    expect(okJson.model).toBe('openai/gpt-image-2.6-sunburst');
+    expect(okJson.model).toBe('openai/gpt-image-2.6-flare');
 
     // Verify image request used OpenAI model on /api/v1/images/generations, reference image, and Latin spelling lock
     expect(fetchCalls).toHaveLength(2);
     expect(fetchCalls[1].url).toBe('https://openrouter.ai/api/v1/images/generations');
     const imgReq = fetchCalls[1].body;
-    expect(imgReq.model).toBe('openai/gpt-image-2.6-sunburst');
+    expect(imgReq.model).toBe('openai/gpt-image-2.6-flare');
     expect(imgReq.size).toBe('1024x1536');
     expect(String(imgReq.prompt)).toContain('"RADICE FIRMA CRESCIMUS"');
     expect(imgReq.image).toBe(refDataUri);
