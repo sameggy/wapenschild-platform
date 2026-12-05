@@ -1,21 +1,43 @@
 'use client';
 
 import React, { useMemo } from 'react';
+import { Download } from 'lucide-react';
 import { CoatOfArmsSvg, SymbolMedallion } from '@/components/heraldry';
-import { generateDossier, getTincture } from '@/lib/heraldry';
+import { getTincture } from '@/lib/heraldry';
+import { useLocale } from '@/lib/i18n';
 import type {
   CoatOfArmsConfig,
+  DossierData,
   RenderMode,
   SurveyAnswers,
   TinctureId,
 } from '@/types/heraldry';
+import { cn } from '@/lib/utils';
+import { buildMergedDossier } from './dossierMerge';
+
+export type ArtworkEditionView = 'vector' | 'illustrated';
 
 export interface WapendossierViewProps {
   config: CoatOfArmsConfig;
   surveyAnswers?: Partial<SurveyAnswers>;
   renderMode: RenderMode;
   svgRef: React.RefObject<SVGSVGElement | null>;
+  dossier?: DossierData;
+  aiIllustrationUrl?: string | null;
+  artworkView?: ArtworkEditionView;
+  onArtworkViewChange?: (view: ArtworkEditionView) => void;
+  onDownloadIllustration?: () => void;
 }
+
+const TINCTURE_EN_COMMON: Record<TinctureId, string> = {
+  azuur: 'Royal Blue',
+  zilver: 'White / Silver',
+  goud: 'Gold / Yellow',
+  keel: 'Crimson Red',
+  sinopel: 'Forest Green',
+  sabel: 'Black',
+  purper: 'Purple',
+};
 
 function getTinctureCardStyle(tincture: TinctureId): {
   bg: string;
@@ -63,11 +85,26 @@ export function WapendossierView({
   surveyAnswers,
   renderMode,
   svgRef,
+  dossier: providedDossier,
+  aiIllustrationUrl = null,
+  artworkView = 'vector',
+  onArtworkViewChange,
+  onDownloadIllustration,
 }: WapendossierViewProps) {
-  const dossier = useMemo(
-    () => generateDossier(config, surveyAnswers),
-    [config, surveyAnswers]
+  const { locale, t } = useLocale();
+
+  const fallbackDossier = useMemo(
+    () =>
+      providedDossier ??
+      buildMergedDossier({
+        config,
+        surveyAnswers,
+        locale,
+      }),
+    [providedDossier, config, surveyAnswers, locale]
   );
+
+  const dossier = providedDossier ?? fallbackDossier;
 
   // Clean shield-only config for Section 4 (SYMBOLIEK)
   const shieldOnlyConfig = useMemo<CoatOfArmsConfig>(
@@ -78,6 +115,9 @@ export function WapendossierView({
     }),
     [config]
   );
+
+  const showIllustrated =
+    Boolean(aiIllustrationUrl) && artworkView === 'illustrated';
 
   const ribbonMotto = dossier.mottoPhilosophy.displayOnRibbon?.trim() ?? '';
   const dutchMotto = dossier.mottoPhilosophy.dutch?.trim() ?? '';
@@ -95,13 +135,15 @@ export function WapendossierView({
 
   const metaBits = [
     dossier.originPlace,
-    dossier.foundedYear ? `sinds ${dossier.foundedYear}` : undefined,
+    dossier.foundedYear
+      ? `${t.result.dossier.sinceLabel} ${dossier.foundedYear}`
+      : undefined,
   ].filter(Boolean);
 
   return (
     <article
-      aria-label={`Wapendossier Familiewapen ${dossier.familyName}`}
-      className="wapendossier-sheet mx-auto max-w-5xl rounded-md border border-[#E5E7EB] bg-white px-6 py-10 sm:px-12 sm:py-14 print:max-w-none print:border-0 print:px-0 print:py-0"
+      aria-label={`${t.result.tabs.dossier} ${t.result.dossier.coatOfArmsOf} ${dossier.familyName}`}
+      className="wapendossier-sheet mx-auto max-w-5xl rounded-md border border-[#E5E7EB] bg-white px-5 py-9 sm:px-12 sm:py-14 print:max-w-none print:border-0 print:px-0 print:py-0"
     >
       {/* ================================================================
           1. OPENING SPREAD (Slide 1)
@@ -109,7 +151,7 @@ export function WapendossierView({
       <section className="wapendossier-section pb-12 sm:pb-16 print:pb-8">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-4 text-[11px] text-[#6B7280] print:mb-6">
           <span className="font-medium uppercase tracking-[0.12em] text-[#264B96]">
-            Wapenatelier · Wapendossier
+            {t.result.dossier.headerBrand}
           </span>
           <span className="font-mono tracking-wider">
             {dossier.referenceId}
@@ -117,28 +159,106 @@ export function WapendossierView({
         </div>
 
         <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-12">
-          {/* Left: Export-wired full Coat of Arms */}
-          <div className="flex min-w-0 items-center justify-center md:col-span-6">
-            <CoatOfArmsSvg
-              ref={svgRef}
-              config={config}
-              renderMode={renderMode}
-              blazonText={dossier.blazon}
-              className="h-auto max-h-[430px] w-full max-w-[360px] print:max-h-[100mm]"
-            />
+          {/* Left: Export-wired full Coat of Arms + optional AI Illustrated Edition */}
+          <div className="relative flex min-w-0 flex-col items-center justify-center md:col-span-6">
+            {showIllustrated && aiIllustrationUrl ? (
+              <>
+                {/* Keep CoatOfArmsSvg mounted offscreen so Download SVG / PNG ALWAYS works */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -z-10 h-0 w-0 overflow-hidden opacity-0"
+                >
+                  <CoatOfArmsSvg
+                    ref={svgRef}
+                    config={config}
+                    renderMode={renderMode}
+                    blazonText={dossier.blazon}
+                  />
+                </div>
+
+                <div className="flex w-full items-center justify-center bg-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={aiIllustrationUrl}
+                    alt={`${t.result.dossier.coatOfArmsOf} ${dossier.familyName} — ${t.result.actions.viewIllustrated}`}
+                    className="h-auto max-h-[430px] w-full max-w-[380px] bg-white object-contain mix-blend-multiply print:max-h-[100mm]"
+                  />
+                </div>
+              </>
+            ) : (
+              <CoatOfArmsSvg
+                ref={svgRef}
+                config={config}
+                renderMode={renderMode}
+                blazonText={dossier.blazon}
+                className="h-auto max-h-[430px] w-full max-w-[360px] print:max-h-[100mm]"
+              />
+            )}
+
+            {/* Clean 2-option Edition Switcher directly beneath opening coat of arms */}
+            {aiIllustrationUrl && onArtworkViewChange && (
+              <div className="no-print mt-5 flex flex-wrap items-center justify-center gap-2">
+                <div
+                  role="group"
+                  aria-label={
+                    locale === 'en' ? 'Artwork edition' : 'Wapenuitvoering'
+                  }
+                  className="inline-flex rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-0.5"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={artworkView === 'vector'}
+                    onClick={() => onArtworkViewChange('vector')}
+                    className={cn(
+                      'rounded px-3 py-1 text-xs font-medium transition-colors',
+                      artworkView === 'vector'
+                        ? 'bg-white text-[#264B96] shadow-2xs ring-1 ring-[#E5E7EB]'
+                        : 'text-[#4B5563] hover:text-[#111827]'
+                    )}
+                  >
+                    {t.result.actions.viewVector}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={artworkView === 'illustrated'}
+                    onClick={() => onArtworkViewChange('illustrated')}
+                    className={cn(
+                      'rounded px-3 py-1 text-xs font-medium transition-colors',
+                      artworkView === 'illustrated'
+                        ? 'bg-white text-[#264B96] shadow-2xs ring-1 ring-[#E5E7EB]'
+                        : 'text-[#4B5563] hover:text-[#111827]'
+                    )}
+                  >
+                    {t.result.actions.viewIllustrated}
+                  </button>
+                </div>
+
+                {showIllustrated && onDownloadIllustration && (
+                  <button
+                    type="button"
+                    onClick={onDownloadIllustration}
+                    className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-2.5 text-xs font-medium text-[#111827] transition-colors hover:border-[#264B96]/40 hover:text-[#264B96]"
+                  >
+                    <Download className="h-3.5 w-3.5 text-[#264B96]" />
+                    <span>{t.result.actions.downloadIllustration}</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Right: Calm Cobalt Serif Title + Motto */}
           <div className="min-w-0 space-y-5 md:col-span-6">
             <div className="space-y-2.5">
-              <span className="editorial-eyebrow">Persoonlijk Wapendossier</span>
+              <span className="editorial-eyebrow">
+                {t.result.dossier.sections.opening.eyebrow}
+              </span>
               <h1 className="font-serif text-4xl font-medium leading-[1.08] tracking-tight text-[#264B96] sm:text-5xl print:text-4xl">
-                Familiewapen {dossier.familyName}
+                {t.result.dossier.sections.opening.titlePrefix}{' '}
+                {dossier.familyName}
               </h1>
               {metaBits.length > 0 && (
-                <p className="text-sm text-[#6B7280]">
-                  {metaBits.join(' · ')}
-                </p>
+                <p className="text-sm text-[#6B7280]">{metaBits.join(' · ')}</p>
               )}
             </div>
 
@@ -150,9 +270,7 @@ export function WapendossierView({
                   &ldquo;{ribbonMotto}&rdquo;
                 </p>
                 {hasDistinctDutchBelowRibbon && (
-                  <p className="text-sm text-[#4B5563]">
-                    {dutchMotto}
-                  </p>
+                  <p className="text-sm text-[#4B5563]">{dutchMotto}</p>
                 )}
                 {!hasDistinctDutchBelowRibbon && hasDistinctLatinNote && (
                   <p className="font-serif text-sm italic text-[#6B7280]">
@@ -164,7 +282,8 @@ export function WapendossierView({
 
             {dossier.craftOrTradition && (
               <p className="text-xs leading-relaxed text-[#6B7280]">
-                Familietraditie: {dossier.craftOrTradition}
+                {locale === 'en' ? 'Family tradition:' : 'Familietraditie:'}{' '}
+                {dossier.craftOrTradition}
               </p>
             )}
           </div>
@@ -172,12 +291,15 @@ export function WapendossierView({
       </section>
 
       {/* ================================================================
-          2. ETYMOLOGIE (Slide 2)
+          2. ETYMOLOGY (Slide 2)
          ================================================================ */}
       <section className="wapendossier-section border-t border-[#E5E7EB] py-12 sm:py-16 print:py-8">
-        <span className="editorial-eyebrow">Etymologie</span>
+        <span className="editorial-eyebrow">
+          {t.result.dossier.sections.etymology.eyebrow}
+        </span>
         <h2 className="mt-3 font-serif text-2xl font-medium text-[#111827] sm:text-3xl">
-          Oorsprong van de Naam {dossier.familyName}
+          {t.result.dossier.sections.etymology.titlePrefix}{' '}
+          {dossier.familyName}
         </h2>
 
         <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-12">
@@ -185,7 +307,7 @@ export function WapendossierView({
           <div className="min-w-0 md:col-span-5">
             <div className="rounded-md border border-[#E5E7EB] border-l-2 border-l-[#264B96] bg-[#F8F9FB] p-6">
               <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#6B7280]">
-                Letterlijke betekenis
+                {t.result.dossier.sections.etymology.literalMeaningLabel}
               </p>
               <p className="mt-2 font-serif text-2xl font-medium text-[#264B96] sm:text-3xl">
                 &ldquo;{dossier.etymology.literalMeaning}&rdquo;
@@ -220,27 +342,42 @@ export function WapendossierView({
               {dossier.etymology.originNote}
             </p>
             <p className="text-xs leading-relaxed text-[#6B7280]">
-              In de Vlaamse en Nederlandse wapenkunde vormt de klank of betekenis van de familienaam vaak het vertrekpunt voor een{' '}
-              <em className="text-[#111827]">sprekend wapen</em>: een beeldtaal die de naam zelf in één oogopslag zichtbaar maakt.
+              {locale === 'en' ? (
+                <>
+                  In classical European heraldry, the sound or linguistic root
+                  of a surname frequently anchors{' '}
+                  <em className="text-[#111827]">canting arms</em>: visual
+                  emblems that let the shield speak the family name at a glance.
+                </>
+              ) : (
+                <>
+                  In de Vlaamse en Nederlandse wapenkunde vormt de klank of
+                  betekenis van de familienaam vaak het vertrekpunt voor een{' '}
+                  <em className="text-[#111827]">sprekend wapen</em>: een
+                  beeldtaal die de naam zelf in één oogopslag zichtbaar maakt.
+                </>
+              )}
             </p>
           </div>
         </div>
       </section>
 
       {/* ================================================================
-          3. HERALDIEK — Numbered Elements 1–5 (Slide 3)
+          3. HERALDRY — Numbered Elements 1–5 (Slide 3)
          ================================================================ */}
       <section className="wapendossier-section border-t border-[#E5E7EB] py-12 sm:py-16 print:py-8">
-        <span className="editorial-eyebrow">Heraldiek</span>
+        <span className="editorial-eyebrow">
+          {t.result.dossier.sections.heraldry.eyebrow}
+        </span>
         <h2 className="mt-3 font-serif text-2xl font-medium text-[#111827] sm:text-3xl">
-          De Elementen van het Wapen
+          {t.result.dossier.sections.heraldry.title}
         </h2>
 
-        <div className="mt-6 overflow-hidden rounded-md border border-[#E5E7EB] divide-y divide-[#E5E7EB] bg-white">
+        <div className="mt-6 divide-y divide-[#E5E7EB] overflow-hidden rounded-md border border-[#E5E7EB] bg-white">
           {dossier.elements.map((el) => (
             <div
               key={el.number}
-              className="grid grid-cols-[3.5rem_minmax(0,1fr)] sm:grid-cols-[4.5rem_minmax(0,1fr)]"
+              className="grid grid-cols-[3.25rem_minmax(0,1fr)] sm:grid-cols-[4.5rem_minmax(0,1fr)]"
             >
               {/* Numbered neutral left cell */}
               <div className="flex items-center justify-center border-r border-[#E5E7EB] bg-[#F8F9FB] py-5">
@@ -250,7 +387,7 @@ export function WapendossierView({
               </div>
 
               {/* Right element details */}
-              <div className="min-w-0 px-5 py-4 sm:px-6 sm:py-5">
+              <div className="min-w-0 px-4 py-4 sm:px-6 sm:py-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <h3 className="font-serif text-lg font-medium text-[#111827] sm:text-xl">
                     {el.title}
@@ -269,12 +406,14 @@ export function WapendossierView({
       </section>
 
       {/* ================================================================
-          4. SYMBOLIEK — Shield Preview + Bold Tincture Color Blocks (Slide 4)
+          4. SYMBOLISM — Shield Preview + Bold Tincture Color Blocks (Slide 4)
          ================================================================ */}
       <section className="wapendossier-section border-t border-[#E5E7EB] py-12 sm:py-16 print:py-8">
-        <span className="editorial-eyebrow">Symboliek</span>
+        <span className="editorial-eyebrow">
+          {t.result.dossier.sections.symbolism.eyebrow}
+        </span>
         <h2 className="mt-3 font-serif text-2xl font-medium text-[#111827] sm:text-3xl">
-          De Kleuren en Hun Betekenis
+          {t.result.dossier.sections.symbolism.title}
         </h2>
 
         <div className="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
@@ -286,7 +425,9 @@ export function WapendossierView({
               className="h-auto max-h-[260px] w-full max-w-[220px]"
             />
             <p className="mt-4 text-center text-xs text-[#6B7280]">
-              Zuiver wapenschild — kleuren en contrast volgens de heraldische kleurenregel
+              {locale === 'en'
+                ? 'Pure escutcheon — tinctures and contrast verified by the rule of tincture'
+                : 'Zuiver wapenschild — kleuren en contrast volgens de heraldische kleurenregel'}
             </p>
           </div>
 
@@ -294,6 +435,13 @@ export function WapendossierView({
           <div className="min-w-0 space-y-4 lg:col-span-8">
             {dossier.colorMeanings.map((cm) => {
               const palette = getTinctureCardStyle(cm.tincture);
+              const tinctureInfo = getTincture(cm.tincture);
+              const displayName =
+                locale === 'en' ? tinctureInfo.englishName : cm.name;
+              const displayCommon =
+                locale === 'en'
+                  ? TINCTURE_EN_COMMON[cm.tincture] ?? cm.commonName
+                  : cm.commonName;
               return (
                 <div
                   key={cm.tincture}
@@ -310,13 +458,13 @@ export function WapendossierView({
                         className="font-serif text-xl font-medium sm:text-2xl"
                         style={{ color: palette.text }}
                       >
-                        {cm.name}
+                        {displayName}
                       </h3>
                       <span
                         className="text-xs font-medium"
                         style={{ color: palette.muted }}
                       >
-                        ({cm.commonName})
+                        ({displayCommon})
                       </span>
                     </div>
 
@@ -355,12 +503,14 @@ export function WapendossierView({
       </section>
 
       {/* ================================================================
-          5. BETEKENIS — SymbolMedallion Gallery + Deep Personal Paragraphs (Slide 5)
+          5. DEEPER MEANING — SymbolMedallion Gallery + Personal Paragraphs (Slide 5)
          ================================================================ */}
       <section className="wapendossier-section border-t border-[#E5E7EB] py-12 sm:py-16 print:py-8">
-        <span className="editorial-eyebrow">Betekenis</span>
+        <span className="editorial-eyebrow">
+          {t.result.dossier.sections.meaning.eyebrow}
+        </span>
         <h2 className="mt-3 font-serif text-2xl font-medium text-[#111827] sm:text-3xl">
-          De Symbolen en Hun Diepere Betekenis
+          {t.result.dossier.sections.meaning.title}
         </h2>
 
         <div
@@ -407,12 +557,14 @@ export function WapendossierView({
       </section>
 
       {/* ================================================================
-          6. HET MOTTO — Kern van de Familiefilosofie (Slide 6)
+          6. MOTTO — Heart of the Family Philosophy (Slide 6)
          ================================================================ */}
       <section className="wapendossier-section border-t border-[#E5E7EB] py-12 sm:py-16 print:py-8">
-        <span className="editorial-eyebrow">Familiefilosofie</span>
+        <span className="editorial-eyebrow">
+          {t.result.dossier.sections.philosophy.eyebrow}
+        </span>
         <h2 className="mt-3 font-serif text-2xl font-medium text-[#111827] sm:text-3xl">
-          Het Motto: Kern van de Familiefilosofie
+          {t.result.dossier.sections.philosophy.title}
         </h2>
 
         <div className="mt-7 grid grid-cols-1 items-center gap-8 md:grid-cols-12">
@@ -427,7 +579,11 @@ export function WapendossierView({
           <div className="min-w-0 space-y-4 md:col-span-8">
             <div className="editorial-quote">
               <p className="font-serif text-2xl font-medium uppercase tracking-[0.04em] text-[#264B96] sm:text-3xl">
-                {ribbonMotto || dutchMotto || 'Persoonlijk Familiedevies'}
+                {ribbonMotto ||
+                  dutchMotto ||
+                  (locale === 'en'
+                    ? 'Personal Family Motto'
+                    : 'Persoonlijk Familiedevies')}
               </p>
               {hasDistinctDutchBelowRibbon && (
                 <p className="mt-2 font-serif text-lg italic text-[#111827]">
@@ -436,7 +592,8 @@ export function WapendossierView({
               )}
               {!hasDistinctDutchBelowRibbon && hasDistinctLatinNote && (
                 <p className="mt-2 font-serif text-base italic text-[#6B7280]">
-                  Latijn: {latinMotto}
+                  {t.result.dossier.sections.philosophy.latinNoteLabel}:{' '}
+                  {latinMotto}
                 </p>
               )}
             </div>
@@ -466,12 +623,14 @@ export function WapendossierView({
       </section>
 
       {/* ================================================================
-          7. BLAZOEN — Heraldische Beschrijving (Slide 7)
+          7. BLAZON — Official Heraldic Description (Slide 7)
          ================================================================ */}
       <section className="wapendossier-section border-t border-[#E5E7EB] pt-12 sm:pt-16 print:pt-8">
-        <span className="editorial-eyebrow">Blazoen</span>
+        <span className="editorial-eyebrow">
+          {t.result.dossier.sections.blazon.eyebrow}
+        </span>
         <h2 className="mt-3 font-serif text-2xl font-medium text-[#111827] sm:text-3xl">
-          Heraldische Beschrijving
+          {t.result.dossier.sections.blazon.title}
         </h2>
 
         <div className="mt-6 rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-6 sm:p-8">
@@ -482,9 +641,11 @@ export function WapendossierView({
           {config.showMotto && ribbonMotto && (
             <p className="mt-5 border-t border-[#E5E7EB] pt-4 text-sm text-[#4B5563]">
               <strong className="font-medium text-[#111827]">
-                Wapenspreuk:
+                {t.result.certificate.mottoHeading}:
               </strong>{' '}
-              <span className="font-serif italic">&ldquo;{ribbonMotto}&rdquo;</span>
+              <span className="font-serif italic">
+                &ldquo;{ribbonMotto}&rdquo;
+              </span>
               {hasDistinctDutchBelowRibbon ? ` — ${dutchMotto}` : ''}
             </p>
           )}
@@ -492,11 +653,9 @@ export function WapendossierView({
 
         {/* Subtle Archival Colophon */}
         <footer className="mt-8 flex flex-wrap items-baseline justify-between gap-4 border-t border-[#E5E7EB] pt-5 text-xs leading-relaxed text-[#6B7280]">
-          <p className="max-w-3xl">
-            Dit wapendossier documenteert een persoonlijk burgerlijk familiewapen en vormt geen overheidsregistratie; voor officiële registratie kan dit dossier dienen als basis bij de Vlaamse Heraldische Raad (VHR) of het CBG | Centrum voor familiegeschiedenis.
-          </p>
+          <p className="max-w-3xl">{t.footer.legalNote}</p>
           <span className="shrink-0 font-mono text-[11px] text-[#6B7280]">
-            Ref. {dossier.referenceId}
+            {t.result.dossier.referenceLabel} {dossier.referenceId}
           </span>
         </footer>
       </section>

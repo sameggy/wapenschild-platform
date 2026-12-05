@@ -7,10 +7,12 @@ import {
   getPreferredContrastTincture,
   getTincture,
 } from '@/lib/heraldry';
+import { useLocale } from '@/lib/i18n';
 import { useDesignStore } from '@/store/designStore';
 import type { OrdinaryId } from '@/types/heraldry';
 import { cn } from '@/lib/utils';
 import { TincturePicker } from './TincturePicker';
+import { localizeOrdinary } from './studioI18n';
 
 function OrdinaryMiniature({
   ordinary,
@@ -74,6 +76,7 @@ function OrdinaryMiniature({
 }
 
 export function OrdinaryTab() {
+  const { locale } = useLocale();
   const config = useDesignStore((s) => s.config);
   const updateConfig = useDesignStore((s) => s.updateConfig);
 
@@ -81,7 +84,7 @@ export function OrdinaryTab() {
   const effectiveOrdinaryColor =
     config.ordinaryColor ?? getPreferredContrastTincture(config.fieldColor);
   const ordinaryTincture = getTincture(effectiveOrdinaryColor);
-  const activeOrdinary = getOrdinary(config.ordinary);
+  const activeOrdinary = localizeOrdinary(getOrdinary(config.ordinary), locale);
 
   const handleOrdinaryChange = (ordinary: OrdinaryId) => {
     if (ordinary === 'none') {
@@ -106,14 +109,17 @@ export function OrdinaryTab() {
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between">
           <h3 className="font-sans text-sm font-medium text-[#111827]">
-            Herautstuk (erebalk)
+            {locale === 'en' ? 'Honourable Ordinary' : 'Herautstuk (erebalk)'}
           </h3>
-          <span className="text-xs text-[#6B7280]">8 opties</span>
+          <span className="text-xs text-[#6B7280]">
+            {locale === 'en' ? '8 options' : '8 opties'}
+          </span>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           {ORDINARIES.map((ord) => {
             const active = config.ordinary === ord.id;
+            const localized = localizeOrdinary(ord, locale);
             return (
               <button
                 key={ord.id}
@@ -134,10 +140,10 @@ export function OrdinaryTab() {
                 />
                 <div className="min-w-0">
                   <div className="text-xs font-medium leading-tight text-[#111827]">
-                    {ord.label}
+                    {localized.label}
                   </div>
                   <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#6B7280]">
-                    {ord.subtitle}
+                    {localized.subtitle}
                   </div>
                 </div>
               </button>
@@ -156,11 +162,19 @@ export function OrdinaryTab() {
 
       {config.ordinary !== 'none' && (
         <TincturePicker
-          label="Tinctuur van het herautstuk"
+          label={
+            locale === 'en'
+              ? 'Ordinary Tincture'
+              : 'Tinctuur van het herautstuk'
+          }
           value={effectiveOrdinaryColor}
           contrastAgainst={config.fieldColor}
           avoidTinctures={avoidTinctures}
-          helperText="Tincturen met een groen vinkje voldoen aan de heraldische kleurenregel tegenover uw schildveld."
+          helperText={
+            locale === 'en'
+              ? 'Tinctures marked with a green check satisfy the classical rule of tincture against your shield field.'
+              : 'Tincturen met een groen vinkje voldoen aan de heraldische kleurenregel tegenover uw schildveld.'
+          }
           onChange={(ordinaryColor) => updateConfig({ ordinaryColor })}
         />
       )}

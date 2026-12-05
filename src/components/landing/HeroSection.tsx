@@ -8,14 +8,17 @@ import { CoatOfArmsSvg } from "@/components/heraldry";
 import {
   DEFAULT_SURVEY_ANSWERS,
   EXAMPLE_CRESTS,
+  analyzeSurnameEtymology,
   synthesizeFromSurvey,
 } from "@/lib/heraldry";
+import { useLocale } from "@/lib/i18n";
 import { useDesignStore } from "@/store/designStore";
 
 const FLAGSHIP_EXAMPLE = EXAMPLE_CRESTS[0];
 
 export function HeroSection() {
   const router = useRouter();
+  const { locale, t } = useLocale();
   const currentFamilyName = useDesignStore((s) => s.surveyAnswers.familyName);
   const updateSurvey = useDesignStore((s) => s.updateSurvey);
   const setSurveyStep = useDesignStore((s) => s.setSurveyStep);
@@ -25,9 +28,14 @@ export function HeroSection() {
 
   const livePreview = useMemo(() => {
     if (trimmedName.length < 2) {
+      const flagshipEtymology = analyzeSurnameEtymology(
+        FLAGSHIP_EXAMPLE.familyName,
+        locale
+      );
+      const familyPrefix = locale === "en" ? "Family" : "Familie";
       return {
         config: FLAGSHIP_EXAMPLE.config,
-        caption: `Familie ${FLAGSHIP_EXAMPLE.familyName} — Steile Berg (Aigremont)`,
+        caption: `${familyPrefix} ${FLAGSHIP_EXAMPLE.familyName} — ${flagshipEtymology.literalMeaning} (Aigremont)`,
         isLive: false,
       };
     }
@@ -36,18 +44,19 @@ export function HeroSection() {
       ...DEFAULT_SURVEY_ANSWERS,
       familyName: trimmedName,
     });
+    const localizedEtymology = analyzeSurnameEtymology(trimmedName, locale);
 
     const partsLabel =
-      synthesis.etymology.parts.length > 0
-        ? ` · ${synthesis.etymology.parts.map((p) => p.morpheme).join(" + ")}`
+      localizedEtymology.parts.length > 0
+        ? ` · ${localizedEtymology.parts.map((p) => p.morpheme).join(" + ")}`
         : "";
 
     return {
       config: synthesis.primary,
-      caption: `${synthesis.etymology.surname} — ${synthesis.etymology.literalMeaning}${partsLabel}`,
+      caption: `${localizedEtymology.surname} — ${localizedEtymology.literalMeaning}${partsLabel}`,
       isLive: true,
     };
-  }, [trimmedName]);
+  }, [trimmedName, locale]);
 
   function handleStart(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,40 +73,43 @@ export function HeroSection() {
     router.push("/wizard");
   }
 
+  const captionPrefix = livePreview.isLive
+    ? locale === "en"
+      ? "Etymology: "
+      : "Etymologie: "
+    : locale === "en"
+      ? "Example: "
+      : "Voorbeeld: ";
+
   return (
     <section className="bg-white py-16 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left: Editorial Copy & Surname Entry */}
           <div className="min-w-0 lg:col-span-6">
-            <span className="editorial-eyebrow">
-              Vlaams-Nederlandse Heraldiek
-            </span>
+            <span className="editorial-eyebrow">{t.landing.heroEyebrow}</span>
 
             <h1 className="mt-6 font-serif text-4xl font-normal leading-[1.12] tracking-[-0.02em] text-[#111827] sm:text-5xl lg:text-[3.25rem]">
-              Een familiewapen, opgebouwd uit uw eigen verhaal.
+              {t.landing.heroTitle}
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-[#4B5563] sm:text-lg">
-              Geen willekeurige sjablonen, maar een heraldisch zuiver ontwerp
-              geworteld in de herkomst van uw familienaam, uw streek en uw
-              kernwaarden. Beantwoord vier gerichte vragen en ontvang een
-              volledig wapendossier met drukklare wapenbrief.
+              {t.landing.heroSubtitle}
             </p>
 
             <form
               onSubmit={handleStart}
-              className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-stretch"
+              className="mt-9 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-stretch"
             >
               <label htmlFor="hero-surname-input" className="sr-only">
-                Familienaam
+                {t.landing.surnameLabel}
               </label>
               <input
                 id="hero-surname-input"
                 type="text"
                 value={surnameInput}
                 onChange={(e) => setSurnameInput(e.target.value)}
-                placeholder="Uw familienaam, bv. Eggermont"
+                placeholder={t.landing.surnamePlaceholder}
                 autoComplete="family-name"
                 className="h-12 min-w-0 flex-1 rounded-md border border-[#D1D5DB] bg-white px-4 text-base text-[#111827] placeholder:text-[#6B7280] transition-colors focus:border-[#264B96] focus:outline-none focus:ring-2 focus:ring-[#264B96]/15"
               />
@@ -105,7 +117,7 @@ export function HeroSection() {
                 type="submit"
                 className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#264B96] px-6 text-sm font-medium text-white transition-colors hover:bg-[#1D3B78] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-2"
               >
-                <span>Start het gesprek</span>
+                <span>{t.landing.startButton}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </form>
@@ -115,7 +127,7 @@ export function HeroSection() {
                 href="/configurator"
                 className="inline-flex items-center gap-1 text-sm text-[#4B5563] transition-colors hover:text-[#264B96]"
               >
-                <span>Of ontwerp vrij in de Studio</span>
+                <span>{t.landing.studioLink}</span>
                 <span aria-hidden="true">&rarr;</span>
               </Link>
             </div>
@@ -135,7 +147,7 @@ export function HeroSection() {
               aria-live="polite"
               className="mt-4 max-w-sm text-center text-xs leading-relaxed tracking-[0.02em] text-[#6B7280]"
             >
-              {livePreview.isLive ? "Etymologie: " : "Voorbeeld: "}
+              {captionPrefix}
               <span className="text-[#4B5563]">{livePreview.caption}</span>
             </p>
           </div>

@@ -12,6 +12,8 @@ import { INTERVIEW_STEPS, type DesignStoreState } from '@/types/design';
 import type {
   CanvasTheme,
   CoatOfArmsConfig,
+  DossierData,
+  EtymologyAnalysis,
   RenderMode,
   SavedCrest,
   SurveyAnswers,
@@ -123,6 +125,16 @@ export interface DesignStore extends DesignStoreState {
   setRenderMode: (mode: RenderMode) => void;
   setCanvasTheme: (theme: CanvasTheme) => void;
 
+  // Hybrid OpenRouter AI state (ephemeral, non-persisted)
+  aiEtymology: EtymologyAnalysis | null;
+  aiDossierText: Partial<DossierData> | null;
+  aiDossierOverrides: Partial<DossierData> | null;
+  aiIllustrationUrl: string | null;
+  setAiEtymology: (etymology: EtymologyAnalysis | null) => void;
+  setAiDossierText: (overrides: Partial<DossierData> | null) => void;
+  setAiDossierOverrides: (overrides: Partial<DossierData> | null) => void;
+  setAiIllustrationUrl: (url: string | null) => void;
+
   // Reset
   resetAll: (options?: { clearSaved?: boolean }) => void;
 }
@@ -212,6 +224,10 @@ export const useDesignStore = create<DesignStore>()(
   persist(
     (set, get) => ({
       ...createInitialState(),
+      aiEtymology: null,
+      aiDossierText: null,
+      aiDossierOverrides: null,
+      aiIllustrationUrl: null,
 
       setSurveyStep: (step: number) =>
         set({ surveyStep: Math.max(1, Math.min(MAX_SURVEY_STEP, step)) }),
@@ -227,16 +243,28 @@ export const useDesignStore = create<DesignStore>()(
         })),
 
       updateSurvey: (patch: Partial<SurveyAnswers>) => {
+        const prevAnswers = get().surveyAnswers;
         const nextAnswers = sanitizeSurveyAnswers({
-          ...get().surveyAnswers,
+          ...prevAnswers,
           ...patch,
         });
+        const familyChanged =
+          prevAnswers.familyName.trim().toLowerCase() !==
+          nextAnswers.familyName.trim().toLowerCase();
         const synthesis = synthesizeFromSurvey(nextAnswers);
         set({
           surveyAnswers: nextAnswers,
           proposals: synthesis.proposals,
           config: synthesis.primary,
           selectedProposalId: synthesis.proposals[0]?.id ?? 'voorstel',
+          aiIllustrationUrl: null,
+          ...(familyChanged
+            ? {
+                aiEtymology: null,
+                aiDossierText: null,
+                aiDossierOverrides: null,
+              }
+            : {}),
         });
       },
 
@@ -249,6 +277,7 @@ export const useDesignStore = create<DesignStore>()(
           config: { ...found.config },
           selectedProposalId: found.id,
           hasCompletedSurvey: true,
+          aiIllustrationUrl: null,
           history: {
             past: pushHistory(history.past, config),
             future: [],
@@ -263,9 +292,20 @@ export const useDesignStore = create<DesignStore>()(
           ...config,
           ...patch,
         };
+        const familyChanged =
+          config.familyName.trim().toLowerCase() !==
+          nextConfig.familyName.trim().toLowerCase();
 
         set({
           config: nextConfig,
+          aiIllustrationUrl: null,
+          ...(familyChanged
+            ? {
+                aiEtymology: null,
+                aiDossierText: null,
+                aiDossierOverrides: null,
+              }
+            : {}),
           history: recordHistory
             ? {
                 past: pushHistory(history.past, config),
@@ -278,9 +318,20 @@ export const useDesignStore = create<DesignStore>()(
       replaceConfig: (nextConfig, options) => {
         const recordHistory = options?.recordHistory ?? true;
         const { config, history } = get();
+        const familyChanged =
+          config.familyName.trim().toLowerCase() !==
+          nextConfig.familyName.trim().toLowerCase();
 
         set({
           config: { ...nextConfig },
+          aiIllustrationUrl: null,
+          ...(familyChanged
+            ? {
+                aiEtymology: null,
+                aiDossierText: null,
+                aiDossierOverrides: null,
+              }
+            : {}),
           history: recordHistory
             ? {
                 past: pushHistory(history.past, config),
@@ -295,6 +346,7 @@ export const useDesignStore = create<DesignStore>()(
         const fixed = autoFixContrast(config);
         set({
           config: fixed,
+          aiIllustrationUrl: null,
           history: {
             past: pushHistory(history.past, config),
             future: [],
@@ -307,6 +359,7 @@ export const useDesignStore = create<DesignStore>()(
         const varied = generateHarmoniousVariation(config, seed);
         set({
           config: varied,
+          aiIllustrationUrl: null,
           history: {
             past: pushHistory(history.past, config),
             future: [],
@@ -323,6 +376,7 @@ export const useDesignStore = create<DesignStore>()(
 
         set({
           config: previous,
+          aiIllustrationUrl: null,
           history: {
             past: remainingPast,
             future: [config, ...history.future].slice(0, MAX_HISTORY),
@@ -339,6 +393,7 @@ export const useDesignStore = create<DesignStore>()(
 
         set({
           config: next,
+          aiIllustrationUrl: null,
           history: {
             past: pushHistory(history.past, config),
             future: remainingFuture,
@@ -378,6 +433,10 @@ export const useDesignStore = create<DesignStore>()(
             ? sanitizeSurveyAnswers(found.surveyAnswers)
             : get().surveyAnswers,
           hasCompletedSurvey: true,
+          aiEtymology: null,
+          aiDossierText: null,
+          aiDossierOverrides: null,
+          aiIllustrationUrl: null,
           history: {
             past: pushHistory(history.past, config),
             future: [],
@@ -419,6 +478,10 @@ export const useDesignStore = create<DesignStore>()(
           selectedProposalId: synthesis.proposals[0]?.id ?? 'voorstel',
           config: { ...presetConfig },
           hasCompletedSurvey: true,
+          aiEtymology: null,
+          aiDossierText: null,
+          aiDossierOverrides: null,
+          aiIllustrationUrl: null,
           history: {
             past: pushHistory(history.past, config),
             future: [],
@@ -441,6 +504,10 @@ export const useDesignStore = create<DesignStore>()(
             useLatinOnRibbon: Boolean(decoded.useLatinMotto),
           }),
           hasCompletedSurvey: true,
+          aiEtymology: null,
+          aiDossierText: null,
+          aiDossierOverrides: null,
+          aiIllustrationUrl: null,
           history: {
             past: [],
             future: [],
@@ -453,10 +520,24 @@ export const useDesignStore = create<DesignStore>()(
 
       setCanvasTheme: (theme: CanvasTheme) => set({ canvasTheme: theme }),
 
+      setAiEtymology: (etymology) => set({ aiEtymology: etymology }),
+
+      setAiDossierText: (overrides) =>
+        set({ aiDossierText: overrides, aiDossierOverrides: overrides }),
+
+      setAiDossierOverrides: (overrides) =>
+        set({ aiDossierText: overrides, aiDossierOverrides: overrides }),
+
+      setAiIllustrationUrl: (url) => set({ aiIllustrationUrl: url }),
+
       resetAll: (options) => {
         const fresh = createInitialState();
         set({
           ...fresh,
+          aiEtymology: null,
+          aiDossierText: null,
+          aiDossierOverrides: null,
+          aiIllustrationUrl: null,
           savedCrests: options?.clearSaved ? [] : get().savedCrests,
         });
       },

@@ -3,9 +3,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Check, Compass, Link2, Share2, X } from 'lucide-react';
+import { Check, Compass, Link2, Share2, ShoppingBag, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { buildShareUrl, decodeCrestFromParam } from '@/lib/heraldry';
+import { useLocale } from '@/lib/i18n';
 import { useDesignStore } from '@/store/designStore';
 import { StudioCanvas } from './StudioCanvas';
 import { StudioControlPanel, type StudioTabId } from './StudioControlPanel';
@@ -13,6 +14,7 @@ import { StudioControlPanel, type StudioTabId } from './StudioControlPanel';
 export function StudioWorkspace() {
   const searchParams = useSearchParams();
   const wParam = searchParams.get('w');
+  const { locale, t } = useLocale();
 
   const config = useDesignStore((s) => s.config);
   const loadFromShareParam = useDesignStore((s) => s.loadFromShareParam);
@@ -90,18 +92,22 @@ export function StudioWorkspace() {
     }
   };
 
+  const fallbackFamily = locale === 'en' ? 'Your Family' : 'Uw Familie';
+
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-white pb-16 pt-6 sm:pt-8">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Minimal Editorial Studio Header */}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E7EB] pb-5">
           <div className="min-w-0">
-            <span className="editorial-eyebrow">Heraldische Werkplaats</span>
+            <span className="editorial-eyebrow">{t.studio.eyebrow}</span>
             <h1 className="mt-2 font-serif text-2xl font-medium tracking-tight text-[#111827] sm:text-3xl">
-              Wapenstudio
+              {t.studio.title}
             </h1>
             <p className="mt-1 text-xs text-[#4B5563] sm:text-sm">
-              Verfijn schildvorm, tincturen, herautstuk, wapenfiguren en versierselen met directe kleurregel-controle.
+              {locale === 'en'
+                ? 'Fine-tune shield shape, tinctures, ordinary, charges, and ornaments with live rule-of-tincture verification.'
+                : 'Verfijn schildvorm, tincturen, herautstuk, wapenfiguren en versierselen met directe kleurregel-controle.'}
             </p>
           </div>
 
@@ -116,12 +122,12 @@ export function StudioWorkspace() {
               {linkCopied ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-[#1F6341]" />
-                  Link gekopieerd
+                  {t.studio.toolbar.copied}
                 </>
               ) : (
                 <>
                   <Share2 className="h-3.5 w-3.5 text-[#6B7280]" />
-                  Deel ontwerp
+                  {t.studio.toolbar.share}
                 </>
               )}
             </Button>
@@ -132,9 +138,21 @@ export function StudioWorkspace() {
               size="sm"
               className="h-9 border-[#E5E7EB] bg-white text-xs font-medium text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]"
             >
+              <Link href="/shop">
+                <ShoppingBag className="h-3.5 w-3.5 text-[#6B7280]" />
+                {t.studio.toolbar.orderObjects}
+              </Link>
+            </Button>
+
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-9 border-[#E5E7EB] bg-white text-xs font-medium text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]"
+            >
               <Link href="/wizard">
                 <Compass className="h-3.5 w-3.5 text-[#6B7280]" />
-                Vragenlijst
+                {locale === 'en' ? 'Interview' : 'Vragenlijst'}
               </Link>
             </Button>
           </div>
@@ -146,17 +164,29 @@ export function StudioWorkspace() {
             <div className="flex min-w-0 items-center gap-2">
               <Link2 className="h-4 w-4 shrink-0 text-[#264B96]" />
               <span className="leading-relaxed">
-                Gedeeld familiewapen van{' '}
-                <strong className="font-semibold">
-                  {config.familyName.trim() || 'Uw Familie'}
-                </strong>{' '}
-                geladen. Pas elk detail direct aan of open het Wapendossier.
+                {locale === 'en' ? (
+                  <>
+                    Shared coat of arms for{' '}
+                    <strong className="font-semibold">
+                      {config.familyName.trim() || fallbackFamily}
+                    </strong>{' '}
+                    loaded. Refine any detail below or open the Armorial Dossier.
+                  </>
+                ) : (
+                  <>
+                    Gedeeld familiewapen van{' '}
+                    <strong className="font-semibold">
+                      {config.familyName.trim() || fallbackFamily}
+                    </strong>{' '}
+                    geladen. Pas elk detail direct aan of open het Wapendossier.
+                  </>
+                )}
               </span>
             </div>
             <button
               type="button"
               onClick={() => setBannerDismissed(true)}
-              aria-label="Sluit melding"
+              aria-label={locale === 'en' ? 'Dismiss notice' : 'Sluit melding'}
               className="shrink-0 rounded p-1 text-[#4B5563] transition-colors hover:bg-white/70 hover:text-[#111827]"
             >
               <X className="h-3.5 w-3.5" />

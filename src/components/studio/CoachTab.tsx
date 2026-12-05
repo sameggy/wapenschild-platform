@@ -17,6 +17,7 @@ import {
 import { CoatOfArmsSvg } from '@/components/heraldry';
 import { Button } from '@/components/ui/button';
 import { validateCoatOfArms } from '@/lib/heraldry';
+import { useLocale, type Locale } from '@/lib/i18n';
 import { useDesignStore } from '@/store/designStore';
 import { cn } from '@/lib/utils';
 
@@ -28,9 +29,9 @@ interface RuleCheckItem {
   detail: string;
 }
 
-function formatSavedDate(iso: string): string {
+function formatSavedDate(iso: string, locale: Locale): string {
   try {
-    return new Intl.DateTimeFormat('nl-NL', {
+    return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'nl-NL', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
@@ -41,6 +42,7 @@ function formatSavedDate(iso: string): string {
 }
 
 export function CoachTab() {
+  const { locale, t } = useLocale();
   const config = useDesignStore((s) => s.config);
   const proposals = useDesignStore((s) => s.proposals);
   const selectedProposalId = useDesignStore((s) => s.selectedProposalId);
@@ -51,7 +53,9 @@ export function CoachTab() {
   const loadSavedCrest = useDesignStore((s) => s.loadSavedCrest);
   const deleteSavedCrest = useDesignStore((s) => s.deleteSavedCrest);
 
-  const [savedDrawerOpen, setSavedDrawerOpen] = useState(savedCrests.length > 0);
+  const [savedDrawerOpen, setSavedDrawerOpen] = useState(
+    savedCrests.length > 0
+  );
 
   const validation = validateCoatOfArms(config);
   const issueIds = new Set(validation.issues.map((i) => i.id));
@@ -72,7 +76,8 @@ export function CoachTab() {
   const ruleChecklist: RuleCheckItem[] = [
     {
       id: 'division',
-      label: 'Schildveld & verdeling',
+      label:
+        locale === 'en' ? 'Shield field & partition' : 'Schildveld & verdeling',
       passed:
         !issueIds.has('division-missing-secondary') &&
         !issueIds.has('division-identical-tinctures'),
@@ -83,14 +88,21 @@ export function CoachTab() {
           : 'passed',
       detail:
         config.division === 'plain'
-          ? 'Effen schildveld — heldere basis.'
-          : 'Twee onderscheidende veldtincturen in de schildverdeling.',
+          ? locale === 'en'
+            ? 'Undivided shield field — crisp foundation.'
+            : 'Effen schildveld — heldere basis.'
+          : locale === 'en'
+            ? 'Two distinct field tinctures across the shield partition.'
+            : 'Twee onderscheidende veldtincturen in de schildverdeling.',
     },
     ...(config.ordinary !== 'none'
       ? [
           {
             id: 'ordinary',
-            label: 'Kleurregel: herautstuk op veld',
+            label:
+              locale === 'en'
+                ? 'Rule of tincture: ordinary on field'
+                : 'Kleurregel: herautstuk op veld',
             passed:
               !issueIds.has('ordinary-missing-color') &&
               !issueIds.has('ordinary-blends-into-division') &&
@@ -100,13 +112,19 @@ export function CoachTab() {
             issueIds.has('ordinary-tincture-violation')
               ? 'error'
               : 'passed') as 'passed' | 'error',
-            detail: 'Contrasterend herautstuk ten opzichte van het schildveld.',
+            detail:
+              locale === 'en'
+                ? 'Contrasting ordinary tincture relative to the shield field.'
+                : 'Contrasterend herautstuk ten opzichte van het schildveld.',
           },
         ]
       : []),
     {
       id: 'main-charge',
-      label: 'Kleurregel: hoofdfiguur',
+      label:
+        locale === 'en'
+          ? 'Rule of tincture: primary charge'
+          : 'Kleurregel: hoofdfiguur',
       passed:
         !issueIds.has('charge-on-ordinary-violation') &&
         !issueIds.has('charge-blends-into-division') &&
@@ -118,7 +136,9 @@ export function CoachTab() {
           ? 'error'
           : 'passed',
       detail:
-        'Hoofdfiguur steekt volgens de kleurenregel (metaal op kleur of kleur op metaal) scherp af.',
+        locale === 'en'
+          ? 'Primary charge contrasts cleanly (metal on colour or colour on metal).'
+          : 'Hoofdfiguur steekt volgens de kleurenregel (metaal op kleur of kleur op metaal) scherp af.',
     },
     ...(showsChief
       ? [
@@ -126,20 +146,31 @@ export function CoachTab() {
             id: 'chief',
             label:
               config.chargeLayout === 'chief-triad'
-                ? 'Kleurregel: schildhoofd-triade'
-                : 'Kleurregel: schildhoofdfiguren',
+                ? locale === 'en'
+                  ? 'Rule of tincture: chief triad'
+                  : 'Kleurregel: schildhoofd-triade'
+                : locale === 'en'
+                  ? 'Rule of tincture: chief charges'
+                  : 'Kleurregel: schildhoofdfiguren',
             passed: !chiefHasError,
             status: (chiefHasError ? 'error' : 'passed') as 'passed' | 'error',
             detail:
               config.chargeLayout === 'chief-triad'
-                ? 'Zowel de flankerende symbolen als het centrale schildhoofdsymbool contrasteren scherp met het veld.'
-                : 'Begeleidende figuren bovenin contrasteren helder met hun drager.',
+                ? locale === 'en'
+                  ? 'Both flanking emblems and the central beacon contrast sharply with the field.'
+                  : 'Zowel de flankerende symbolen als het centrale schildhoofdsymbool contrasteren scherp met het veld.'
+                : locale === 'en'
+                  ? 'Accompanying charges in chief stand out clearly against their surface.'
+                  : 'Begeleidende figuren bovenin contrasteren helder met hun drager.',
           },
         ]
       : []),
     {
       id: 'simplicity',
-      label: 'Leesbaarheid & heraldische eenvoud',
+      label:
+        locale === 'en'
+          ? 'Legibility & heraldic restraint'
+          : 'Leesbaarheid & heraldische eenvoud',
       passed:
         !issueIds.has('simplicity-too-many-tinctures') &&
         !issueIds.has('simplicity-busy-composition'),
@@ -149,9 +180,27 @@ export function CoachTab() {
           ? 'warning'
           : 'passed',
       detail:
-        'Gebalanceerd kleurenpalet (2–3 tincturen) en krachtige leesbaarheid op afstand of zegelring.',
+        locale === 'en'
+          ? 'Balanced palette (2–3 tinctures) with strong clarity at both print and signet scale.'
+          : 'Gebalanceerd kleurenpalet (2–3 tincturen) en krachtige leesbaarheid op afstand of zegelring.',
     },
   ];
+
+  const statusHeadline =
+    validation.status === 'valid'
+      ? t.studio.coach.passedTitle
+      : validation.status === 'warning'
+        ? t.studio.coach.warningTitle
+        : t.studio.coach.errorTitle;
+
+  const statusSummary =
+    locale === 'en'
+      ? validation.status === 'valid'
+        ? t.studio.coach.passedDescription
+        : validation.status === 'warning'
+          ? 'Heraldically valid — see the refinement notes below for even greater clarity.'
+          : 'A metal-on-metal or colour-on-colour overlap was detected. Restore valid contrast in one click.'
+      : validation.summary;
 
   return (
     <div className="space-y-6">
@@ -180,14 +229,10 @@ export function CoachTab() {
             )}
             <div>
               <h3 className="font-sans text-sm font-semibold text-[#111827]">
-                {validation.status === 'valid'
-                  ? 'Heraldisch uitmuntend'
-                  : validation.status === 'warning'
-                    ? 'Heraldisch geldig met verfijningstip'
-                    : 'Aandachtspunt: kleurenregel geschonden'}
+                {statusHeadline}
               </h3>
               <p className="mt-0.5 text-xs leading-relaxed text-[#4B5563]">
-                {validation.summary}
+                {statusSummary}
               </p>
             </div>
           </div>
@@ -223,7 +268,7 @@ export function CoachTab() {
             className="mt-3.5 w-full bg-[#264B96] text-xs font-medium text-white hover:bg-[#1D3B78]"
           >
             <Wand2 className="h-4 w-4" />
-            Herstel contrast automatisch
+            {t.studio.coach.autoFixButton}
           </Button>
         )}
       </div>
@@ -232,7 +277,8 @@ export function CoachTab() {
       {validation.issues.length > 0 && (
         <div className="space-y-2.5">
           <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280]">
-            Bevindingen ({validation.issues.length})
+            {locale === 'en' ? 'Findings' : 'Bevindingen'} (
+            {validation.issues.length})
           </h4>
           <div className="space-y-2">
             {validation.issues.map((issue) => {
@@ -261,7 +307,7 @@ export function CoachTab() {
                         {issue.message}
                       </p>
                       <p className="font-medium text-[#111827]">
-                        Advies:{' '}
+                        {locale === 'en' ? 'Recommendation:' : 'Advies:'}{' '}
                         <span className="font-normal text-[#4B5563]">
                           {issue.suggestion}
                         </span>
@@ -278,7 +324,7 @@ export function CoachTab() {
       {/* Passed / Full Rules Breakdown */}
       <div className="space-y-2">
         <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280]">
-          Heraldische controlelijst
+          {locale === 'en' ? 'Heraldic Checklist' : 'Heraldische controlelijst'}
         </h4>
         <ul className="divide-y divide-[#E5E7EB] rounded-md border border-[#E5E7EB] bg-white">
           {ruleChecklist.map((item) => (
@@ -312,9 +358,13 @@ export function CoachTab() {
           <div className="flex items-center justify-between gap-2">
             <h4 className="flex items-center gap-1.5 font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280]">
               <Sparkles className="h-3.5 w-3.5 text-[#264B96]" />
-              Uw 3 vragenlijst-voorstellen
+              {locale === 'en'
+                ? 'Your 3 Interview Proposals'
+                : 'Uw 3 vragenlijst-voorstellen'}
             </h4>
-            <span className="text-[11px] text-[#6B7280]">1-klik laden</span>
+            <span className="text-[11px] text-[#6B7280]">
+              {locale === 'en' ? '1-click apply' : '1-klik laden'}
+            </span>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {proposals.map((proposal) => {
@@ -348,7 +398,7 @@ export function CoachTab() {
         </div>
       )}
 
-      {/* Expandable "Mijn bewaarde wapens" Drawer */}
+      {/* Expandable Saved Compositions Drawer */}
       <div className="overflow-hidden rounded-md border border-[#E5E7EB] bg-white">
         <button
           type="button"
@@ -358,7 +408,7 @@ export function CoachTab() {
         >
           <span className="flex items-center gap-2 text-xs font-medium text-[#111827]">
             <Archive className="h-4 w-4 text-[#264B96]" />
-            Mijn bewaarde wapens
+            {t.studio.export.savedDesigns}
             <span className="rounded border border-[#E5E7EB] bg-[#F8F9FB] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#6B7280]">
               {savedCrests.length}
             </span>
@@ -375,7 +425,9 @@ export function CoachTab() {
             {savedCrests.length === 0 ? (
               <div className="flex flex-col items-center gap-2 py-4 text-center">
                 <p className="text-xs text-[#6B7280]">
-                  U heeft nog geen familiewapens lokaal opgeslagen in deze browser.
+                  {locale === 'en'
+                    ? 'You have not saved any family crests in this browser yet.'
+                    : 'U heeft nog geen familiewapens lokaal opgeslagen in deze browser.'}
                 </p>
                 <Button
                   type="button"
@@ -385,7 +437,9 @@ export function CoachTab() {
                   className="h-8 border-[#E5E7EB] bg-white text-xs text-[#111827] hover:border-[#D1D5DB]"
                 >
                   <Bookmark className="h-3.5 w-3.5 text-[#264B96]" />
-                  Bewaar huidig wapen
+                  {locale === 'en'
+                    ? 'Save current crest'
+                    : 'Bewaar huidig wapen'}
                 </Button>
               </div>
             ) : (
@@ -401,10 +455,12 @@ export function CoachTab() {
                     />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-medium text-[#111827]">
-                        {saved.config.familyName.trim() || 'Naamloos wapen'}
+                        {saved.config.familyName.trim() ||
+                          (locale === 'en' ? 'Untitled crest' : 'Naamloos wapen')}
                       </p>
                       <p className="font-mono text-[10px] text-[#6B7280]">
-                        {saved.referenceId} · {formatSavedDate(saved.savedAt)}
+                        {saved.referenceId} ·{' '}
+                        {formatSavedDate(saved.savedAt, locale)}
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
@@ -416,13 +472,19 @@ export function CoachTab() {
                         className="h-7 border-[#E5E7EB] bg-[#F8F9FB] px-2 text-[11px] font-medium text-[#111827] hover:border-[#D1D5DB] hover:bg-white"
                       >
                         <FolderOpen className="h-3 w-3" />
-                        Laad
+                        {locale === 'en' ? 'Load' : 'Laad'}
                       </Button>
                       <button
                         type="button"
                         onClick={() => deleteSavedCrest(saved.id)}
-                        title="Verwijder uit bewaarde wapens"
-                        aria-label={`Verwijder ${saved.config.familyName}`}
+                        title={
+                          locale === 'en'
+                            ? 'Remove saved crest'
+                            : 'Verwijder uit bewaarde wapens'
+                        }
+                        aria-label={`${
+                          locale === 'en' ? 'Delete' : 'Verwijder'
+                        } ${saved.config.familyName}`}
                         className="inline-flex h-7 w-7 items-center justify-center rounded border border-transparent text-[#6B7280] transition-colors hover:border-[#A6262C]/30 hover:bg-red-50 hover:text-[#A6262C]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />

@@ -12,10 +12,16 @@ import {
   getPreferredContrastTincture,
   getTincture,
 } from '@/lib/heraldry';
+import { useLocale } from '@/lib/i18n';
 import { useDesignStore } from '@/store/designStore';
 import type { DivisionId, ShieldShape } from '@/types/heraldry';
 import { cn } from '@/lib/utils';
 import { TincturePicker } from './TincturePicker';
+import {
+  localizeCharge,
+  localizeDivisionLabel,
+  localizeShieldShape,
+} from './studioI18n';
 
 function ShieldShapeMiniature({ shape }: { shape: ShieldShape }) {
   const pathByShape: Record<ShieldShape, string> = {
@@ -98,6 +104,7 @@ function DivisionMiniature({
 }
 
 export function ShieldTab() {
+  const { locale, t } = useLocale();
   const config = useDesignStore((s) => s.config);
   const updateConfig = useDesignStore((s) => s.updateConfig);
 
@@ -136,7 +143,7 @@ export function ShieldTab() {
               htmlFor="studio-family-name"
               className="text-xs font-medium text-[#111827]"
             >
-              Familienaam
+              {t.wizard.origin.familyNameLabel}
             </Label>
             <Input
               id="studio-family-name"
@@ -147,7 +154,9 @@ export function ShieldTab() {
                   { recordHistory: false }
                 )
               }
-              placeholder="Bijv. Eggermont"
+              placeholder={
+                locale === 'en' ? 'e.g. Eggermont, Miller' : 'Bijv. Eggermont'
+              }
               maxLength={80}
               className="border-[#E5E7EB] bg-white text-[#111827] focus-visible:border-[#264B96] focus-visible:ring-[#264B96]/25"
             />
@@ -158,7 +167,7 @@ export function ShieldTab() {
               htmlFor="studio-founded-year"
               className="text-xs font-medium text-[#111827]"
             >
-              Sinds (optioneel)
+              {locale === 'en' ? 'Since (optional)' : 'Sinds (optioneel)'}
             </Label>
             <Input
               id="studio-founded-year"
@@ -169,7 +178,7 @@ export function ShieldTab() {
                   { recordHistory: false }
                 )
               }
-              placeholder="Bijv. 1894"
+              placeholder={locale === 'en' ? 'e.g. 1894' : 'Bijv. 1894'}
               maxLength={12}
               className="border-[#E5E7EB] bg-white text-[#111827] focus-visible:border-[#264B96] focus-visible:ring-[#264B96]/25"
             />
@@ -182,12 +191,36 @@ export function ShieldTab() {
             <div className="flex min-w-0 items-start gap-2">
               <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#264B96]" />
               <p className="leading-snug text-[#111827]">
-                <strong className="font-semibold">Sprekend wapen herkend:</strong>{' '}
-                &ldquo;{cantingMatch.displayRoot}&rdquo; verwijst heraldisch naar{' '}
-                <strong className="font-semibold">
-                  {getCharge(cantingMatch.suggestedCharge).name}
-                </strong>
-                .
+                {locale === 'en' ? (
+                  <>
+                    <strong className="font-semibold">
+                      Canting arms detected:
+                    </strong>{' '}
+                    &ldquo;{cantingMatch.displayRoot}&rdquo; points heraldically
+                    to{' '}
+                    <strong className="font-semibold">
+                      {
+                        localizeCharge(
+                          getCharge(cantingMatch.suggestedCharge),
+                          locale
+                        ).name
+                      }
+                    </strong>
+                    .
+                  </>
+                ) : (
+                  <>
+                    <strong className="font-semibold">
+                      Sprekend wapen herkend:
+                    </strong>{' '}
+                    &ldquo;{cantingMatch.displayRoot}&rdquo; verwijst heraldisch
+                    naar{' '}
+                    <strong className="font-semibold">
+                      {getCharge(cantingMatch.suggestedCharge).name}
+                    </strong>
+                    .
+                  </>
+                )}
               </p>
             </div>
             {config.mainCharge !== cantingMatch.suggestedCharge && (
@@ -208,7 +241,7 @@ export function ShieldTab() {
                 }
                 className="shrink-0 rounded bg-[#264B96] px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-[#1D3B78]"
               >
-                Pas toe
+                {locale === 'en' ? 'Apply' : 'Pas toe'}
               </button>
             )}
           </div>
@@ -219,13 +252,16 @@ export function ShieldTab() {
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between">
           <h3 className="font-sans text-sm font-medium text-[#111827]">
-            Schildvorm
+            {locale === 'en' ? 'Shield Shape' : 'Schildvorm'}
           </h3>
-          <span className="text-xs text-[#6B7280]">4 klassieke vormen</span>
+          <span className="text-xs text-[#6B7280]">
+            {locale === 'en' ? '4 classical forms' : '4 klassieke vormen'}
+          </span>
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {SHIELD_SHAPES.map((shape) => {
             const active = config.shieldShape === shape.id;
+            const localized = localizeShieldShape(shape, locale);
             return (
               <button
                 key={shape.id}
@@ -242,10 +278,10 @@ export function ShieldTab() {
                 <ShieldShapeMiniature shape={shape.id} />
                 <div className="min-w-0">
                   <div className="text-xs font-medium text-[#111827]">
-                    {shape.label}
+                    {localized.label}
                   </div>
                   <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#6B7280]">
-                    {shape.subtitle}
+                    {localized.subtitle}
                   </div>
                 </div>
               </button>
@@ -258,9 +294,11 @@ export function ShieldTab() {
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between">
           <h3 className="font-sans text-sm font-medium text-[#111827]">
-            Schildverdeling
+            {locale === 'en' ? 'Field Division' : 'Schildverdeling'}
           </h3>
-          <span className="text-xs text-[#6B7280]">6 verdelingen</span>
+          <span className="text-xs text-[#6B7280]">
+            {locale === 'en' ? '6 partitions' : '6 verdelingen'}
+          </span>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {DIVISIONS.map((div) => {
@@ -284,7 +322,7 @@ export function ShieldTab() {
                   secondaryHex={secondaryTincture.hex}
                 />
                 <span className="text-xs font-medium leading-tight text-[#111827]">
-                  {div.label}
+                  {localizeDivisionLabel(div, locale)}
                 </span>
               </button>
             );
@@ -296,8 +334,12 @@ export function ShieldTab() {
       <TincturePicker
         label={
           config.division === 'plain'
-            ? 'Veldtinctuur (achtergrond)'
-            : 'Eerste veldtinctuur'
+            ? locale === 'en'
+              ? 'Field Tincture (Background)'
+              : 'Veldtinctuur (achtergrond)'
+            : locale === 'en'
+              ? 'Primary Field Tincture'
+              : 'Eerste veldtinctuur'
         }
         value={config.fieldColor}
         onChange={(fieldColor) => updateConfig({ fieldColor })}
@@ -306,11 +348,17 @@ export function ShieldTab() {
       {/* Secondary Field Tincture */}
       {config.division !== 'plain' && (
         <TincturePicker
-          label="Tweede veldtinctuur"
+          label={
+            locale === 'en' ? 'Secondary Field Tincture' : 'Tweede veldtinctuur'
+          }
           value={effectiveSecondaryId}
           contrastAgainst={config.fieldColor}
           avoidTinctures={[config.fieldColor]}
-          helperText="Kies bij voorkeur een contrasterende tinctuur (metaal naast kleur) voor een scherp leesbare schildverdeling."
+          helperText={
+            locale === 'en'
+              ? 'Prefer a contrasting tincture (metal beside colour) for a crisp, legible field partition.'
+              : 'Kies bij voorkeur een contrasterende tinctuur (metaal naast kleur) voor een scherp leesbare schildverdeling.'
+          }
           onChange={(secondaryFieldColor) =>
             updateConfig({ secondaryFieldColor })
           }

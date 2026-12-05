@@ -8,9 +8,12 @@ import {
   generateSymbolismStory,
   getTincture,
 } from '@/lib/heraldry';
+import { useLocale } from '@/lib/i18n';
 import { useDesignStore } from '@/store/designStore';
+import { localizeTinctureName } from './studioI18n';
 
 export function StoryTab() {
+  const { locale, t } = useLocale();
   const config = useDesignStore((s) => s.config);
   const surveyAnswers = useDesignStore((s) => s.surveyAnswers);
 
@@ -31,12 +34,14 @@ export function StoryTab() {
 
   return (
     <div className="space-y-6">
-      {/* Formal Dutch Blazon Box */}
+      {/* Formal Heraldic Blazon Box */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="flex items-center gap-1.5 font-sans text-sm font-medium text-[#111827]">
             <ScrollText className="h-4 w-4 text-[#264B96]" />
-            Nederlandse Blazoenering
+            {locale === 'en'
+              ? 'Official Heraldic Blazon'
+              : 'Nederlandse Blazoenering'}
           </h3>
           <Button
             type="button"
@@ -48,12 +53,12 @@ export function StoryTab() {
             {copied ? (
               <>
                 <Check className="h-3 w-3 text-[#1F6341]" />
-                Gekopieerd
+                {t.result.actions.linkCopied}
               </>
             ) : (
               <>
                 <Copy className="h-3 w-3 text-[#6B7280]" />
-                Kopieer
+                {locale === 'en' ? 'Copy' : 'Kopieer'}
               </>
             )}
           </Button>
@@ -64,7 +69,9 @@ export function StoryTab() {
             &ldquo;{blazon}&rdquo;
           </blockquote>
           <p className="mt-2.5 text-[11px] text-[#6B7280]">
-            Opgesteld in klassieke Vlaams-Nederlandse wapenkundige terminologie — wordt automatisch bijgewerkt bij iedere aanpassing.
+            {locale === 'en'
+              ? 'Composed in classical Low Countries heraldic blazon terminology — updated automatically with every edit.'
+              : 'Opgesteld in klassieke Vlaams-Nederlandse wapenkundige terminologie — wordt automatisch bijgewerkt bij iedere aanpassing.'}
           </p>
         </div>
       </div>
@@ -74,7 +81,9 @@ export function StoryTab() {
         <div className="flex items-baseline justify-between gap-2">
           <h3 className="flex items-center gap-1.5 font-sans text-sm font-medium text-[#111827]">
             <BookOpen className="h-4 w-4 text-[#264B96]" />
-            Symboliek per onderdeel
+            {locale === 'en'
+              ? 'Symbolism by Element'
+              : 'Symboliek per onderdeel'}
           </h3>
           <span className="font-mono text-[10px] text-[#6B7280]">
             {story.referenceId}
@@ -96,7 +105,7 @@ export function StoryTab() {
                     <span
                       className="h-3.5 w-3.5 shrink-0 rounded-xs border border-black/15"
                       style={{ backgroundColor: tinctureInfo.hex }}
-                      title={tinctureInfo.name}
+                      title={localizeTinctureName(tinctureInfo, locale).name}
                     />
                   )}
                   <span className="text-xs font-medium text-[#111827]">
@@ -115,7 +124,9 @@ export function StoryTab() {
       {/* Full Narrative Preview */}
       <div className="space-y-2.5 border-t border-[#E5E7EB] pt-4">
         <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280]">
-          Samenvatting voor uw Wapenbrief
+          {locale === 'en'
+            ? 'Summary for Your Armorial Certificate'
+            : 'Samenvatting voor uw Wapenbrief'}
         </h4>
         <div className="space-y-2.5 rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-3.5 text-xs leading-relaxed text-[#4B5563]">
           {story.paragraphs.map((paragraph, index) => (

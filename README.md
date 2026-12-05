@@ -1,46 +1,63 @@
-# Wapenatelier — Ontwerp uw authentiek familiewapen
+# Armorial — Bespoke Family Heraldry & Coats of Arms
 
-**Live demo:** [https://sameggy.github.io/wapenschild-platform/](https://sameggy.github.io/wapenschild-platform/)
+**Armorial** is a bilingual (**English & Dutch**) Swiss-editorial heraldry studio and atelier for designing authentic personal family coats of arms (*burgerlijke familiewapens*), generating editorial dossiers and printable certificates, and commissioning custom heirloom objects.
 
-**Wapenatelier** is a Swiss-editorial Dutch & Flemish heraldry studio for designing authentic personal family coats of arms (*burgerlijke familiewapens*). Built with Next.js (static export), TypeScript, Tailwind CSS v4, and Zustand, it runs 100% client-side with zero external API dependencies.
+Built with **Next.js 16 (App Router)**, TypeScript, Tailwind CSS v4, Zustand, and a hybrid **OpenRouter AI + deterministic heraldry engine**, deployed full-stack on **Vercel**.
 
-## Kernfuncties
+## Key Features
 
-- **4-stappen verhaalgedreven interview (`/wizard`)**: Begeleid familieverhaal zonder heraldiekjargon — van familienaam, herkomst en roeping (met directe etymologiekaart), kernwaarden en familieverhaal, persoonlijke Nederlandse wapenspreuk, tot 3 uitgewerkte voorstellen met persoonlijk symboliekverhaal (*Waarom dit wapen bij jullie past*).
-- **Etymologie- & sprekend-wapen-engine (80+ naamstammen)**: Analyseert Nederlandse en Vlaamse familienamen (zoals *Eggermont*, *Vermeulen*, *Van Dijk*, *De Vries*, *De Vos*, *Bakker*), legt hun taalkundige herkomst uit en vertaalt naam, streek en beroep naar authentieke *sprekende* composities.
-- **Persoonlijke Nederlandse wapenspreuk-synthesizer**: Genereert op maat gemaakte, eigentijdse Nederlandse wapenspreuken vanuit naam, herkomst, roeping en waarden — met een optionele klassieke Latijnse variant op het lint.
-- **19 vectoriële wapenfiguren & klassieke composities**: Handgetekende heraldische SVG-figuren (waaronder leeuw, adelaar, pioenroos, grondverankerde drieberg, windmolen, korenaren, eik, anker, sleutels, hert, zwaan, ster, burcht) met ondersteuning voor schildhoofd-triades (*chief-triad*) en traditionele verdelingen.
-- **Authentieke heraldische regels & blazoenering**: Realtime controle op de **kleurregel** (*Rule of Tincture* — geen kleur op kleur, geen metaal op metaal) met 100-puntenscore, directe correctie met één klik, en automatische generatie van een formele Nederlandse *blazoenering*.
-- **Weergavemodi**: Bekijk uw wapen in traditionele heraldische **kleur**, als **lakzegel**, **gouden zegelring**, of **gravure**.
-- **Wapenstudio (`/configurator`)**: Verfijnde Zwitsers-redactionele studio met volledige controle over tincturen, verdelingen, wapenfiguren (incl. schildhoofd-triade), ornamenten (helm, dekkleden, helmkroon, helmteken, wapenspreuk), kleurregel-coach, ongedaan maken/opnieuw uitvoeren (*undo/redo*) en lokale opslag.
-- **7-secties Wapendossier & printbare A4 Wapenbrief (`/result`)**: Redactioneel familiedossier met symboolmedaillons en verweven familiecontext, plus een strakke typografische A4-wapenbrief geoptimaliseerd voor afdrukken (`@media print`) met formele blazoenering en verwijzing naar de *Vlaamse Heraldische Raad (VHR)* en *CBG / NGH*.
-- **Export & delen**: Directe export naar opzichzelfstaande schaalbare **SVG** (met `<title>` en `<desc>`), hoge-resolutie **PNG** (`2048×2400`), en stateloze **deellinks** (`?w=...`).
+- **Bilingual EN + NL Platform**: Full English and Dutch interface, etymology, mottos, blazons, dossier copy, and shop experience with persistent `EN | NL` language switching.
+- **4-Step Story-Driven Interview (`/wizard`)**: Guided family interview covering surname, origin & vocation, core values & family story, personal motto, and tailored coat-of-arms proposals with symbolic explanations.
+- **Hybrid OpenRouter AI + Local Heraldry Engine (`/api/ai/*`)**:
+  - **Surname Etymology (`/api/ai/etymology`)**: Combines an expanded Dutch, Flemish, and international local etymology engine (0ms instant response) with live OpenRouter AI analysis for arbitrary surnames worldwide.
+  - **Refreshable Personal Mottos (`/api/ai/mottos`)**: Generates original, non-cliché bilingual mottos (plus classical Latin ribbon variants and 3-pillar breakdowns) with non-repeating **New suggestions / Andere voorstellen** refresh batches.
+  - **Editorial Dossier Enrichment (`/api/ai/dossier`)**: Enriches the 7-section family heraldry dossier (*Wapendossier*) with tailored symbolism, color meanings, and motto philosophy.
+  - **AI Illustrated Edition (`/api/ai/illustrate`)**: Optional painterly heraldic illustration generated via OpenRouter image models alongside the crisp vector SVG emblem.
+  - Gracefully falls back to the deterministic local engine whenever `OPENROUTER_API_KEY` is omitted or unreachable.
+- **Heraldry Studio (`/configurator`)**: Full control over shield shapes, tinctures, divisions & ordinaries, 19 hand-crafted SVG charges (including *chief-triad* and grounded *triple-mount*), helmet, mantling, crest, ribbon motto with live refresh, live **Rule of Tincture** coach, formal blazon, undo/redo, and SVG/PNG/share-link export.
+- **Dossier & Printable Certificate (`/result`)**: 7-section editorial *Wapendossier*, print-ready A4 *Wapenbrief* (`@media print`) with VHR / CBG registration guidance, and direct heirloom preview strip.
+- **Atelier Shop & Checkout (`/shop`, `/api/checkout`)**: Live `<CoatOfArmsSvg />` product mockups across 5 heirloom items (Archival Framed Poster, Embroidered Heritage Polo, Embroidered Cap, Wax-Seal Stationery Set, and Digital Heraldry Pack) with variant switching, persistent cart drawer, server-enforced EUR pricing, and **Stripe Checkout** + **Printful/Gelato** fulfillment-ready order specs (runs in preview checkout mode when `STRIPE_SECRET_KEY` is not set).
 
-## Lokaal ontwikkelen
+## Local Development
 
-Vereisten: Node.js 22+ en npm.
+Requirements: Node.js 22+ and npm.
 
 ```bash
-# Afhankelijkheden installeren
+# Install dependencies
 npm install
 
-# Ontwikkelserver starten (http://localhost:3000)
+# Configure environment variables (optional — works offline with local fallback)
+cp .env.example .env.local
+
+# Start development server (http://localhost:3000)
 npm run dev
 
-# Unit tests uitvoeren (Vitest)
+# Run unit tests (Vitest)
 npm run test:run
 
-# Typecheck & lint
+# Typecheck, lint & production build
 npx tsc --noEmit
 npm run lint
-
-# Statische productiebuild (output in ./out)
 npm run build
-
-# Statische build met GitHub Pages basePath
-NEXT_PUBLIC_BASE_PATH=/wapenschild-platform npm run build
 ```
 
-## Deployment
+## Environment Variables
 
-De applicatie wordt automatisch als statische site gebouwd en gedeployed naar **GitHub Pages** via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) bij elke push naar `main`.
+Configure these in `.env.local` (local) or in your **Vercel Project Settings → Environment Variables**:
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `OPENROUTER_API_KEY` | Optional | Enables live OpenRouter AI etymology, mottos, dossier enrichment, and illustrated edition. Falls back cleanly to local engine when omitted. |
+| `OPENROUTER_MODEL` | Optional | OpenRouter text model ID (default: `google/gemini-2.5-flash`). |
+| `OPENROUTER_IMAGE_MODEL` | Optional | OpenRouter image model ID for Illustrated Edition (default: `google/gemini-2.5-flash-image-preview`). |
+| `NEXT_PUBLIC_SITE_URL` | Optional | Canonical public URL for metadata, OpenRouter `HTTP-Referer`, and Stripe return URLs. |
+| `STRIPE_SECRET_KEY` | Optional | Enables live Stripe Checkout sessions in `/api/checkout` (preview mode if omitted). |
+| `PRINTFUL_API_KEY` | Optional | Reserved for automated Printful print-on-demand & embroidery fulfillment. |
+
+## Vercel Deployment
+
+Armorial is configured for zero-config full-stack deployment on **Vercel** (`vercel.json` sets `maxDuration: 30` on `src/app/api/**/*.ts`):
+
+1. Import this GitHub repository on [vercel.com/new](https://vercel.com/new) (or run `npx vercel --prod`).
+2. Add `OPENROUTER_API_KEY` (and optionally `OPENROUTER_MODEL`, `OPENROUTER_IMAGE_MODEL`, `STRIPE_SECRET_KEY`) in Project Environment Variables.
+3. Deploy — all pages (`/`, `/wizard`, `/configurator`, `/result`, `/shop`) and `/api/*` serverless routes are built automatically.

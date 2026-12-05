@@ -8,9 +8,12 @@ import {
   Download,
   ImageDown,
   Loader2,
+  Palette,
   Printer,
   Share2,
   SlidersHorizontal,
+  Sparkles,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,6 +22,7 @@ import {
   type ExportBackground,
 } from '@/lib/export';
 import { buildShareUrl, generateBlazon } from '@/lib/heraldry';
+import { useLocale } from '@/lib/i18n';
 import { useDesignStore } from '@/store/designStore';
 import { cn } from '@/lib/utils';
 
@@ -28,23 +32,36 @@ export interface WapenbriefActionBarProps {
   svgRef: React.RefObject<SVGSVGElement | null>;
   activeView: ResultViewTab;
   onViewChange: (view: ResultViewTab) => void;
+  isEnriching: boolean;
+  isEnriched: boolean;
+  enrichNotice: string | null;
+  onEnrichDossier: () => void;
+  onDismissEnrichNotice: () => void;
+  isIllustrating: boolean;
+  hasIllustration: boolean;
+  illustrationNotice: string | null;
+  onGenerateIllustration: () => void;
+  onDownloadIllustration: () => void;
+  onDismissIllustrationNotice: () => void;
 }
-
-const PNG_MENU_OPTIONS: {
-  id: ExportBackground;
-  label: string;
-  hint: string;
-}[] = [
-  { id: 'white', label: 'Witte achtergrond', hint: 'Voor documenten & druk' },
-  { id: 'transparent', label: 'Transparant', hint: 'Zonder achtergrond' },
-  { id: 'dark', label: 'Donkere achtergrond', hint: 'Nachtblauw archief' },
-];
 
 export function WapenbriefActionBar({
   svgRef,
   activeView,
   onViewChange,
+  isEnriching,
+  isEnriched,
+  enrichNotice,
+  onEnrichDossier,
+  onDismissEnrichNotice,
+  isIllustrating,
+  hasIllustration,
+  illustrationNotice,
+  onGenerateIllustration,
+  onDownloadIllustration,
+  onDismissIllustrationNotice,
 }: WapenbriefActionBarProps) {
+  const { locale, t } = useLocale();
   const config = useDesignStore((s) => s.config);
 
   const [pngMenuOpen, setPngMenuOpen] = useState(false);
@@ -54,6 +71,31 @@ export function WapenbriefActionBar({
 
   const pngMenuRef = useRef<HTMLDivElement | null>(null);
   const blazon = generateBlazon(config);
+
+  const pngMenuOptions: {
+    id: ExportBackground;
+    label: string;
+    hint: string;
+  }[] = [
+    {
+      id: 'white',
+      label: locale === 'en' ? 'White background' : 'Witte achtergrond',
+      hint:
+        locale === 'en'
+          ? 'For documents & print'
+          : 'Voor documenten & druk',
+    },
+    {
+      id: 'transparent',
+      label: locale === 'en' ? 'Transparent' : 'Transparant',
+      hint: locale === 'en' ? 'No background' : 'Zonder achtergrond',
+    },
+    {
+      id: 'dark',
+      label: locale === 'en' ? 'Dark slate' : 'Donkere achtergrond',
+      hint: locale === 'en' ? 'Midnight archival' : 'Nachtblauw archief',
+    },
+  ];
 
   useEffect(() => {
     if (!pngMenuOpen) return;
@@ -87,7 +129,11 @@ export function WapenbriefActionBar({
     try {
       downloadCoatOfArmsSvg(svgRef.current, config, blazon);
     } catch {
-      setExportError('Kon het vectorbestand (SVG) niet aanmaken.');
+      setExportError(
+        locale === 'en'
+          ? 'Could not generate the vector SVG file.'
+          : 'Kon het vectorbestand (SVG) niet aanmaken.'
+      );
     }
   };
 
@@ -105,7 +151,9 @@ export function WapenbriefActionBar({
       });
     } catch {
       setExportError(
-        'Kon de hoge-resolutie PNG niet aanmaken. Probeer een andere achtergrond of download de SVG.'
+        locale === 'en'
+          ? 'Could not generate the high-resolution PNG. Please try another background or download SVG.'
+          : 'Kon de hoge-resolutie PNG niet aanmaken. Probeer een andere achtergrond of download de SVG.'
       );
     } finally {
       setIsExportingPng(false);
@@ -135,13 +183,14 @@ export function WapenbriefActionBar({
   };
 
   return (
-    <div className="no-print mb-8 rounded-md border border-[#E5E7EB] bg-white px-4 py-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="no-print mb-8 overflow-visible rounded-md border border-[#E5E7EB] bg-white">
+      {/* Primary Action Row */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         {/* Left: Calm 2-Tab Segmented Switcher */}
         <div
           role="tablist"
-          aria-label="Documentweergave"
-          className="inline-flex rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-0.5"
+          aria-label={locale === 'en' ? 'Document view' : 'Documentweergave'}
+          className="inline-flex max-w-full rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-0.5"
         >
           <button
             type="button"
@@ -149,13 +198,13 @@ export function WapenbriefActionBar({
             aria-selected={activeView === 'dossier'}
             onClick={() => onViewChange('dossier')}
             className={cn(
-              'rounded px-3.5 py-1.5 text-xs font-medium transition-colors sm:text-sm',
+              'rounded px-3 py-1.5 text-xs font-medium transition-colors sm:px-3.5 sm:text-sm',
               activeView === 'dossier'
                 ? 'bg-white text-[#264B96] shadow-2xs ring-1 ring-[#E5E7EB]'
                 : 'text-[#4B5563] hover:text-[#111827]'
             )}
           >
-            Wapendossier
+            {t.result.tabs.dossier}
           </button>
           <button
             type="button"
@@ -163,17 +212,17 @@ export function WapenbriefActionBar({
             aria-selected={activeView === 'wapenbrief'}
             onClick={() => onViewChange('wapenbrief')}
             className={cn(
-              'rounded px-3.5 py-1.5 text-xs font-medium transition-colors sm:text-sm',
+              'rounded px-3 py-1.5 text-xs font-medium transition-colors sm:px-3.5 sm:text-sm',
               activeView === 'wapenbrief'
                 ? 'bg-white text-[#264B96] shadow-2xs ring-1 ring-[#E5E7EB]'
                 : 'text-[#4B5563] hover:text-[#111827]'
             )}
           >
-            Wapenbrief (A4)
+            {t.result.tabs.certificate}
           </button>
         </div>
 
-        {/* Right: Quiet Uncluttered Controls */}
+        {/* Right: Quiet Uncluttered Export & Navigation Controls */}
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
@@ -183,7 +232,7 @@ export function WapenbriefActionBar({
             className="h-9 border-[#E5E7EB] bg-white text-xs font-medium text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]"
           >
             <Download className="h-3.5 w-3.5 text-[#6B7280]" />
-            Download SVG
+            {t.result.actions.downloadSvg}
           </Button>
 
           {/* PNG Dropdown */}
@@ -201,12 +250,12 @@ export function WapenbriefActionBar({
               {isExportingPng ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-[#264B96]" />
-                  Bezig…
+                  {locale === 'en' ? 'Exporting…' : 'Bezig…'}
                 </>
               ) : (
                 <>
                   <ImageDown className="h-3.5 w-3.5 text-[#6B7280]" />
-                  Download PNG
+                  {t.result.actions.downloadPng}
                   <ChevronDown className="h-3.5 w-3.5 text-[#6B7280]" />
                 </>
               )}
@@ -215,10 +264,14 @@ export function WapenbriefActionBar({
             {pngMenuOpen && (
               <div
                 role="menu"
-                aria-label="Kies PNG-achtergrond"
-                className="absolute right-0 z-30 mt-1.5 w-56 rounded-md border border-[#E5E7EB] bg-white p-1 shadow-md"
+                aria-label={
+                  locale === 'en'
+                    ? 'Select PNG background'
+                    : 'Kies PNG-achtergrond'
+                }
+                className="absolute left-0 z-30 mt-1.5 w-56 rounded-md border border-[#E5E7EB] bg-white p-1 shadow-md sm:left-auto sm:right-0"
               >
-                {PNG_MENU_OPTIONS.map((option) => (
+                {pngMenuOptions.map((option) => (
                   <button
                     key={option.id}
                     type="button"
@@ -245,7 +298,7 @@ export function WapenbriefActionBar({
             className="h-9 bg-[#264B96] text-xs font-medium text-white hover:bg-[#1D3B78]"
           >
             <Printer className="h-3.5 w-3.5" />
-            Afdrukken / PDF
+            {t.result.actions.printPdf}
           </Button>
 
           <Button
@@ -263,12 +316,12 @@ export function WapenbriefActionBar({
             {linkCopied ? (
               <>
                 <Check className="h-3.5 w-3.5 text-[#1F6341]" />
-                Gekopieerd
+                {t.result.actions.linkCopied}
               </>
             ) : (
               <>
                 <Share2 className="h-3.5 w-3.5 text-[#6B7280]" />
-                Deel link
+                {t.result.actions.copyLink}
               </>
             )}
           </Button>
@@ -278,15 +331,117 @@ export function WapenbriefActionBar({
             className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-[#4B5563] transition-colors hover:bg-[#F8F9FB] hover:text-[#111827]"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            Studio
+            {t.result.actions.editInStudio}
           </Link>
         </div>
       </div>
 
-      {exportError && (
-        <p className="mt-3 rounded border border-[#A6262C]/30 bg-red-50 px-3 py-2 text-xs text-[#A6262C]">
-          {exportError}
-        </p>
+      {/* Quiet Editorial AI & Illustrated Edition Sub-Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E5E7EB] bg-[#F8F9FB]/75 px-4 py-2.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {!isEnriched && (
+            <button
+              type="button"
+              onClick={onEnrichDossier}
+              disabled={isEnriching}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 text-xs font-medium text-[#111827] transition-colors hover:border-[#264B96]/40 hover:text-[#264B96] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isEnriching ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#264B96]" />
+                  <span>{t.result.actions.enrichingWithAi}</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-3.5 w-3.5 text-[#264B96]" />
+                  <span>
+                    {locale === 'en'
+                      ? 'Enrich story with AI'
+                      : 'Verrijk verhaal met AI'}
+                  </span>
+                </>
+              )}
+            </button>
+          )}
+
+          {isEnriched && (
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#4B5563]">
+              <Check className="h-3.5 w-3.5 text-[#1F6341]" />
+              <span>{t.result.actions.aiEnrichedBadge}</span>
+            </span>
+          )}
+        </div>
+
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {!hasIllustration ? (
+            <button
+              type="button"
+              onClick={onGenerateIllustration}
+              disabled={isIllustrating}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#264B96]/30 bg-white px-3 text-xs font-medium text-[#264B96] transition-colors hover:border-[#264B96] hover:bg-[#EEF2FA]/60 disabled:cursor-not-allowed disabled:opacity-65"
+            >
+              {isIllustrating ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <span>{t.result.actions.generatingIllustration}</span>
+                </>
+              ) : (
+                <>
+                  <Palette className="h-3.5 w-3.5" />
+                  <span>{t.result.actions.generateIllustration}</span>
+                </>
+              )}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onDownloadIllustration}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 text-xs font-medium text-[#111827] transition-colors hover:border-[#264B96]/40 hover:text-[#264B96]"
+            >
+              <Download className="h-3.5 w-3.5 text-[#264B96]" />
+              <span>{t.result.actions.downloadIllustration}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Calm Inline Notices */}
+      {(exportError || illustrationNotice || enrichNotice) && (
+        <div className="space-y-2 border-t border-[#E5E7EB] px-4 py-2.5">
+          {exportError && (
+            <p className="rounded border border-[#A6262C]/30 bg-red-50 px-3 py-2 text-xs text-[#A6262C]">
+              {exportError}
+            </p>
+          )}
+
+          {illustrationNotice && (
+            <div className="flex items-center justify-between gap-2 rounded border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2 text-xs text-[#4B5563]">
+              <span>{illustrationNotice}</span>
+              <button
+                type="button"
+                onClick={onDismissIllustrationNotice}
+                aria-label={locale === 'en' ? 'Dismiss' : 'Sluit'}
+                className="shrink-0 rounded p-0.5 text-[#6B7280] hover:text-[#111827]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
+          {enrichNotice && (
+            <div className="flex items-center justify-between gap-2 rounded border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2 text-xs text-[#4B5563]">
+              <span>{enrichNotice}</span>
+              <button
+                type="button"
+                onClick={onDismissEnrichNotice}
+                aria-label={locale === 'en' ? 'Dismiss' : 'Sluit'}
+                className="shrink-0 rounded p-0.5 text-[#6B7280] hover:text-[#111827]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

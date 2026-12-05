@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { validateCoatOfArms } from '@/lib/heraldry';
+import { useLocale } from '@/lib/i18n';
 import { useDesignStore } from '@/store/designStore';
 import { cn } from '@/lib/utils';
 import { ShieldTab } from './ShieldTab';
@@ -34,45 +35,6 @@ interface StudioTabMeta {
   icon: React.ComponentType<{ className?: string }>;
 }
 
-const STUDIO_TABS: StudioTabMeta[] = [
-  {
-    id: 'shield',
-    label: 'Schild & Verdeling',
-    shortLabel: 'Schild',
-    icon: Shield,
-  },
-  {
-    id: 'ordinary',
-    label: 'Herautstuk',
-    shortLabel: 'Herautstuk',
-    icon: Layers,
-  },
-  {
-    id: 'charges',
-    label: 'Figuren',
-    shortLabel: 'Figuren',
-    icon: Sparkles,
-  },
-  {
-    id: 'ornaments',
-    label: 'Versierselen',
-    shortLabel: 'Versierselen',
-    icon: Crown,
-  },
-  {
-    id: 'coach',
-    label: 'Heraldische Coach',
-    shortLabel: 'Coach',
-    icon: ShieldCheck,
-  },
-  {
-    id: 'story',
-    label: 'Verhaal & Blazoen',
-    shortLabel: 'Verhaal',
-    icon: BookOpen,
-  },
-];
-
 export interface StudioControlPanelProps {
   activeTab: StudioTabId;
   onTabChange: (tab: StudioTabId) => void;
@@ -82,20 +44,65 @@ export function StudioControlPanel({
   activeTab,
   onTabChange,
 }: StudioControlPanelProps) {
+  const { locale, t } = useLocale();
   const config = useDesignStore((s) => s.config);
   const validation = validateCoatOfArms(config);
+
+  const studioTabs: StudioTabMeta[] = [
+    {
+      id: 'shield',
+      label: t.studio.tabs.shield.label,
+      shortLabel: t.studio.tabs.shield.shortLabel,
+      icon: Shield,
+    },
+    {
+      id: 'ordinary',
+      label: t.studio.tabs.ordinary.label,
+      shortLabel: t.studio.tabs.ordinary.shortLabel,
+      icon: Layers,
+    },
+    {
+      id: 'charges',
+      label: t.studio.tabs.charges.label,
+      shortLabel: t.studio.tabs.charges.shortLabel,
+      icon: Sparkles,
+    },
+    {
+      id: 'ornaments',
+      label: t.studio.tabs.ornaments.label,
+      shortLabel: t.studio.tabs.ornaments.shortLabel,
+      icon: Crown,
+    },
+    {
+      id: 'coach',
+      label: t.studio.tabs.coach.label,
+      shortLabel: t.studio.tabs.coach.shortLabel,
+      icon: ShieldCheck,
+    },
+    {
+      id: 'story',
+      label: t.studio.tabs.story.label,
+      shortLabel: t.studio.tabs.story.shortLabel,
+      icon: BookOpen,
+    },
+  ];
+
   const activeMeta =
-    STUDIO_TABS.find((t) => t.id === activeTab) ?? STUDIO_TABS[0];
+    studioTabs.find((tab) => tab.id === activeTab) ?? studioTabs[0];
 
   return (
     <div className="editorial-card overflow-hidden">
       {/* 6-Tab Navigation Header */}
       <div
         role="tablist"
-        aria-label="Studio ontwerponderdelen"
+        aria-label={
+          locale === 'en'
+            ? 'Studio design sections'
+            : 'Studio ontwerponderdelen'
+        }
         className="grid grid-cols-3 gap-1 border-b border-[#E5E7EB] bg-[#F8F9FB] p-1.5 sm:grid-cols-6 lg:grid-cols-3"
       >
-        {STUDIO_TABS.map((tab) => {
+        {studioTabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           const showViolationDot =
@@ -115,7 +122,7 @@ export function StudioControlPanel({
               aria-controls={`studio-panel-${tab.id}`}
               onClick={() => onTabChange(tab.id)}
               className={cn(
-                'relative flex min-w-0 items-center justify-center gap-1.5 rounded px-2.5 py-2 text-xs font-medium transition-colors',
+                'relative flex min-w-0 items-center justify-center gap-1.5 rounded px-2 py-2 text-xs font-medium transition-colors sm:px-2.5',
                 isActive
                   ? 'bg-white font-semibold text-[#264B96] shadow-2xs ring-1 ring-[#E5E7EB]'
                   : 'text-[#4B5563] hover:bg-white/70 hover:text-[#111827]'
@@ -127,17 +134,17 @@ export function StudioControlPanel({
                   isActive ? 'text-[#264B96]' : 'text-[#6B7280]'
                 )}
               />
-              <span className="truncate">{tab.label}</span>
+              <span className="truncate">{tab.shortLabel}</span>
               {showViolationDot && (
                 <span
                   className="h-2 w-2 shrink-0 rounded-full bg-[#A6262C]"
-                  aria-label="Kleurregel geschonden"
+                  aria-label={t.studio.coach.errorTitle}
                 />
               )}
               {showWarningDot && (
                 <span
                   className="h-2 w-2 shrink-0 rounded-full bg-amber-600"
-                  aria-label="Heraldische tip beschikbaar"
+                  aria-label={t.studio.coach.warningTitle}
                 />
               )}
             </button>
@@ -150,14 +157,14 @@ export function StudioControlPanel({
         role="tabpanel"
         id={`studio-panel-${activeTab}`}
         aria-labelledby={`studio-tab-${activeTab}`}
-        className="p-4 sm:p-5"
+        className="min-w-0 p-4 sm:p-5"
       >
         <div className="mb-5 flex items-baseline justify-between gap-2 border-b border-[#E5E7EB] pb-3">
           <h2 className="font-serif text-xl font-medium text-[#111827]">
             {activeMeta.label}
           </h2>
           <span className="text-[11px] text-[#6B7280]">
-            Directe weergave
+            {locale === 'en' ? 'Live preview' : 'Directe weergave'}
           </span>
         </div>
 

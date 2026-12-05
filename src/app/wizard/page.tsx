@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { WizardShell } from "@/components/wizard";
 
 export const metadata: Metadata = {
-  title: "Vragenlijst — Wapenatelier",
+  title: "Interview — Armorial",
   description:
-    "Stel in vier gerichte stappen een persoonlijk familiewapen samen op basis van naamherkomst, familieverhaal, kernwaarden en wapenspreuk.",
+    "Design a bespoke family coat of arms in four focused steps rooted in surname etymology, heritage, core values, and family motto.",
 };
 
 export default function WizardPage() {

@@ -3,6 +3,7 @@ import { Inter, Newsreader } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { CartDrawer } from "@/components/shop/CartDrawer";
 
 const newsreader = Newsreader({
   subsets: ["latin"],
@@ -19,21 +20,45 @@ const inter = Inter({
   display: "swap",
 });
 
+function resolveSiteUrl(): URL {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!raw) return new URL("https://armorial.vercel.app");
+  try {
+    return new URL(raw.startsWith("http") ? raw : `https://${raw}`);
+  } catch {
+    return new URL("https://armorial.vercel.app");
+  }
+}
+
 export const metadata: Metadata = {
-  title: "Wapenatelier — Ontwerp uw familiewapen",
+  metadataBase: resolveSiteUrl(),
+  title: {
+    default: "Armorial — Bespoke Family Heraldry & Coats of Arms",
+    template: "%s — Armorial",
+  },
   description:
-    "Ontwerp een persoonlijk familiewapen volgens de klassieke Vlaams-Nederlandse heraldiek, met strikte kleurenregel, Nederlandse blazoenering en afdrukbaar wapendossier.",
+    "Design an authentic family coat of arms rooted in surname etymology and classical European heraldry — complete with a 7-section Armorial Dossier, official blazon, and heirloom atelier objects.",
   keywords: [
-    "wapenatelier",
+    "Armorial",
+    "family coat of arms",
+    "bespoke family crest",
+    "heraldry",
+    "blazon",
+    "armorial dossier",
+    "surname etymology",
     "familiewapen",
     "wapenschild",
+    "wapenbrief",
     "heraldiek",
     "blazoenering",
-    "wapenbrief",
-    "sprekend wapen",
-    "Vlaamse heraldiek",
-    "Nederlandse heraldiek",
   ],
+  openGraph: {
+    title: "Armorial — Bespoke Family Heraldry & Coats of Arms",
+    description:
+      "Bespoke family heraldry, surname etymology, 7-section Armorial Dossiers, and made-to-order heirloom objects.",
+    siteName: "Armorial",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
@@ -49,6 +74,7 @@ export default function RootLayout({
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />
+        <CartDrawer />
       </body>
     </html>
   );

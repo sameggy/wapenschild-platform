@@ -3,11 +3,43 @@
 import { useRouter } from "next/navigation";
 import { CoatOfArmsSvg } from "@/components/heraldry";
 import { EXAMPLE_CRESTS, generateShortBlazon } from "@/lib/heraldry";
+import { useLocale } from "@/lib/i18n";
 import { useDesignStore } from "@/store/designStore";
 import type { ExampleCrest } from "@/types/heraldry";
 
+const EXAMPLE_EN_COPY: Record<
+  string,
+  { regionLabel: string; motto: string; blazonSummary: string }
+> = {
+  eggermont: {
+    regionLabel: "Leuven & Flemish Brabant",
+    motto: "By lifting others, we rise",
+    blazonSummary:
+      "Azure, a triple mount Argent; in chief two peonies Argent seeded Or flanking an eight-pointed mullet Or.",
+  },
+  vermeulen: {
+    regionLabel: "Flemish & Brabant Milllands",
+    motto: "What is built with care endures",
+    blazonSummary:
+      "Gules, a windmill Or; on a chief Or three garbs of wheat Gules.",
+  },
+  "van-dijk": {
+    regionLabel: "Riverlands & Scheldt Polders",
+    motto: "We build bridges across generations",
+    blazonSummary:
+      "Azure, a fess wavy Argent between two swans Argent in chief and an arched bridge Or in base.",
+  },
+  "de-vries": {
+    regionLabel: "Friesland & North Sea Coast",
+    motto: "Steadfast through every current",
+    blazonSummary:
+      "Azure, a fess wavy Argent accompanied by a three-masted sailing ship Or.",
+  },
+};
+
 export function ExampleGallerySection() {
   const router = useRouter();
+  const { locale, t } = useLocale();
   const loadExamplePreset = useDesignStore((s) => s.loadExamplePreset);
 
   function handleInspectExample(example: ExampleCrest) {
@@ -21,20 +53,29 @@ export function ExampleGallerySection() {
       className="border-t border-[#E5E7EB] bg-[#F8F9FB] py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <span className="editorial-eyebrow">Uitgewerkte voorbeelden</span>
+        <div className="min-w-0 max-w-2xl">
+          <span className="editorial-eyebrow">{t.landing.examplesEyebrow}</span>
           <h2 className="mt-4 font-serif text-3xl font-normal text-[#111827] sm:text-4xl">
-            Vier families, vier eigen verhalen
+            {t.landing.examplesTitle}
           </h2>
           <p className="mt-3 text-base leading-relaxed text-[#4B5563]">
-            Bekijk hoe naamherkomst, traditie en wapenspreuk samenkomen in een
-            volledig gedocumenteerd wapendossier.
+            {t.landing.examplesSubtitle}
           </p>
         </div>
 
         <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {EXAMPLE_CRESTS.map((example) => {
-            const shortBlazon = generateShortBlazon(example.config);
+            const enCopy = EXAMPLE_EN_COPY[example.id];
+            const regionLabel =
+              locale === "en" && enCopy
+                ? enCopy.regionLabel
+                : example.regionLabel;
+            const motto =
+              locale === "en" && enCopy ? enCopy.motto : example.config.motto;
+            const shortBlazon =
+              locale === "en" && enCopy
+                ? enCopy.blazonSummary
+                : generateShortBlazon(example.config);
 
             return (
               <article
@@ -55,11 +96,11 @@ export function ExampleGallerySection() {
                       {example.familyName}
                     </h3>
                     <p className="mt-0.5 text-xs text-[#6B7280]">
-                      {example.regionLabel}
+                      {regionLabel}
                     </p>
 
                     <p className="mt-3 font-serif text-sm italic leading-snug text-[#111827]">
-                      &ldquo;{example.config.motto}&rdquo;
+                      &ldquo;{motto}&rdquo;
                     </p>
 
                     <p className="mt-2.5 text-xs leading-relaxed text-[#4B5563]">
@@ -74,7 +115,7 @@ export function ExampleGallerySection() {
                     onClick={() => handleInspectExample(example)}
                     className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#264B96] transition-colors hover:text-[#1D3B78] focus:outline-none focus-visible:underline"
                   >
-                    <span>Bekijk wapendossier</span>
+                    <span>{t.landing.inspectExampleCta}</span>
                     <span aria-hidden="true">&rarr;</span>
                   </button>
                 </div>

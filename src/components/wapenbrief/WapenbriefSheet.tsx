@@ -3,25 +3,41 @@
 import React, { useMemo } from 'react';
 import { CoatOfArmsSvg } from '@/components/heraldry';
 import {
-  generateDossier,
   generateSymbolismStory,
   getTincture,
   resolveRibbonMotto,
 } from '@/lib/heraldry';
+import { useLocale } from '@/lib/i18n';
 import type {
   CoatOfArmsConfig,
+  DossierData,
   RenderMode,
   SurveyAnswers,
   TinctureId,
   TinctureInfo,
 } from '@/types/heraldry';
+import { buildMergedDossier } from './dossierMerge';
+import type { ArtworkEditionView } from './WapendossierView';
 
 export interface WapenbriefSheetProps {
   config: CoatOfArmsConfig;
   surveyAnswers?: Partial<SurveyAnswers>;
   renderMode: RenderMode;
   svgRef: React.RefObject<SVGSVGElement | null>;
+  dossier?: DossierData;
+  aiIllustrationUrl?: string | null;
+  artworkView?: ArtworkEditionView;
 }
+
+const TINCTURE_EN_COMMON: Record<TinctureId, string> = {
+  azuur: 'Royal Blue',
+  zilver: 'White / Silver',
+  goud: 'Gold / Yellow',
+  keel: 'Crimson Red',
+  sinopel: 'Forest Green',
+  sabel: 'Black',
+  purper: 'Purple',
+};
 
 function collectUsedTinctures(config: CoatOfArmsConfig): TinctureInfo[] {
   const ids: TinctureId[] = [config.fieldColor];
@@ -63,16 +79,33 @@ export function WapenbriefSheet({
   surveyAnswers,
   renderMode,
   svgRef,
+  dossier: providedDossier,
+  aiIllustrationUrl = null,
+  artworkView = 'vector',
 }: WapenbriefSheetProps) {
-  const dossier = useMemo(
-    () => generateDossier(config, surveyAnswers),
-    [config, surveyAnswers]
+  const { locale, t } = useLocale();
+
+  const fallbackDossier = useMemo(
+    () =>
+      providedDossier ??
+      buildMergedDossier({
+        config,
+        surveyAnswers,
+        locale,
+      }),
+    [providedDossier, config, surveyAnswers, locale]
   );
+
+  const dossier = providedDossier ?? fallbackDossier;
+
   const story = useMemo(
     () => generateSymbolismStory(config, surveyAnswers),
     [config, surveyAnswers]
   );
   const usedTinctures = useMemo(() => collectUsedTinctures(config), [config]);
+
+  const showIllustrated =
+    Boolean(aiIllustrationUrl) && artworkView === 'illustrated';
 
   const familyName = dossier.familyName;
   const ribbonMotto = resolveRibbonMotto(config);
@@ -85,14 +118,33 @@ export function WapenbriefSheet({
   const subtitleParts = [
     dossier.originPlace,
     config.foundedYear?.trim()
-      ? `Geslachtstraditie sinds ${config.foundedYear.trim()}`
+      ? locale === 'en'
+        ? `Family lineage since ${config.foundedYear.trim()}`
+        : `Geslachtstraditie sinds ${config.foundedYear.trim()}`
       : undefined,
   ].filter(Boolean);
 
+  // Prefer AI-enriched symbol paragraphs on the certificate when available
+  const summaryParagraphs = useMemo(() => {
+    const firstSymbol = dossier.symbolDeepMeanings[0];
+    if (
+      providedDossier &&
+      firstSymbol &&
+      firstSymbol.paragraphs.length > 0 &&
+      locale === 'en'
+    ) {
+      return [
+        dossier.etymology.originNote,
+        ...firstSymbol.paragraphs.slice(0, 1),
+      ];
+    }
+    return story.paragraphs.slice(0, 2);
+  }, [dossier, providedDossier, locale, story.paragraphs]);
+
   return (
     <article
-      aria-label={`Wapenbrief Familiewapen ${familyName}`}
-      className="wapenbrief-sheet relative mx-auto max-w-[820px] rounded-xs border border-[#172540] bg-white p-7 sm:p-11 md:p-14 print:p-6"
+      aria-label={`${t.result.certificate.eyebrow} ${t.result.dossier.coatOfArmsOf} ${familyName}`}
+      className="wapenbrief-sheet relative mx-auto max-w-[820px] rounded-xs border border-[#172540] bg-white p-6 sm:p-11 md:p-14 print:p-6"
     >
       {/* Clean inner hairline frame (Swiss typographic, zero flourishes) */}
       <div
@@ -105,10 +157,10 @@ export function WapenbriefSheet({
         <header className="wapenbrief-section">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2.5 text-[10px] text-[#6B7280] sm:text-[11px]">
             <span className="font-medium uppercase tracking-[0.12em] text-[#264B96]">
-              Wapenatelier · Vlaams-Nederlands Wapenboek
+              {t.result.certificate.issuedBy}
             </span>
             <span className="font-mono tracking-wider text-[#6B7280]">
-              Archiefref.{' '}
+              {t.result.dossier.referenceLabel}{' '}
               <strong className="font-medium text-[#111827]">
                 {dossier.referenceId}
               </strong>
@@ -116,9 +168,11 @@ export function WapenbriefSheet({
           </div>
 
           <div className="mt-6 text-center print:mt-3">
-            <span className="editorial-eyebrow">Wapenbrief</span>
+            <span className="editorial-eyebrow">
+              {t.result.certificate.eyebrow}
+            </span>
             <h1 className="mt-2.5 font-serif text-3xl font-medium tracking-tight text-[#264B96] sm:text-5xl print:mt-1.5 print:text-3xl">
-              Familiewapen {familyName}
+              {t.result.dossier.coatOfArmsOf} {familyName}
             </h1>
             {subtitleParts.length > 0 && (
               <p className="mt-1.5 font-serif text-sm italic text-[#6B7280] sm:text-base print:mt-1 print:text-xs">
@@ -129,15 +183,37 @@ export function WapenbriefSheet({
         </header>
 
         {/* Centerpiece Coat of Arms */}
-        <section className="wapenbrief-section flex flex-col items-center py-1 print:py-0">
+        <section className="wapenbrief-section relative flex flex-col items-center py-1 print:py-0">
           <div className="flex w-full justify-center">
-            <CoatOfArmsSvg
-              ref={svgRef}
-              config={config}
-              renderMode={renderMode}
-              blazonText={dossier.blazon}
-              className="h-auto max-h-[380px] w-full max-w-[330px] print:max-h-[82mm]"
-            />
+            {showIllustrated && aiIllustrationUrl ? (
+              <>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -z-10 h-0 w-0 overflow-hidden opacity-0"
+                >
+                  <CoatOfArmsSvg
+                    ref={svgRef}
+                    config={config}
+                    renderMode={renderMode}
+                    blazonText={dossier.blazon}
+                  />
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={aiIllustrationUrl}
+                  alt={`${t.result.dossier.coatOfArmsOf} ${familyName}`}
+                  className="h-auto max-h-[380px] w-full max-w-[340px] bg-white object-contain mix-blend-multiply print:max-h-[82mm]"
+                />
+              </>
+            ) : (
+              <CoatOfArmsSvg
+                ref={svgRef}
+                config={config}
+                renderMode={renderMode}
+                blazonText={dossier.blazon}
+                className="h-auto max-h-[380px] w-full max-w-[330px] print:max-h-[82mm]"
+              />
+            )}
           </div>
 
           {config.showMotto && ribbonMotto && (
@@ -154,10 +230,10 @@ export function WapenbriefSheet({
           )}
         </section>
 
-        {/* Formal Dutch Blazon */}
+        {/* Formal Heraldic Blazon */}
         <section className="wapenbrief-section rounded-md border border-[#E5E7EB] bg-[#F8F9FB] px-5 py-4 print:px-4 print:py-2.5">
           <h2 className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#264B96]">
-            Blazoenering
+            {t.result.certificate.blazonHeading}
           </h2>
           <blockquote className="editorial-quote mt-2 font-serif text-base italic leading-relaxed text-[#111827] sm:text-lg print:mt-1 print:text-[12.5px] print:leading-snug">
             &ldquo;{dossier.blazon}&rdquo;
@@ -166,9 +242,11 @@ export function WapenbriefSheet({
 
         {/* Concise Symbolism Summary */}
         <section className="wapenbrief-section space-y-2.5 print:space-y-1.5">
-          <div className="flex items-baseline justify-between gap-2 border-b border-[#E5E7EB] pb-1.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E7EB] pb-1.5">
             <h2 className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#264B96]">
-              Symboliek &amp; Duiding
+              {locale === 'en'
+                ? 'Symbolism & Provenance'
+                : 'Symboliek & Duiding'}
             </h2>
             <span className="text-[11px] text-[#6B7280] print:text-[9.5px]">
               {dossier.etymology.literalMeaning}
@@ -176,7 +254,7 @@ export function WapenbriefSheet({
           </div>
 
           <div className="space-y-2 text-sm leading-relaxed text-[#4B5563] print:space-y-1 print:text-[10.5px] print:leading-snug">
-            {story.paragraphs.slice(0, 2).map((paragraph, index) => (
+            {summaryParagraphs.map((paragraph, index) => (
               <p key={index}>{paragraph}</p>
             ))}
           </div>
@@ -186,11 +264,19 @@ export function WapenbriefSheet({
         <section className="wapenbrief-section space-y-2.5 print:space-y-1.5">
           <div className="flex items-baseline justify-between gap-2 border-b border-[#E5E7EB] pb-1.5">
             <h2 className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#264B96]">
-              Heraldische Tincturen
+              {locale === 'en'
+                ? 'Heraldic Tinctures'
+                : 'Heraldische Tincturen'}
             </h2>
             <span className="text-[11px] text-[#6B7280] print:text-[9.5px]">
               {usedTinctures.length}{' '}
-              {usedTinctures.length === 1 ? 'tinctuur' : 'tincturen'}
+              {locale === 'en'
+                ? usedTinctures.length === 1
+                  ? 'tincture'
+                  : 'tinctures'
+                : usedTinctures.length === 1
+                  ? 'tinctuur'
+                  : 'tincturen'}
             </span>
           </div>
 
@@ -206,11 +292,16 @@ export function WapenbriefSheet({
                 />
                 <div className="min-w-0">
                   <p className="truncate text-xs font-medium leading-tight text-[#111827] print:text-[10px]">
-                    {tincture.name}
+                    {locale === 'en' ? tincture.englishName : tincture.name}
                   </p>
                   <p className="truncate text-[10px] leading-tight text-[#6B7280] print:text-[8.5px]">
-                    {tincture.kind === 'metal' ? 'Metaal' : 'Kleur'} ·{' '}
-                    {tincture.commonName}
+                    {tincture.kind === 'metal'
+                      ? t.result.dossier.sections.symbolism.metalBadge
+                      : t.result.dossier.sections.symbolism.colourBadge}{' '}
+                    ·{' '}
+                    {locale === 'en'
+                      ? TINCTURE_EN_COMMON[tincture.id] ?? tincture.commonName
+                      : tincture.commonName}
                   </p>
                 </div>
               </div>
@@ -220,11 +311,9 @@ export function WapenbriefSheet({
 
         {/* Understated Archival Colophon */}
         <footer className="wapenbrief-section flex flex-wrap items-baseline justify-between gap-3 border-t border-[#E5E7EB] pt-3.5 text-[11px] leading-relaxed text-[#6B7280] print:pt-2 print:text-[8.5px] print:leading-snug">
-          <p className="max-w-xl">
-            Persoonlijk burgerlijk familiewapen voor {familyName}; dit document vormt geen overheidsregistratie en kan dienen als basis bij de Vlaamse Heraldische Raad (VHR) of het CBG | Centrum voor familiegeschiedenis.
-          </p>
+          <p className="max-w-xl">{t.result.certificate.registrationNote}</p>
           <span className="shrink-0 font-mono text-[10px] text-[#6B7280] print:text-[8.5px]">
-            Wapenatelier · {dossier.referenceId}
+            Armorial · {dossier.referenceId}
           </span>
         </footer>
       </div>

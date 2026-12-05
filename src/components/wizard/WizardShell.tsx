@@ -3,6 +3,7 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useLocale } from "@/lib/i18n";
 import { useDesignStore } from "@/store/designStore";
 import { INTERVIEW_STEPS } from "@/types/design";
 import { StepFamilyOrigin } from "./StepFamilyOrigin";
@@ -13,12 +14,6 @@ import { WizardProgress } from "./WizardProgress";
 
 const emptySubscribe = () => () => {};
 
-const NEXT_LABELS: Record<number, string> = {
-  1: "Volgende: Waarden",
-  2: "Volgende: Wapenspreuk",
-  3: "Toon uw voorstel",
-};
-
 export function WizardShell() {
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -26,6 +21,7 @@ export function WizardShell() {
     () => false
   );
 
+  const { locale, t } = useLocale();
   const surveyStep = useDesignStore((s) => s.surveyStep);
   const surveyAnswers = useDesignStore((s) => s.surveyAnswers);
   const setSurveyStep = useDesignStore((s) => s.setSurveyStep);
@@ -33,7 +29,7 @@ export function WizardShell() {
   const prevSurveyStep = useDesignStore((s) => s.prevSurveyStep);
   const updateSurvey = useDesignStore((s) => s.updateSurvey);
 
-  const [nameError, setNameError] = useState<string | null>(null);
+  const [hasNameError, setHasNameError] = useState(false);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
   const currentStep = Math.max(
@@ -41,6 +37,19 @@ export function WizardShell() {
     Math.min(INTERVIEW_STEPS.length, surveyStep)
   );
   const hasSurname = surveyAnswers.familyName.trim().length >= 2;
+
+  const nameError = hasNameError
+    ? locale === "en"
+      ? "Please enter your family name first (at least 2 characters)."
+      : "Vul eerst uw familienaam in (minstens 2 tekens)."
+    : null;
+
+  const nextLabels: Record<number, string> = {
+    1: `${t.wizard.next}: ${t.wizard.steps.values.shortLabel}`,
+    2: `${t.wizard.next}: ${t.wizard.steps.motto.shortLabel}`,
+    3:
+      locale === "en" ? "View your proposal" : "Toon uw voorstel",
+  };
 
   function scrollTop() {
     if (typeof window !== "undefined") {
@@ -52,37 +61,37 @@ export function WizardShell() {
     if (
       patch.familyName !== undefined &&
       patch.familyName.trim().length >= 2 &&
-      nameError
+      hasNameError
     ) {
-      setNameError(null);
+      setHasNameError(false);
     }
     updateSurvey(patch);
   }
 
   function handleGoToStep(stepNumber: number) {
     if (stepNumber > 1 && !hasSurname) {
-      setNameError("Vul eerst uw familienaam in (minstens 2 tekens).");
+      setHasNameError(true);
       nameInputRef.current?.focus();
       return;
     }
-    setNameError(null);
+    setHasNameError(false);
     setSurveyStep(stepNumber);
     scrollTop();
   }
 
   function handleNext() {
     if (currentStep === 1 && !hasSurname) {
-      setNameError("Vul eerst uw familienaam in (minstens 2 tekens).");
+      setHasNameError(true);
       nameInputRef.current?.focus();
       return;
     }
-    setNameError(null);
+    setHasNameError(false);
     nextSurveyStep();
     scrollTop();
   }
 
   function handlePrev() {
-    setNameError(null);
+    setHasNameError(false);
     prevSurveyStep();
     scrollTop();
   }
@@ -155,28 +164,28 @@ export function WizardShell() {
               {currentStep === 1 ? (
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-1.5 text-sm text-[#4B5563] transition-colors hover:text-[#111827]"
+                  className="inline-flex shrink-0 items-center gap-1.5 text-sm text-[#4B5563] transition-colors hover:text-[#111827]"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  <span>Terug</span>
+                  <span>{t.wizard.back}</span>
                 </Link>
               ) : (
                 <button
                   type="button"
                   onClick={handlePrev}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#D1D5DB] bg-white px-4 py-2.5 text-sm font-medium text-[#111827] transition-colors hover:bg-[#F8F9FB]"
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#D1D5DB] bg-white px-4 py-2.5 text-sm font-medium text-[#111827] transition-colors hover:bg-[#F8F9FB]"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  <span>Vorige</span>
+                  <span>{t.wizard.back}</span>
                 </button>
               )}
 
               <button
                 type="submit"
-                className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#264B96] px-6 text-sm font-medium text-white transition-colors hover:bg-[#1D3B78] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-2"
+                className="inline-flex h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#264B96] px-5 text-sm font-medium text-white transition-colors hover:bg-[#1D3B78] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-2 sm:px-6"
               >
-                <span>{NEXT_LABELS[currentStep]}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <span className="truncate">{nextLabels[currentStep]}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </button>
             </div>
           </form>
@@ -189,7 +198,9 @@ export function WizardShell() {
                 className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-[#4B5563] transition-colors hover:text-[#111827]"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Antwoorden aanpassen</span>
+                <span>
+                  {locale === "en" ? "Edit answers" : "Antwoorden aanpassen"}
+                </span>
               </button>
             </div>
             <StepProposals />

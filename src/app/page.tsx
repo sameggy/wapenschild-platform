@@ -4,6 +4,7 @@ import {
   HeroSection,
   HowItWorksSection,
 } from "@/components/landing";
+import { ProductShowcaseStrip } from "@/components/shop";
 
 export default function HomePage() {
   return (
@@ -11,6 +12,7 @@ export default function HomePage() {
       <HeroSection />
       <HowItWorksSection />
       <ExampleGallerySection />
+      <ProductShowcaseStrip variant="landing" />
       <FinalCtaSection />
     </div>
   );

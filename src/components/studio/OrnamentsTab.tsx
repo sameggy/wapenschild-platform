@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useMemo } from 'react';
-import { Sparkles } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import { RefreshCw, Sparkles } from 'lucide-react';
 import { ChargeIcon } from '@/components/heraldry';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,36 +11,152 @@ import {
   getCharge,
   synthesizePersonalMottos,
 } from '@/lib/heraldry';
+import type { LocalizedMottoSuggestion } from '@/lib/heraldry/mottoSynthesizer';
+import { useLocale } from '@/lib/i18n';
 import { useDesignStore } from '@/store/designStore';
 import { cn } from '@/lib/utils';
+import { localizeCharge, localizeOrnamentStyle } from './studioI18n';
 
 export function OrnamentsTab() {
+  const { locale, t } = useLocale();
   const config = useDesignStore((s) => s.config);
   const surveyAnswers = useDesignStore((s) => s.surveyAnswers);
   const updateConfig = useDesignStore((s) => s.updateConfig);
 
-  const personalMottos = useMemo(
+  const effectiveFamilyName = config.familyName || surveyAnswers.familyName;
+  const contextKey = `${locale}:${effectiveFamilyName.trim().toLowerCase()}`;
+
+  const defaultMottos = useMemo(
     () =>
-      synthesizePersonalMottos({
-        ...surveyAnswers,
-        familyName: config.familyName || surveyAnswers.familyName,
-      }),
-    [surveyAnswers, config.familyName]
+      synthesizePersonalMottos(
+        {
+          ...surveyAnswers,
+          familyName: effectiveFamilyName,
+        },
+        { count: 3, locale }
+      ),
+    [surveyAnswers, effectiveFamilyName, locale]
   );
 
+  const [refreshedState, setRefreshedState] = useState<{
+    key: string;
+    mottos: LocalizedMottoSuggestion[];
+    source: 'openrouter' | 'local';
+  } | null>(null);
+  const [isRefreshingMottos, setIsRefreshingMottos] = useState(false);
+
+  const seedRef = useRef(0);
+  const seenMottosRef = useRef<{ key: string; items: string[] }>({
+    key: contextKey,
+    items: [],
+  });
+
+  const personalMottos =
+    refreshedState && refreshedState.key === contextKey
+      ? refreshedState.mottos
+      : defaultMottos;
+
   const activeCrestCharge = config.crestCharge ?? config.mainCharge;
+  const activeCrestLocalized = localizeCharge(
+    getCharge(activeCrestCharge),
+    locale
+  );
   const useLatin = Boolean(config.useLatinMotto);
+
+  const handleRefreshMottos = async () => {
+    if (isRefreshingMottos) return;
+
+    if (seenMottosRef.current.key !== contextKey) {
+      seenMottosRef.current = { key: contextKey, items: [] };
+      seedRef.current = 0;
+    }
+
+    const currentTexts = personalMottos.flatMap((m) => [
+      m.text,
+      m.dutch,
+      m.english,
+    ]);
+    const mergedSeen = Array.from(
+      new Set(
+        [...seenMottosRef.current.items, ...currentTexts]
+          .map((s) => s.trim())
+          .filter(Boolean)
+      )
+    );
+    // Keep within API schema cap (max 40 excludeMottos)
+    const excludeMottos = mergedSeen.slice(-36);
+    seenMottosRef.current = { key: contextKey, items: excludeMottos };
+    seedRef.current += 1;
+    const nextSeed = seedRef.current;
+
+    setIsRefreshingMottos(true);
+    try {
+      const response = await fetch('/api/ai/mottos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          answers: {
+            ...surveyAnswers,
+            familyName: effectiveFamilyName,
+          },
+          locale,
+          excludeMottos,
+          seed: nextSeed,
+        }),
+      });
+
+      if (response.ok) {
+        const data = (await response.json()) as {
+          mottos?: LocalizedMottoSuggestion[];
+          source?: 'openrouter' | 'local';
+        };
+        if (Array.isArray(data.mottos) && data.mottos.length > 0) {
+          setRefreshedState({
+            key: contextKey,
+            mottos: data.mottos.slice(0, 3),
+            source: data.source === 'openrouter' ? 'openrouter' : 'local',
+          });
+          return;
+        }
+      }
+    } catch {
+      // Graceful fallback to local 32-motto synthesizer below
+    } finally {
+      setIsRefreshingMottos(false);
+    }
+
+    const localFallback = synthesizePersonalMottos(
+      {
+        ...surveyAnswers,
+        familyName: effectiveFamilyName,
+      },
+      {
+        count: 3,
+        locale,
+        excludeMottos,
+        seed: nextSeed,
+      }
+    );
+    setRefreshedState({
+      key: contextKey,
+      mottos: localFallback,
+      source: 'local',
+    });
+  };
 
   return (
     <div className="space-y-6">
       {/* Ornament Styles */}
       <div className="space-y-2.5">
         <h3 className="font-sans text-sm font-medium text-[#111827]">
-          Helm, dekkleden &amp; helmteken
+          {locale === 'en'
+            ? 'Helmet, Mantling & Crest'
+            : 'Helm, dekkleden & helmteken'}
         </h3>
         <div className="space-y-2">
           {ORNAMENT_STYLES.map((style) => {
             const active = config.ornaments === style.id;
+            const localized = localizeOrnamentStyle(style, locale);
             return (
               <button
                 key={style.id}
@@ -56,14 +172,14 @@ export function OrnamentsTab() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-[#111827]">
-                    {style.label}
+                    {localized.label}
                   </span>
                   <span className="rounded border border-[#E5E7EB] bg-[#F8F9FB] px-2 py-0.5 text-[10px] font-medium text-[#6B7280]">
-                    {style.subtitle}
+                    {localized.subtitle}
                   </span>
                 </div>
                 <p className="mt-1 text-[11px] leading-relaxed text-[#6B7280]">
-                  {style.description}
+                  {localized.description}
                 </p>
               </button>
             );
@@ -77,14 +193,19 @@ export function OrnamentsTab() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 className="font-sans text-xs font-semibold uppercase tracking-[0.06em] text-[#111827]">
-                Helmteken boven de steekhelm
+                {locale === 'en'
+                  ? 'Crest Charge Above Helmet'
+                  : 'Helmteken boven de steekhelm'}
               </h4>
               <p className="mt-0.5 text-[11px] text-[#6B7280]">
-                Huidig:{' '}
+                {locale === 'en' ? 'Current:' : 'Huidig:'}{' '}
                 <strong className="font-medium text-[#111827]">
-                  {getCharge(activeCrestCharge).name}
+                  {activeCrestLocalized.name}
                 </strong>
-                {!config.crestCharge && ' (volgt hoofdfiguur)'}
+                {!config.crestCharge &&
+                  (locale === 'en'
+                    ? ' (follows primary charge)'
+                    : ' (volgt hoofdfiguur)')}
               </p>
             </div>
             {config.crestCharge && (
@@ -93,7 +214,7 @@ export function OrnamentsTab() {
                 onClick={() => updateConfig({ crestCharge: undefined })}
                 className="text-[11px] font-medium text-[#264B96] underline-offset-2 hover:underline"
               >
-                Volg hoofdfiguur
+                {locale === 'en' ? 'Match primary charge' : 'Volg hoofdfiguur'}
               </button>
             )}
           </div>
@@ -101,13 +222,14 @@ export function OrnamentsTab() {
           <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">
             {CHARGES.map((charge) => {
               const active = activeCrestCharge === charge.id;
+              const localized = localizeCharge(charge, locale);
               return (
                 <button
                   key={charge.id}
                   type="button"
                   onClick={() => updateConfig({ crestCharge: charge.id })}
                   aria-pressed={active}
-                  title={charge.name}
+                  title={localized.name}
                   className={cn(
                     'flex flex-col items-center gap-1 rounded border p-1.5 transition-colors',
                     active
@@ -121,7 +243,7 @@ export function OrnamentsTab() {
                     size={24}
                   />
                   <span className="line-clamp-1 text-[10px] font-medium text-[#111827]">
-                    {charge.name}
+                    {localized.name}
                   </span>
                 </button>
               );
@@ -135,10 +257,14 @@ export function OrnamentsTab() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <h3 className="font-sans text-sm font-medium text-[#111827]">
-              Wapenspreuk (devieslint)
+              {locale === 'en'
+                ? 'Family Motto (Scroll)'
+                : 'Wapenspreuk (devieslint)'}
             </h3>
             <p className="text-xs text-[#6B7280]">
-              Toon een persoonlijk familiedevies op het lint onder het wapenschild.
+              {locale === 'en'
+                ? 'Display a personal family motto on the ribbon beneath the shield.'
+                : 'Toon een persoonlijk familiedevies op het lint onder het wapenschild.'}
             </p>
           </div>
           <button
@@ -153,7 +279,9 @@ export function OrnamentsTab() {
                 : 'border-[#D1D5DB] bg-[#F8F9FB]'
             )}
           >
-            <span className="sr-only">Toon wapenspreuk</span>
+            <span className="sr-only">
+              {locale === 'en' ? 'Show motto scroll' : 'Toon wapenspreuk'}
+            </span>
             <span
               className={cn(
                 'inline-block h-4 w-4 rounded-full bg-white shadow-2xs transition-transform',
@@ -164,13 +292,15 @@ export function OrnamentsTab() {
         </div>
 
         <div className={cn('space-y-3.5', !config.showMotto && 'opacity-55')}>
-          {/* Personal Dutch Motto Input */}
+          {/* Personal Motto Input */}
           <div className="space-y-1.5">
             <Label
               htmlFor="studio-motto"
               className="text-xs font-medium text-[#111827]"
             >
-              Persoonlijke Nederlandse wapenspreuk
+              {locale === 'en'
+                ? 'Personal Family Motto'
+                : 'Persoonlijke Nederlandse wapenspreuk'}
             </Label>
             <Input
               id="studio-motto"
@@ -185,7 +315,11 @@ export function OrnamentsTab() {
                   { recordHistory: false }
                 )
               }
-              placeholder="Bijv. Door anderen op te tillen, stijgen wij"
+              placeholder={
+                locale === 'en'
+                  ? 'e.g. By lifting others, we rise'
+                  : 'Bijv. Door anderen op te tillen, stijgen wij'
+              }
               maxLength={100}
               className="border-[#E5E7EB] bg-white text-[#111827] focus-visible:border-[#264B96] focus-visible:ring-[#264B96]/25"
             />
@@ -196,10 +330,10 @@ export function OrnamentsTab() {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <span className="text-xs font-medium text-[#111827]">
-                  Toon Latijnse vertaling op het lint
+                  {t.wizard.motto.latinCheckboxLabel}
                 </span>
                 <p className="mt-0.5 text-[11px] text-[#6B7280]">
-                  Laat de Latijnse vorm op het devieslint verschijnen terwijl de Nederlandse betekenis in het Wapendossier staat.
+                  {t.wizard.motto.latinCheckboxHint}
                 </p>
               </div>
               <button
@@ -219,7 +353,9 @@ export function OrnamentsTab() {
                     : 'border-[#D1D5DB] bg-white'
                 )}
               >
-                <span className="sr-only">Toon Latijnse vertaling op het lint</span>
+                <span className="sr-only">
+                  {t.wizard.motto.latinCheckboxLabel}
+                </span>
                 <span
                   className={cn(
                     'inline-block h-3.5 w-3.5 rounded-full bg-white shadow-2xs transition-transform',
@@ -235,7 +371,7 @@ export function OrnamentsTab() {
                   htmlFor="studio-motto-latin"
                   className="text-xs font-medium text-[#111827]"
                 >
-                  Latijnse vertaling voor het lint
+                  {t.wizard.motto.latinPreviewLabel}
                 </Label>
                 <Input
                   id="studio-motto-latin"
@@ -250,7 +386,11 @@ export function OrnamentsTab() {
                       { recordHistory: false }
                     )
                   }
-                  placeholder="Bijv. Levando Alios Ascendimus"
+                  placeholder={
+                    locale === 'en'
+                      ? 'e.g. Levando Alios Ascendimus'
+                      : 'Bijv. Levando Alios Ascendimus'
+                  }
                   maxLength={100}
                   className="border-[#E5E7EB] bg-white font-serif italic text-[#111827] focus-visible:border-[#264B96] focus-visible:ring-[#264B96]/25"
                 />
@@ -259,33 +399,52 @@ export function OrnamentsTab() {
           </div>
         </div>
 
-        {/* 3 Dynamic Personal Suggestions from synthesizePersonalMottos */}
+        {/* 3 Dynamic Personal Suggestions + Live Refresh Button wired to POST /api/ai/mottos */}
         <div className="space-y-2.5 pt-1">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#111827]">
               <Sparkles className="h-3.5 w-3.5 text-[#264B96]" />
-              Persoonlijke spreuksuggesties
+              {t.wizard.motto.suggestedHeading}
             </span>
-            <span className="text-[11px] text-[#6B7280]">
-              Op basis van uw familieverhaal
-            </span>
+
+            <button
+              type="button"
+              onClick={handleRefreshMottos}
+              disabled={isRefreshingMottos}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#264B96] transition-colors hover:border-[#264B96]/40 hover:bg-[#EEF2FA]/60 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <RefreshCw
+                className={cn(
+                  'h-3 w-3',
+                  isRefreshingMottos && 'animate-spin'
+                )}
+              />
+              <span>
+                {isRefreshingMottos
+                  ? t.wizard.motto.refreshingButton
+                  : t.wizard.motto.refreshButton}
+              </span>
+            </button>
           </div>
 
           <div className="space-y-2">
             {personalMottos.map((suggestion) => {
+              const displayMotto = suggestion.text || suggestion.dutch;
               const selected =
                 config.showMotto &&
-                config.motto.trim().toLowerCase() ===
-                  suggestion.dutch.toLowerCase();
+                (config.motto.trim().toLowerCase() ===
+                  displayMotto.toLowerCase() ||
+                  config.motto.trim().toLowerCase() ===
+                    suggestion.dutch.toLowerCase());
               return (
                 <button
                   key={suggestion.id}
                   type="button"
                   onClick={() =>
                     updateConfig({
-                      motto: suggestion.dutch,
+                      motto: displayMotto,
                       mottoLatin: suggestion.latin,
-                      mottoTranslation: suggestion.dutch,
+                      mottoTranslation: displayMotto,
                       showMotto: true,
                     })
                   }
@@ -298,7 +457,7 @@ export function OrnamentsTab() {
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                     <span className="font-serif text-sm font-medium text-[#111827]">
-                      &ldquo;{suggestion.dutch}&rdquo;
+                      &ldquo;{displayMotto}&rdquo;
                     </span>
                     <span className="font-serif text-xs italic text-[#264B96]">
                       {suggestion.latin}

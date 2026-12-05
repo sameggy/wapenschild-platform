@@ -28,6 +28,7 @@ import {
   generateShortBlazon,
   validateCoatOfArms,
 } from '@/lib/heraldry';
+import { useLocale } from '@/lib/i18n';
 import {
   selectCanRedo,
   selectCanUndo,
@@ -41,19 +42,8 @@ export interface StudioCanvasProps {
   onOpenCoachTab: () => void;
 }
 
-const CANVAS_THEMES: { id: CanvasTheme; label: string }[] = [
-  { id: 'parchment', label: 'Wit' },
-  { id: 'dark', label: 'Donker' },
-  { id: 'transparent', label: 'Transparant' },
-];
-
-const RENDER_MODES: { id: RenderMode; label: string }[] = [
-  { id: 'color', label: 'Kleur' },
-  { id: 'seal-gold', label: 'Gouden zegelring' },
-  { id: 'seal-ink', label: 'Kopergravure' },
-];
-
 export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
+  const { locale, t } = useLocale();
   const config = useDesignStore((s) => s.config);
   const renderMode = useDesignStore((s) => s.renderMode);
   const canvasTheme = useDesignStore((s) => s.canvasTheme);
@@ -77,6 +67,21 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
   const fullBlazon = generateBlazon(config);
   const shortBlazon = generateShortBlazon(config);
   const referenceId = generateCrestReferenceId(config);
+
+  const canvasThemes: { id: CanvasTheme; label: string }[] = [
+    { id: 'parchment', label: t.studio.toolbar.canvasLight },
+    { id: 'dark', label: t.studio.toolbar.canvasDark },
+    {
+      id: 'transparent',
+      label: locale === 'en' ? 'Transparent' : 'Transparant',
+    },
+  ];
+
+  const renderModes: { id: RenderMode; label: string }[] = [
+    { id: 'color', label: t.studio.toolbar.renderColor },
+    { id: 'seal-gold', label: t.studio.toolbar.renderGold },
+    { id: 'seal-ink', label: t.studio.toolbar.renderInk },
+  ];
 
   const handleSave = () => {
     saveCurrentCrest();
@@ -106,6 +111,8 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
         ? 'border-[#E5E7EB] bg-[#F8F9FB] bg-[radial-gradient(#D1D5DB_1px,transparent_1px)] [background-size:16px_16px]'
         : 'border-[#E5E7EB] bg-white';
 
+  const fallbackFamily = locale === 'en' ? 'Your Family' : 'Uw Familie';
+
   return (
     <div className="flex min-w-0 flex-col gap-4">
       {/* Calm Architectural Toolbar */}
@@ -118,8 +125,8 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
                 type="button"
                 onClick={undo}
                 disabled={!canUndo}
-                title="Ongedaan maken (⌘Z)"
-                aria-label="Ongedaan maken"
+                title={`${t.studio.toolbar.undo} (⌘Z)`}
+                aria-label={t.studio.toolbar.undo}
                 className="inline-flex h-8 w-8 items-center justify-center rounded text-[#111827] transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <Undo2 className="h-4 w-4" />
@@ -128,8 +135,8 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
                 type="button"
                 onClick={redo}
                 disabled={!canRedo}
-                title="Opnieuw uitvoeren (⇧⌘Z)"
-                aria-label="Opnieuw uitvoeren"
+                title={`${t.studio.toolbar.redo} (⇧⌘Z)`}
+                aria-label={t.studio.toolbar.redo}
                 className="inline-flex h-8 w-8 items-center justify-center rounded text-[#111827] transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <Redo2 className="h-4 w-4" />
@@ -144,7 +151,7 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
               className="h-9 border-[#E5E7EB] bg-white text-xs font-medium text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#264B96]" />
-              Variatie
+              {locale === 'en' ? 'Variation' : 'Variatie'}
             </Button>
 
             <Button
@@ -162,12 +169,12 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
               {savedToast ? (
                 <>
                   <BookmarkCheck className="h-3.5 w-3.5 text-[#1F6341]" />
-                  Bewaard
+                  {t.studio.toolbar.saved}
                 </>
               ) : (
                 <>
                   <Bookmark className="h-3.5 w-3.5 text-[#6B7280]" />
-                  Bewaar
+                  {t.studio.toolbar.save}
                 </>
               )}
             </Button>
@@ -175,8 +182,8 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
             <button
               type="button"
               onClick={handleQuickSvgDownload}
-              title="Direct Vector SVG downloaden"
-              aria-label="Direct Vector SVG downloaden"
+              title={t.studio.export.svg}
+              aria-label={t.studio.export.svg}
               className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#E5E7EB] bg-white text-[#4B5563] transition-colors hover:border-[#D1D5DB] hover:bg-[#F8F9FB] hover:text-[#111827]"
             >
               <Download className="h-4 w-4" />
@@ -189,7 +196,7 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
             className="h-9 bg-[#264B96] text-xs font-medium text-white hover:bg-[#1D3B78]"
           >
             <Link href="/result">
-              Wapendossier &amp; Wapenbrief
+              {t.studio.toolbar.viewDossier}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </Button>
@@ -197,16 +204,16 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
 
         {/* Row 2: Render Mode & Canvas Background */}
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] pt-2.5">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#6B7280]">
-              Weergave
+              {t.studio.toolbar.renderModeLabel}
             </span>
             <div
               role="group"
-              aria-label="Weergavemodus"
-              className="inline-flex rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-0.5"
+              aria-label={t.studio.toolbar.renderModeLabel}
+              className="inline-flex max-w-full flex-wrap rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-0.5"
             >
-              {RENDER_MODES.map((mode) => (
+              {renderModes.map((mode) => (
                 <button
                   key={mode.id}
                   type="button"
@@ -224,16 +231,16 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#6B7280]">
-              Achtergrond
+              {locale === 'en' ? 'Surface' : 'Achtergrond'}
             </span>
             <div
               role="group"
-              aria-label="Achtergrondthema"
-              className="inline-flex rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-0.5"
+              aria-label={locale === 'en' ? 'Canvas surface' : 'Achtergrondthema'}
+              className="inline-flex max-w-full flex-wrap rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-0.5"
             >
-              {CANVAS_THEMES.map((theme) => (
+              {canvasThemes.map((theme) => (
                 <button
                   key={theme.id}
                   type="button"
@@ -277,7 +284,8 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
                 canvasTheme === 'dark' ? 'text-white' : 'text-[#111827]'
               )}
             >
-              Familiewapen {config.familyName.trim() || 'Uw Familie'}
+              {t.result.dossier.coatOfArmsOf}{' '}
+              {config.familyName.trim() || fallbackFamily}
               {config.foundedYear?.trim() ? (
                 <span
                   className={cn(
@@ -285,7 +293,7 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
                     canvasTheme === 'dark' ? 'text-[#9CA3AF]' : 'text-[#6B7280]'
                   )}
                 >
-                  sinds {config.foundedYear.trim()}
+                  {t.result.dossier.sinceLabel} {config.foundedYear.trim()}
                 </span>
               ) : null}
             </h2>
@@ -296,7 +304,7 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
             <button
               type="button"
               onClick={onOpenCoachTab}
-              title="Open Heraldische Coach voor volledige toelichting"
+              title={t.studio.coach.title}
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
                 validation.status === 'valid' &&
@@ -318,10 +326,14 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
               )}
               <span>
                 {validation.status === 'valid'
-                  ? 'Kleurregel OK'
+                  ? locale === 'en'
+                    ? 'Tincture OK'
+                    : 'Kleurregel OK'
                   : validation.status === 'warning'
-                    ? 'Tip'
-                    : 'Kleurregel'}
+                    ? locale === 'en'
+                      ? 'Tip'
+                      : 'Tip'
+                    : t.studio.coach.tinctureRuleLabel}
               </span>
               <span className="font-mono text-[11px] tabular-nums opacity-80">
                 {validation.score}
@@ -333,10 +345,10 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
                 type="button"
                 onClick={applyAutoFixContrast}
                 className="inline-flex items-center gap-1 rounded-md bg-[#264B96] px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-[#1D3B78]"
-                title="Herstel het contrast automatisch volgens de heraldische kleurenregel"
+                title={t.studio.coach.autoFixButton}
               >
                 <Wand2 className="h-3 w-3" />
-                Herstel
+                {locale === 'en' ? 'Fix' : 'Herstel'}
               </button>
             )}
           </div>
@@ -354,7 +366,7 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
         </div>
       </div>
 
-      {/* Collapsible Live Dutch Blazon */}
+      {/* Collapsible Live Blazon */}
       <div className="editorial-card overflow-hidden">
         <button
           type="button"
@@ -364,14 +376,20 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
         >
           <div className="min-w-0 flex-1">
             <span className="block text-[10px] font-medium uppercase tracking-[0.08em] text-[#264B96]">
-              Live Blazoenering
+              {locale === 'en' ? 'Live Blazon' : 'Live Blazoenering'}
             </span>
             <p className="mt-0.5 truncate font-serif text-sm italic text-[#111827]">
               &ldquo;{shortBlazon}&rdquo;
             </p>
           </div>
           <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#6B7280]">
-            {blazonExpanded ? 'Inklappen' : 'Volledig'}
+            {blazonExpanded
+              ? locale === 'en'
+                ? 'Collapse'
+                : 'Inklappen'
+              : locale === 'en'
+                ? 'Full text'
+                : 'Volledig'}
             {blazonExpanded ? (
               <ChevronUp className="h-4 w-4" />
             ) : (
@@ -396,12 +414,12 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
                 {blazonCopied ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-[#1F6341]" />
-                    Gekopieerd
+                    {t.result.actions.linkCopied}
                   </>
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5 text-[#6B7280]" />
-                    Kopieer blazoen
+                    {locale === 'en' ? 'Copy blazon' : 'Kopieer blazoen'}
                   </>
                 )}
               </Button>
