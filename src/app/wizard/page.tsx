@@ -4,7 +4,7 @@ import { WizardShell } from "@/components/wizard";
 export const metadata: Metadata = {
   title: "Vragenlijst — Wapenatelier",
   description:
-    "Ontwerp uw authentiek familiewapen in zes stappen met live voorvertoning, sprekend wapen herkenning en drie heraldische voorstellen.",
+    "Stel in vier gerichte stappen een persoonlijk familiewapen samen op basis van naamherkomst, familieverhaal, kernwaarden en wapenspreuk.",
 };
 
 export default function WizardPage() {

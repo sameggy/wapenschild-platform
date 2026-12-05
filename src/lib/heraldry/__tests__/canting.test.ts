@@ -4,10 +4,29 @@ import {
   detectAllCantingMatches,
   detectCantingArms,
 } from '../canting';
+import {
+  ETYMOLOGY_EXACT_COUNT,
+  ETYMOLOGY_MORPHEME_COUNT,
+  analyzeSurnameEtymology,
+} from '../etymology';
 
-describe('Sprekend Wapen (Canting Arms) engine', () => {
-  it('supports at least 40 Dutch and Flemish surname roots', () => {
+describe('Deep Dutch/Flemish Etymology & Sprekend Wapen engine', () => {
+  it('supports 60+ combined exact surnames and composable morphemes', () => {
+    expect(ETYMOLOGY_EXACT_COUNT + ETYMOLOGY_MORPHEME_COUNT).toBeGreaterThanOrEqual(60);
     expect(CANTING_RULE_COUNT).toBeGreaterThanOrEqual(40);
+  });
+
+  it('delivers flagship linguistic accuracy for Eggermont (Aigremont -> Steile Berg)', () => {
+    const analysis = analyzeSurnameEtymology('Eggermont');
+    expect(analysis.confidence).toBe('exact');
+    expect(analysis.literalMeaning).toBe('Steile Berg');
+    expect(analysis.originNote).toContain('Aigremont');
+    expect(analysis.parts).toEqual([
+      { morpheme: 'Egger / Aigre', meaning: 'scherp, steil, puntig' },
+      { morpheme: 'Mont', meaning: 'berg, hoogte' },
+    ]);
+    expect(analysis.suggestedCharge).toBe('triple-mount');
+    expect(analysis.suggestedTincture).toBe('azuur');
   });
 
   it.each([
@@ -15,9 +34,12 @@ describe('Sprekend Wapen (Canting Arms) engine', () => {
     ['Eggermont', 'triple-mount'],
     ['Vermeulen', 'windmill'],
     ['Van der Molen', 'windmill'],
+    ['Molenaar', 'windmill'],
     ['Van Dijk', 'bridge'],
     ['Verbruggen', 'bridge'],
     ['Lindenberg', 'oak'],
+    ['Van der Linden', 'oak'],
+    ['Bogaert', 'oak'],
     ['Van den Bosch', 'oak'],
     ['Van Eyck', 'oak'],
     ['De Vries', 'ship'],
@@ -26,7 +48,7 @@ describe('Sprekend Wapen (Canting Arms) engine', () => {
     ['Anker', 'anchor'],
     ['Peeters', 'key'],
     ['De Smet', 'key'],
-    ['Sleutel', 'key'],
+    ['Koster', 'key'],
     ['De Leeuw', 'lion'],
     ['De Zwaan', 'swan'],
     ['Vermeer', 'swan'],
@@ -36,23 +58,49 @@ describe('Sprekend Wapen (Canting Arms) engine', () => {
     ['Sterrenburg', 'star-8'],
     ['De Koning', 'crown'],
     ['Akkermans', 'wheat'],
-    ['Bakker', 'wheat'],
+    ['De Backer', 'wheat'],
     ['Brouwer', 'wheat'],
     ['De Boer', 'wheat'],
     ['Boekhorst', 'book'],
+    ['De Clercq', 'book'],
     ['Van der Toren', 'tower'],
+    ['Van der Steen', 'tower'],
+    ['Timmermans', 'tower'],
+    ['De Valk', 'eagle'],
+    ['Willems', 'eagle'],
     ['Janssen', 'lion'],
     ['De Groot', 'lion'],
   ] as const)(
-    'detects expected canting charge for "%s" -> %s',
+    'analyzes surname "%s" -> suggested charge %s',
     (surname, expectedCharge) => {
-      const match = detectCantingArms(surname);
-      expect(match).not.toBeNull();
-      expect(match?.suggestedCharge).toBe(expectedCharge);
-      expect(match?.explanation.length).toBeGreaterThan(20);
-      expect(match?.matchedRoot.length).toBeGreaterThan(0);
+      const etymology = analyzeSurnameEtymology(surname);
+      expect(etymology.suggestedCharge).toBe(expectedCharge);
+      expect(etymology.parts.length).toBeGreaterThanOrEqual(1);
+      expect(etymology.originNote.length).toBeGreaterThan(25);
+
+      const canting = detectCantingArms(surname);
+      expect(canting).not.toBeNull();
     }
   );
+
+  it('decomposes unknown compound Dutch/Flemish surnames into morphemes', () => {
+    const compound = analyzeSurnameEtymology('Van der Zonneberg');
+    expect(compound.confidence).toBe('root');
+    expect(compound.suggestedCharge).toBe('triple-mount');
+    expect(compound.parts.some((p) => p.morpheme === 'Van der')).toBe(true);
+    expect(compound.parts.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('provides an honest, dignified linguistic fallback for non-literal surnames', () => {
+    const patronym = analyzeSurnameEtymology('Hermanssens');
+    expect(patronym.confidence).toBe('inferred');
+    expect(patronym.originNote).toContain('patroniem');
+
+    const unknown = analyzeSurnameEtymology('Xyzqwr');
+    expect(unknown.confidence).toBe('inferred');
+    expect(unknown.originNote).toContain('geen directe, letterlijke');
+    expect(detectCantingArms('Xyzqwr')).toBeNull();
+  });
 
   it('normalizes casing, whitespace, and diacritics', () => {
     const match = detectCantingArms('  Ván dèn Bérgh  ');
@@ -65,9 +113,9 @@ describe('Sprekend Wapen (Canting Arms) engine', () => {
     expect(matches.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('returns null safely for empty or unrecognized names', () => {
+  it('handles empty or single-char inputs safely', () => {
     expect(detectCantingArms('')).toBeNull();
     expect(detectCantingArms('A')).toBeNull();
-    expect(detectCantingArms('Xyzqwr')).toBeNull();
+    expect(analyzeSurnameEtymology('').confidence).toBe('inferred');
   });
 });

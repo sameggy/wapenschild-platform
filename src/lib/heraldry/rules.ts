@@ -43,7 +43,7 @@ export function pickContrastingTincture(
 
 /**
  * Validates a complete CoatOfArmsConfig against Dutch/Flemish heraldic conventions:
- * - Rule of Tincture (Kleurregel) across field, division, ordinary, main charge, and chief charge
+ * - Rule of Tincture (Kleurregel) across field, division, ordinary, main charge, and chief charges
  * - Division distinctness
  * - Simplicity & legibility (tincture count and element density)
  */
@@ -192,11 +192,13 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
     penalty += 40;
   }
 
-  // 4. Chief charge contrast
+  // 4. Chief charge(s) contrast (supports in-chief-two, chief ordinary, and chief-triad)
+  const isChiefTriad = config.chargeLayout === 'chief-triad';
   const showsChiefCharges =
-    Boolean(config.chiefCharge) &&
-    (config.chargeLayout === 'in-chief-two' ||
-      (config.chargeLayout === 'with-ordinary' && config.ordinary === 'chief'));
+    (Boolean(config.chiefCharge) &&
+      (config.chargeLayout === 'in-chief-two' ||
+        (config.chargeLayout === 'with-ordinary' && config.ordinary === 'chief'))) ||
+    isChiefTriad;
 
   if (showsChiefCharges) {
     const chiefChargeColor = config.chiefChargeColor ?? config.chargeColor;
@@ -240,6 +242,40 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
       });
       penalty += 30;
     }
+
+    // Center charge of chief-triad
+    if (isChiefTriad) {
+      const centerColor = config.chiefCenterChargeColor ?? 'goud';
+      if (chiefSurfaceIsMixed && secondaryField) {
+        if (centerColor === primaryField || centerColor === secondaryField) {
+          issues.push({
+            id: 'chief-center-charge-blends-into-division',
+            severity: 'error',
+            rule: 'tincture',
+            title: 'Centrale schildhoofdfiguur valt weg tegen het veld',
+            message: `De centrale schildhoofdfiguur in ${getTincture(centerColor).name} valt samen met een veldtinctuur.`,
+            suggestion:
+              'Kies een contrasterende tinctuur voor het centrale schildhoofdsymbool.',
+          });
+          penalty += 25;
+        }
+      } else if (!checkTinctureContrast(centerColor, chiefSurface)) {
+        const kindLabel = isMetal(centerColor)
+          ? 'metaal op metaal'
+          : 'kleur op kleur';
+        issues.push({
+          id: 'chief-center-charge-violation',
+          severity: 'error',
+          rule: 'tincture',
+          title: `Kleurregel geschonden bij centrale schildhoofdfiguur (${kindLabel})`,
+          message: `De centrale schildhoofdfiguur in ${getTincture(centerColor).name} staat op ${getTincture(chiefSurface).name} (${kindLabel}).`,
+          suggestion: isMetal(chiefSurface)
+            ? 'Geef de centrale schildhoofdfiguur een heraldische kleur.'
+            : 'Geef de centrale schildhoofdfiguur een metaal (Goud of Zilver).',
+        });
+        penalty += 30;
+      }
+    }
   }
 
   // 5. Simplicity & heraldic elegance warnings (non-blocking)
@@ -251,6 +287,9 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
   if (hasOrdinary && ordinaryColor) usedTinctures.add(ordinaryColor);
   if (showsChiefCharges && config.chiefChargeColor) {
     usedTinctures.add(config.chiefChargeColor);
+  }
+  if (isChiefTriad && config.chiefCenterChargeColor) {
+    usedTinctures.add(config.chiefCenterChargeColor);
   }
 
   if (usedTinctures.size > 3) {
@@ -270,7 +309,8 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
     isDivided &&
     hasOrdinary &&
     (config.chargeLayout === 'in-chief-two' ||
-      config.chargeLayout === 'three-2-1')
+      config.chargeLayout === 'three-2-1' ||
+      config.chargeLayout === 'chief-triad')
   ) {
     issues.push({
       id: 'simplicity-busy-composition',
@@ -283,10 +323,6 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
         'Kies eventueel voor één enkele hoofdfiguur of een effen veld voor tijdloze helderheid.',
     });
     penalty += 10;
-  }
-
-  if (config.division === 'plain' && isColour(primaryField) && config.ordinary === 'none' && usedTinctures.size === 2) {
-    // Classic 2-tincture perfection
   }
 
   const score = Math.max(0, Math.min(100, 100 - penalty));
@@ -343,7 +379,6 @@ export function autoFixContrast(config: CoatOfArmsConfig): CoatOfArmsConfig {
         !next.ordinaryColor ||
         fieldTinctures.includes(next.ordinaryColor)
       ) {
-        // Choose a third distinct tincture that contrasts with fieldColor if possible
         const altMetal = getSecondaryMetal(
           isMetal(next.fieldColor)
             ? next.fieldColor
@@ -409,11 +444,13 @@ export function autoFixContrast(config: CoatOfArmsConfig): CoatOfArmsConfig {
         : getPreferredContrastTincture(next.fieldColor);
   }
 
-  // 4. Fix chief charge color if used
+  // 4. Fix chief charge(s) color if used
+  const isChiefTriad = next.chargeLayout === 'chief-triad';
   const showsChiefCharges =
-    Boolean(next.chiefCharge) &&
-    (next.chargeLayout === 'in-chief-two' ||
-      (next.chargeLayout === 'with-ordinary' && next.ordinary === 'chief'));
+    (Boolean(next.chiefCharge) &&
+      (next.chargeLayout === 'in-chief-two' ||
+        (next.chargeLayout === 'with-ordinary' && next.ordinary === 'chief'))) ||
+    isChiefTriad;
 
   if (showsChiefCharges) {
     const chiefSurface =
@@ -431,6 +468,26 @@ export function autoFixContrast(config: CoatOfArmsConfig): CoatOfArmsConfig {
         next.ordinary === 'chief' && checkTinctureContrast(next.fieldColor, chiefSurface)
           ? next.fieldColor
           : getPreferredContrastTincture(chiefSurface);
+    }
+
+    if (isChiefTriad) {
+      const currentCenterColor =
+        next.chiefCenterChargeColor ??
+        getSecondaryMetal(
+          isMetal(next.chargeColor) ? next.chargeColor : 'zilver'
+        );
+
+      if (next.ordinary !== 'chief' && fieldIsMixedKinds) {
+        if (fieldTinctures.includes(currentCenterColor)) {
+          next.chiefCenterChargeColor = next.chargeColor;
+        }
+      } else if (!checkTinctureContrast(currentCenterColor, chiefSurface)) {
+        const preferred = getPreferredContrastTincture(chiefSurface);
+        next.chiefCenterChargeColor =
+          isMetal(preferred) && preferred === next.chiefChargeColor
+            ? getSecondaryMetal(preferred)
+            : preferred;
+      }
     }
   }
 

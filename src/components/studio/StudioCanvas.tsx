@@ -42,8 +42,8 @@ export interface StudioCanvasProps {
 }
 
 const CANVAS_THEMES: { id: CanvasTheme; label: string }[] = [
-  { id: 'parchment', label: 'Perkament' },
-  { id: 'dark', label: 'Donker archief' },
+  { id: 'parchment', label: 'Wit' },
+  { id: 'dark', label: 'Donker' },
   { id: 'transparent', label: 'Transparant' },
 ];
 
@@ -95,32 +95,32 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
       setBlazonCopied(true);
       window.setTimeout(() => setBlazonCopied(false), 2000);
     } catch {
-      // Fallback ignored if clipboard is unavailable
+      // Clipboard may be unavailable
     }
   };
 
   const canvasSurfaceClass =
     canvasTheme === 'dark'
-      ? 'bg-navy border-gold/40 text-parchment shadow-inner'
+      ? 'border-[#1E293B] bg-[#151B28] text-white'
       : canvasTheme === 'transparent'
-        ? 'border-hairline bg-[radial-gradient(#D9CFC0_1px,transparent_1px)] bg-[length:16px_16px] bg-[#FAF8F3]'
-        : 'archival-frame';
+        ? 'border-[#E5E7EB] bg-[#F8F9FB] bg-[radial-gradient(#D1D5DB_1px,transparent_1px)] [background-size:16px_16px]'
+        : 'border-[#E5E7EB] bg-white';
 
   return (
-    <div className="flex flex-col gap-3.5 lg:sticky lg:top-20">
-      {/* Top Toolbar Card */}
-      <div className="archival-card rounded-xl p-3">
-        {/* Row 1: History, Variation, Save, Primary CTA */}
+    <div className="flex min-w-0 flex-col gap-4">
+      {/* Calm Architectural Toolbar */}
+      <div className="editorial-card p-3">
+        {/* Row 1: History, Variation, Save, Quick Export, Primary Cobalt CTA */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <div className="inline-flex items-center rounded-lg border border-hairline bg-parchment/70 p-0.5">
+            <div className="inline-flex items-center rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-0.5">
               <button
                 type="button"
                 onClick={undo}
                 disabled={!canUndo}
                 title="Ongedaan maken (⌘Z)"
                 aria-label="Ongedaan maken"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink transition-colors hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-35"
+                className="inline-flex h-8 w-8 items-center justify-center rounded text-[#111827] transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <Undo2 className="h-4 w-4" />
               </button>
@@ -130,7 +130,7 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
                 disabled={!canRedo}
                 title="Opnieuw uitvoeren (⇧⌘Z)"
                 aria-label="Opnieuw uitvoeren"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink transition-colors hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-35"
+                className="inline-flex h-8 w-8 items-center justify-center rounded text-[#111827] transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-35"
               >
                 <Redo2 className="h-4 w-4" />
               </button>
@@ -141,10 +141,10 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
               variant="outline"
               size="sm"
               onClick={() => applyHarmoniousVariation()}
-              className="h-9 border-hairline bg-ivory text-xs font-medium text-ink hover:border-gold hover:bg-parchment"
+              className="h-9 border-[#E5E7EB] bg-white text-xs font-medium text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]"
             >
-              <Sparkles className="h-3.5 w-3.5 text-gold" />
-              Harmonieuze variatie
+              <Sparkles className="h-3.5 w-3.5 text-[#264B96]" />
+              Variatie
             </Button>
 
             <Button
@@ -153,21 +153,21 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
               size="sm"
               onClick={handleSave}
               className={cn(
-                'h-9 border-hairline text-xs font-medium transition-colors',
+                'h-9 border-[#E5E7EB] text-xs font-medium transition-colors',
                 savedToast
-                  ? 'border-emerald-600/40 bg-emerald-50 text-emerald-800'
-                  : 'bg-ivory text-ink hover:border-gold hover:bg-parchment'
+                  ? 'border-[#1F6341]/35 bg-[#1F6341]/10 text-[#1F6341]'
+                  : 'bg-white text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
               )}
             >
               {savedToast ? (
                 <>
-                  <BookmarkCheck className="h-3.5 w-3.5 text-emerald-700" />
-                  Bewaard!
+                  <BookmarkCheck className="h-3.5 w-3.5 text-[#1F6341]" />
+                  Bewaard
                 </>
               ) : (
                 <>
-                  <Bookmark className="h-3.5 w-3.5 text-ink-muted" />
-                  Bewaar wapen
+                  <Bookmark className="h-3.5 w-3.5 text-[#6B7280]" />
+                  Bewaar
                 </>
               )}
             </Button>
@@ -177,7 +177,7 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
               onClick={handleQuickSvgDownload}
               title="Direct Vector SVG downloaden"
               aria-label="Direct Vector SVG downloaden"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-hairline bg-ivory text-ink-muted transition-colors hover:border-gold hover:bg-parchment hover:text-ink"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#E5E7EB] bg-white text-[#4B5563] transition-colors hover:border-[#D1D5DB] hover:bg-[#F8F9FB] hover:text-[#111827]"
             >
               <Download className="h-4 w-4" />
             </button>
@@ -186,26 +186,25 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
           <Button
             asChild
             size="sm"
-            className="h-9 bg-burgundy text-xs font-semibold text-parchment shadow-xs hover:bg-burgundy-hover"
+            className="h-9 bg-[#264B96] text-xs font-medium text-white hover:bg-[#1D3B78]"
           >
             <Link href="/result">
-              Bekijk &amp; download Wapenbrief
+              Wapendossier &amp; Wapenbrief
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </Button>
         </div>
 
         {/* Row 2: Render Mode & Canvas Background */}
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-hairline/75 pt-2.5">
-          {/* Render Mode Segmented Control */}
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] pt-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#6B7280]">
               Weergave
             </span>
             <div
               role="group"
               aria-label="Weergavemodus"
-              className="inline-flex rounded-lg border border-hairline bg-parchment/80 p-0.5"
+              className="inline-flex rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-0.5"
             >
               {RENDER_MODES.map((mode) => (
                 <button
@@ -213,10 +212,10 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
                   type="button"
                   onClick={() => setRenderMode(mode.id)}
                   className={cn(
-                    'rounded-md px-2.5 py-1 text-xs font-medium transition-all',
+                    'rounded px-2.5 py-1 text-xs font-medium transition-colors',
                     renderMode === mode.id
-                      ? 'bg-ivory text-ink shadow-xs ring-1 ring-hairline'
-                      : 'text-ink-muted hover:text-ink'
+                      ? 'bg-white text-[#111827] shadow-2xs ring-1 ring-[#E5E7EB]'
+                      : 'text-[#6B7280] hover:text-[#111827]'
                   )}
                 >
                   {mode.label}
@@ -225,15 +224,14 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
             </div>
           </div>
 
-          {/* Background Toggle */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#6B7280]">
               Achtergrond
             </span>
             <div
               role="group"
               aria-label="Achtergrondthema"
-              className="inline-flex rounded-lg border border-hairline bg-parchment/80 p-0.5"
+              className="inline-flex rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-0.5"
             >
               {CANVAS_THEMES.map((theme) => (
                 <button
@@ -241,10 +239,10 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
                   type="button"
                   onClick={() => setCanvasTheme(theme.id)}
                   className={cn(
-                    'rounded-md px-2.5 py-1 text-xs font-medium transition-all',
+                    'rounded px-2.5 py-1 text-xs font-medium transition-colors',
                     canvasTheme === theme.id
-                      ? 'bg-ivory text-ink shadow-xs ring-1 ring-hairline'
-                      : 'text-ink-muted hover:text-ink'
+                      ? 'bg-white text-[#111827] shadow-2xs ring-1 ring-[#E5E7EB]'
+                      : 'text-[#6B7280] hover:text-[#111827]'
                   )}
                 >
                   {theme.label}
@@ -255,28 +253,28 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
         </div>
       </div>
 
-      {/* Main Archival Preview Stage */}
+      {/* Main Preview Stage */}
       <div
         className={cn(
-          'relative overflow-hidden rounded-xl border transition-colors duration-300',
+          'relative overflow-hidden rounded-md border transition-colors duration-200',
           canvasSurfaceClass
         )}
       >
-        {/* Top Meta Overlay Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3.5 sm:px-5">
-          <div>
+        {/* Top Meta Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 sm:px-5">
+          <div className="min-w-0">
             <p
               className={cn(
-                'font-engraved text-[10px] tracking-[0.16em]',
-                canvasTheme === 'dark' ? 'text-gold-light' : 'text-gold'
+                'font-mono text-[10px] tracking-[0.08em] uppercase',
+                canvasTheme === 'dark' ? 'text-[#9CA3AF]' : 'text-[#6B7280]'
               )}
             >
               {referenceId}
             </p>
             <h2
               className={cn(
-                'font-heraldic text-lg font-semibold leading-tight sm:text-xl',
-                canvasTheme === 'dark' ? 'text-parchment' : 'text-ink'
+                'truncate font-serif text-lg font-medium leading-tight sm:text-xl',
+                canvasTheme === 'dark' ? 'text-white' : 'text-[#111827]'
               )}
             >
               Familiewapen {config.familyName.trim() || 'Uw Familie'}
@@ -284,9 +282,7 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
                 <span
                   className={cn(
                     'ml-2 text-sm font-normal italic',
-                    canvasTheme === 'dark'
-                      ? 'text-parchment/70'
-                      : 'text-ink-muted'
+                    canvasTheme === 'dark' ? 'text-[#9CA3AF]' : 'text-[#6B7280]'
                   )}
                 >
                   sinds {config.foundedYear.trim()}
@@ -295,40 +291,40 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
             </h2>
           </div>
 
-          {/* Live Rule-of-Tincture Status Badge */}
+          {/* Live Rule-of-Tincture Status */}
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={onOpenCoachTab}
               title="Open Heraldische Coach voor volledige toelichting"
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-all hover:opacity-90',
+                'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
                 validation.status === 'valid' &&
-                  'border-emerald-700/25 bg-emerald-50/95 text-emerald-900',
+                  'border-[#1F6341]/25 bg-white text-[#1F6341] hover:bg-[#F8F9FB]',
                 validation.status === 'warning' &&
-                  'border-amber-700/30 bg-amber-50/95 text-amber-900',
+                  'border-amber-600/30 bg-amber-50 text-amber-900 hover:bg-amber-100/70',
                 validation.status === 'violation' &&
-                  'border-burgundy/40 bg-red-50/95 text-burgundy'
+                  'border-[#A6262C]/35 bg-red-50 text-[#A6262C] hover:bg-red-100/60'
               )}
             >
               {validation.status === 'valid' && (
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#1F6341]" />
               )}
               {validation.status === 'warning' && (
                 <AlertTriangle className="h-3.5 w-3.5 text-amber-700" />
               )}
               {validation.status === 'violation' && (
-                <ShieldAlert className="h-3.5 w-3.5 text-burgundy" />
+                <ShieldAlert className="h-3.5 w-3.5 text-[#A6262C]" />
               )}
               <span>
                 {validation.status === 'valid'
                   ? 'Kleurregel OK'
                   : validation.status === 'warning'
-                    ? 'Heraldische tip'
-                    : 'Kleurregel geschonden'}
+                    ? 'Tip'
+                    : 'Kleurregel'}
               </span>
-              <span className="rounded-full bg-black/5 px-1.5 py-0.5 text-[11px] tabular-nums">
-                {validation.score}/100
+              <span className="font-mono text-[11px] tabular-nums opacity-80">
+                {validation.score}
               </span>
             </button>
 
@@ -336,7 +332,7 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
               <button
                 type="button"
                 onClick={applyAutoFixContrast}
-                className="inline-flex items-center gap-1 rounded-full bg-burgundy px-2.5 py-1 text-xs font-semibold text-parchment shadow-xs transition-colors hover:bg-burgundy-hover"
+                className="inline-flex items-center gap-1 rounded-md bg-[#264B96] px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-[#1D3B78]"
                 title="Herstel het contrast automatisch volgens de heraldische kleurenregel"
               >
                 <Wand2 className="h-3 w-3" />
@@ -347,35 +343,35 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
         </div>
 
         {/* Centerpiece SVG */}
-        <div className="flex min-h-[340px] items-center justify-center px-6 py-4 sm:min-h-[430px] sm:py-6">
+        <div className="flex min-h-[340px] items-center justify-center px-6 py-6 sm:min-h-[440px] sm:py-8">
           <CoatOfArmsSvg
             ref={svgRef}
             config={config}
             renderMode={renderMode}
             blazonText={fullBlazon}
-            className="h-auto max-h-[420px] w-full max-w-[360px] drop-shadow-[0_10px_22px_rgba(20,27,41,0.14)] transition-all duration-300"
+            className="h-auto max-h-[420px] w-full max-w-[360px] transition-all duration-200"
           />
         </div>
       </div>
 
-      {/* Collapsible Live Dutch Blazon Bar */}
-      <div className="archival-card overflow-hidden rounded-xl">
+      {/* Collapsible Live Dutch Blazon */}
+      <div className="editorial-card overflow-hidden">
         <button
           type="button"
           onClick={() => setBlazonExpanded((prev) => !prev)}
           aria-expanded={blazonExpanded}
-          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-parchment/60"
+          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F8F9FB]"
         >
           <div className="min-w-0 flex-1">
-            <span className="font-engraved block text-[10px] tracking-[0.14em] text-gold">
-              Live Blazoenering (Nederlands)
+            <span className="block text-[10px] font-medium uppercase tracking-[0.08em] text-[#264B96]">
+              Live Blazoenering
             </span>
-            <p className="font-heraldic mt-0.5 truncate text-sm italic text-ink">
+            <p className="mt-0.5 truncate font-serif text-sm italic text-[#111827]">
               &ldquo;{shortBlazon}&rdquo;
             </p>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-ink-muted">
-            {blazonExpanded ? 'Inklappen' : 'Volledig blazoen'}
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#6B7280]">
+            {blazonExpanded ? 'Inklappen' : 'Volledig'}
             {blazonExpanded ? (
               <ChevronUp className="h-4 w-4" />
             ) : (
@@ -385,8 +381,8 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
         </button>
 
         {blazonExpanded && (
-          <div className="border-t border-hairline bg-parchment/45 px-4 py-3.5">
-            <blockquote className="blazon-quote text-base leading-relaxed">
+          <div className="border-t border-[#E5E7EB] bg-[#F8F9FB] px-4 py-4">
+            <blockquote className="editorial-quote font-serif text-base italic leading-relaxed text-[#111827]">
               &ldquo;{fullBlazon}&rdquo;
             </blockquote>
             <div className="mt-3 flex justify-end">
@@ -395,17 +391,17 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
                 variant="outline"
                 size="sm"
                 onClick={handleCopyBlazon}
-                className="h-8 border-hairline bg-ivory text-xs text-ink hover:border-gold"
+                className="h-8 border-[#E5E7EB] bg-white text-xs text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]"
               >
                 {blazonCopied ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-700" />
-                    Blazoenering gekopieerd
+                    <Check className="h-3.5 w-3.5 text-[#1F6341]" />
+                    Gekopieerd
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5 text-ink-muted" />
-                    Kopieer blazoenering
+                    <Copy className="h-3.5 w-3.5 text-[#6B7280]" />
+                    Kopieer blazoen
                   </>
                 )}
               </Button>

@@ -24,23 +24,23 @@ export const TINCTURE_VISUALS: Record<TinctureId, TinctureVisual> = {
   goud: {
     id: 'goud',
     kind: 'metal',
-    hex: '#D4A024',
-    lightHex: '#ECC75E',
-    darkHex: '#A67812',
-    inkStroke: '#1A1816',
-    detailStroke: '#593F08',
-    accentHex: '#F7E29C',
+    hex: '#D4A72C',
+    lightHex: '#EDD06B',
+    darkHex: '#A67C14',
+    inkStroke: '#1C1E21',
+    detailStroke: '#5E4409',
+    accentHex: '#FAF0BE',
     goldTier: 'bright',
     hatchType: 'dots',
   },
   zilver: {
     id: 'zilver',
     kind: 'metal',
-    hex: '#F4F2EC',
-    lightHex: '#FFFFFF',
-    darkHex: '#D8D3C6',
-    inkStroke: '#1A1816',
-    detailStroke: '#4D4944',
+    hex: '#EAECEF',
+    lightHex: '#F8F9FA',
+    darkHex: '#C7CCD4',
+    inkStroke: '#1C1E21',
+    detailStroke: '#555C68',
     accentHex: '#FFFFFF',
     goldTier: 'bright',
     hatchType: 'plain',
@@ -48,69 +48,69 @@ export const TINCTURE_VISUALS: Record<TinctureId, TinctureVisual> = {
   keel: {
     id: 'keel',
     kind: 'colour',
-    hex: '#B3262A',
-    lightHex: '#D14549',
-    darkHex: '#7D171B',
-    inkStroke: '#1A1816',
-    detailStroke: '#38090B',
-    accentHex: '#E88B8D',
+    hex: '#A6262C',
+    lightHex: '#C83E45',
+    darkHex: '#78181D',
+    inkStroke: '#1C1E21',
+    detailStroke: '#420B0E',
+    accentHex: '#E68B90',
     goldTier: 'deep',
     hatchType: 'vertical',
   },
   azuur: {
     id: 'azuur',
     kind: 'colour',
-    hex: '#1C4E80',
-    lightHex: '#2F6CA8',
-    darkHex: '#113154',
-    inkStroke: '#1A1816',
-    detailStroke: '#0A1E36',
-    accentHex: '#7BA9D6',
+    hex: '#264B96',
+    lightHex: '#3A64B8',
+    darkHex: '#18336B',
+    inkStroke: '#1C1E21',
+    detailStroke: '#0F2147',
+    accentHex: '#89A7E0',
     goldTier: 'deep',
     hatchType: 'horizontal',
   },
   sinopel: {
     id: 'sinopel',
     kind: 'colour',
-    hex: '#236B43',
-    lightHex: '#358C5B',
-    darkHex: '#15452A',
-    inkStroke: '#1A1816',
-    detailStroke: '#0B2918',
-    accentHex: '#7AC49A',
+    hex: '#1F6341',
+    lightHex: '#308258',
+    darkHex: '#13422B',
+    inkStroke: '#1C1E21',
+    detailStroke: '#0A2618',
+    accentHex: '#77BD99',
     goldTier: 'mid',
     hatchType: 'bend',
   },
   sabel: {
     id: 'sabel',
     kind: 'colour',
-    hex: '#1E1E22',
-    lightHex: '#3A3A42',
-    darkHex: '#0E0E11',
-    inkStroke: '#141312',
-    detailStroke: '#7A766E',
-    accentHex: '#6E6B65',
+    hex: '#1C1E21',
+    lightHex: '#363A40',
+    darkHex: '#0E1012',
+    inkStroke: '#141517',
+    detailStroke: '#7D828C',
+    accentHex: '#6B707A',
     goldTier: 'deep',
     hatchType: 'crosshatch',
   },
   purper: {
     id: 'purper',
     kind: 'colour',
-    hex: '#6A2E6E',
-    lightHex: '#8C4591',
-    darkHex: '#461B49',
-    inkStroke: '#1A1816',
-    detailStroke: '#240B26',
-    accentHex: '#BC84C0',
+    hex: '#5E2D68',
+    lightHex: '#7E438A',
+    darkHex: '#3E1A45',
+    inkStroke: '#1C1E21',
+    detailStroke: '#240D29',
+    accentHex: '#B584BF',
     goldTier: 'mid',
     hatchType: 'bend-sinister',
   },
 };
 
-export const ARCHIVAL_INK = '#1A1816';
-export const SEAL_INK_FG = '#1C1917';
-export const SEAL_INK_BG = '#F7F3EB';
-export const SEAL_GOLD_BG = '#171C26';
+export const ARCHIVAL_INK = '#1C1E21';
+export const SEAL_INK_FG = '#1C1E21';
+export const SEAL_INK_BG = '#FAF9F6';
+export const SEAL_GOLD_BG = '#151B28';
 
 export function isMetal(tincture: TinctureId): boolean {
   return TINCTURE_VISUALS[tincture].kind === 'metal';
@@ -122,7 +122,7 @@ export function getTinctureVisual(tincture: TinctureId): TinctureVisual {
 
 /**
  * Resolves the authentic primary colour (for outer mantling, ribbon) and
- * primary metal (for mantling lining, torse twists, ribbon lettering) from the shield.
+ * primary metal (for mantling lining, torse twists) from the shield.
  */
 export function resolveMantlingTinctures(config: CoatOfArmsConfig): {
   colour: TinctureId;
@@ -134,6 +134,7 @@ export function resolveMantlingTinctures(config: CoatOfArmsConfig): {
     ...(config.secondaryFieldColor ? [config.secondaryFieldColor] : []),
     ...(config.ordinaryColor ? [config.ordinaryColor] : []),
     ...(config.chiefChargeColor ? [config.chiefChargeColor] : []),
+    ...(config.chiefCenterChargeColor ? [config.chiefCenterChargeColor] : []),
   ];
 
   const foundColour = candidates.find((t) => !isMetal(t));
@@ -141,8 +142,43 @@ export function resolveMantlingTinctures(config: CoatOfArmsConfig): {
 
   return {
     colour: foundColour ?? 'azuur',
-    metal: foundMetal ?? 'goud',
+    metal: foundMetal ?? 'zilver',
   };
+}
+
+/**
+ * Resolves the appropriate tincture for the crest (helmteken):
+ * matches chiefCenterChargeColor or chiefChargeColor when the crest repeats that motif,
+ * otherwise inherits chargeColor.
+ */
+export function resolveCrestTincture(config: CoatOfArmsConfig): TinctureId {
+  const crest = config.crestCharge ?? config.mainCharge;
+  if (
+    config.chiefCenterCharge &&
+    crest === config.chiefCenterCharge &&
+    config.chiefCenterChargeColor
+  ) {
+    return config.chiefCenterChargeColor;
+  }
+  if (
+    config.chiefCharge &&
+    crest === config.chiefCharge &&
+    config.chiefChargeColor
+  ) {
+    return config.chiefChargeColor;
+  }
+  return config.chargeColor;
+}
+
+/**
+ * Resolves the motto string to display on the heraldic ribbon:
+ * honours `useLatinMotto` when a Latin translation is provided, with clean fallback to `motto`.
+ */
+export function resolveDisplayMotto(config: CoatOfArmsConfig): string {
+  if (config.useLatinMotto && config.mottoLatin && config.mottoLatin.trim().length > 0) {
+    return config.mottoLatin.trim();
+  }
+  return config.motto?.trim() ?? '';
 }
 
 export interface ResolvedSurface {
@@ -166,10 +202,18 @@ export function resolveSurface(
 
   if (mode === 'color') {
     const isSabel = tincture === 'sabel';
+    let fill = visual.hex;
+    if (idPrefix) {
+      if (tincture === 'zilver') {
+        fill = `url(#${idPrefix}-silver-grad)`;
+      } else if (tincture === 'goud') {
+        fill = `url(#${idPrefix}-gold-grad)`;
+      }
+    }
     return {
-      fill: visual.hex,
-      stroke: isSabel && role === 'charge' ? '#4A4742' : ARCHIVAL_INK,
-      detailStroke: isSabel ? '#8B867E' : visual.detailStroke,
+      fill,
+      stroke: isSabel && role === 'charge' ? '#4B5058' : ARCHIVAL_INK,
+      detailStroke: isSabel ? '#8A909A' : visual.detailStroke,
       highlight: visual.lightHex,
     };
   }
@@ -268,9 +312,9 @@ export function resolveSurface(
 
   // charge in seal-ink: crisp silhouette contrasting with field
   return {
-    fill: metal ? SEAL_INK_BG : '#2B2724',
+    fill: metal ? SEAL_INK_BG : '#26292E',
     stroke: SEAL_INK_FG,
-    detailStroke: metal ? SEAL_INK_FG : '#E7E0D2',
+    detailStroke: metal ? SEAL_INK_FG : '#E5E7EB',
     highlight: SEAL_INK_BG,
   };
 }

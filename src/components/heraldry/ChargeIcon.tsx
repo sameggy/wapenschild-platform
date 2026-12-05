@@ -32,10 +32,10 @@ export function ChargeIcon({
 }: ChargeIconProps) {
   const visual = tincture ? getTinctureVisual(tincture) : null;
 
-  const resolvedFill = fill ?? visual?.hex ?? '#B88A3B';
-  const resolvedStroke = stroke ?? (tincture === 'sabel' ? '#4A4742' : ARCHIVAL_INK);
-  const resolvedDetail = detailStroke ?? visual?.detailStroke ?? '#3D2E14';
-  const resolvedHighlight = visual?.lightHex ?? '#F4E2B6';
+  const resolvedFill = fill ?? visual?.hex ?? '#264B96';
+  const resolvedStroke = stroke ?? (tincture === 'sabel' ? '#4B5058' : ARCHIVAL_INK);
+  const resolvedDetail = detailStroke ?? visual?.detailStroke ?? '#0F2147';
+  const resolvedHighlight = visual?.lightHex ?? '#F8F9FA';
 
   return (
     <svg
@@ -56,6 +56,7 @@ export function ChargeIcon({
         detailStroke={resolvedDetail}
         highlight={resolvedHighlight}
         renderMode={renderMode}
+        tincture={tincture}
       />
     </svg>
   );

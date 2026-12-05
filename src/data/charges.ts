@@ -13,7 +13,7 @@ export const CHARGE_CATEGORIES: {
   {
     id: 'natuur',
     label: 'Natuur & Land',
-    description: 'Wortels, groei, landschap en bloei',
+    description: 'Wortels, groei, landschap, zorg en bloei',
   },
   {
     id: 'ambacht',
@@ -64,7 +64,7 @@ export const CHARGES: ChargeInfo[] = [
     article: 'de',
     blazonSingular: 'een zwemmende zwaan',
     blazonPlural: 'zwanen',
-    blazonCrest: 'een uitkomende zwaan met opgeheven vleugels',
+    blazonCrest: 'een uitkomende zwaan',
     category: 'dieren',
     shortMeaning: 'Gratie, trouw & kunstzinnigheid',
     symbolism:
@@ -122,12 +122,26 @@ export const CHARGES: ChargeInfo[] = [
     article: 'de',
     blazonSingular: 'een vijfbladige roos',
     blazonPlural: 'vijfbladige rozen',
-    blazonCrest: 'een vijfbladige roos tussen een vlucht',
+    blazonCrest: 'een vijfbladige roos',
     category: 'natuur',
     shortMeaning: 'Schoonheid, hoop & vertrouwen',
     symbolism:
       'De klassieke vijfbladige roos is een oeroud symbool van schoonheid, genegenheid en discrete wijsheid ("sub rosa") in de Lage Landen.',
     heritages: ['kunst', 'gastvrijheid'],
+  },
+  {
+    id: 'peony',
+    name: 'Pioen',
+    pluralName: 'Pioenen',
+    article: 'de',
+    blazonSingular: 'een pioen',
+    blazonPlural: 'pioenen',
+    blazonCrest: 'een pioen',
+    category: 'natuur',
+    shortMeaning: 'Genezing, zorg & liefdevolle bloei',
+    symbolism:
+      'De pioen (Paeonia) dankt haar naam aan Paeon, de geneesheer uit de oudheid. Zij is het klassieke zinnebeeld van geneeskunde, toegewijde zorg, dienstbaarheid en warme familiebanden.',
+    heritages: ['wetenschap', 'gastvrijheid'],
   },
   {
     id: 'fleur-de-lis',
@@ -154,7 +168,7 @@ export const CHARGES: ChargeInfo[] = [
     category: 'natuur',
     shortMeaning: 'Standvastigheid, verheffing & heuvels',
     symbolism:
-      'De drieberg (drietop) is een klassiek sprekend figuur voor berg- en heuvelnamen en staat voor onwrikbare vastheid, overzicht en streven naar het hogere.',
+      'De drieberg (drietop) is een klassiek sprekend figuur voor berg- en heuvelnamen en staat voor onwrikbare vastheid, geduldige klim en overzicht over het dal.',
     heritages: ['landbouw', 'pionieren'],
   },
 
@@ -252,11 +266,11 @@ export const CHARGES: ChargeInfo[] = [
     article: 'de',
     blazonSingular: 'een achtpuntige ster',
     blazonPlural: 'achtpuntige sterren',
-    blazonCrest: 'een achtpuntige ster tussen een vlucht',
+    blazonCrest: 'een achtpuntige ster',
     category: 'symbolen',
-    shortMeaning: 'Koers, idealisme & heldere geest',
+    shortMeaning: 'Koers, inzicht & helder baken',
     symbolism:
-      'De achtpuntige heraldische ster dient als baken en kompas: zij verbeeldt oriëntatie, waarheidszin en het licht dat de weg wijst.',
+      'De achtpuntige heraldische ster dient als baken en kompas: zij verbeeldt oriëntatie, wetenschappelijke helderheid en het licht dat de weg wijst naar de toekomst.',
     heritages: ['wetenschap', 'pionieren', 'zeevaart'],
   },
   {

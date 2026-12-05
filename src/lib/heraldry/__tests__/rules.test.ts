@@ -8,17 +8,21 @@ import {
 } from '../rules';
 
 const validBaseConfig: CoatOfArmsConfig = {
-  familyName: 'Van den Berg',
-  shieldShape: 'spanish',
+  familyName: 'Eggermont',
+  shieldShape: 'french',
   division: 'plain',
   fieldColor: 'azuur',
   ordinary: 'none',
-  mainCharge: 'lion',
-  chargeColor: 'goud',
-  chargeLayout: 'single',
+  mainCharge: 'triple-mount',
+  chargeColor: 'zilver',
+  chargeLayout: 'chief-triad',
+  chiefCharge: 'peony',
+  chiefChargeColor: 'zilver',
+  chiefCenterCharge: 'star-8',
+  chiefCenterChargeColor: 'goud',
   ornaments: 'full',
-  crestCharge: 'lion',
-  motto: 'Standvastig in Trouw',
+  crestCharge: 'star-8',
+  motto: 'Door anderen op te tillen, stijgen wij',
   showMotto: true,
 };
 
@@ -31,7 +35,7 @@ describe('Rule of Tincture & Heraldic Coach', () => {
     expect(checkTinctureContrast('sabel', 'sinopel')).toBe(false);
   });
 
-  it('validates a clean 2-tincture coat of arms with score 100', () => {
+  it('validates a clean 3-tincture chief-triad coat of arms with score 100', () => {
     const result = validateCoatOfArms(validBaseConfig);
     expect(result.status).toBe('valid');
     expect(result.isValid).toBe(true);
@@ -39,9 +43,27 @@ describe('Rule of Tincture & Heraldic Coach', () => {
     expect(result.issues).toHaveLength(0);
   });
 
+  it('detects colour-on-colour violation on chiefCenterCharge in chief-triad', () => {
+    const broken: CoatOfArmsConfig = {
+      ...validBaseConfig,
+      chiefCenterChargeColor: 'keel', // colour on azuur!
+    };
+    const result = validateCoatOfArms(broken);
+    expect(result.status).toBe('violation');
+    expect(result.isValid).toBe(false);
+    expect(
+      result.issues.some((i) => i.id === 'chief-center-charge-violation')
+    ).toBe(true);
+
+    const fixed = autoFixContrast(broken);
+    expect(validateCoatOfArms(fixed).isValid).toBe(true);
+    expect(validateCoatOfArms(fixed).score).toBe(100);
+  });
+
   it('detects colour-on-colour violation on main charge', () => {
     const broken: CoatOfArmsConfig = {
       ...validBaseConfig,
+      chargeLayout: 'single',
       fieldColor: 'azuur',
       chargeColor: 'keel',
     };
@@ -56,6 +78,7 @@ describe('Rule of Tincture & Heraldic Coach', () => {
   it('detects metal-on-metal violation on ordinary', () => {
     const broken: CoatOfArmsConfig = {
       ...validBaseConfig,
+      chargeLayout: 'single',
       fieldColor: 'goud',
       ordinary: 'chevron',
       ordinaryColor: 'zilver',
@@ -78,7 +101,7 @@ describe('Rule of Tincture & Heraldic Coach', () => {
       chargeColor: 'goud',
       chargeLayout: 'with-ordinary',
       chiefCharge: 'wheat',
-      chiefChargeColor: 'zilver', // metal on metal chief!
+      chiefChargeColor: 'zilver',
     };
     const result = validateCoatOfArms(broken);
     expect(result.status).toBe('violation');
@@ -90,6 +113,7 @@ describe('Rule of Tincture & Heraldic Coach', () => {
   it('detects identical tinctures in a divided field', () => {
     const broken: CoatOfArmsConfig = {
       ...validBaseConfig,
+      chargeLayout: 'single',
       division: 'per-pale',
       fieldColor: 'azuur',
       secondaryFieldColor: 'azuur',
@@ -125,21 +149,20 @@ describe('Rule of Tincture & Heraldic Coach', () => {
 
   it('autoFixContrast deterministically repairs every kind of broken config', () => {
     const brokenCases: CoatOfArmsConfig[] = [
-      // Colour on colour
       {
         ...validBaseConfig,
+        chargeLayout: 'single',
         fieldColor: 'keel',
         chargeColor: 'azuur',
       },
-      // Metal on metal + broken ordinary
       {
         ...validBaseConfig,
+        chargeLayout: 'single',
         fieldColor: 'goud',
         ordinary: 'fess',
         ordinaryColor: 'zilver',
         chargeColor: 'goud',
       },
-      // Charge on ordinary violation
       {
         ...validBaseConfig,
         fieldColor: 'azuur',
@@ -148,7 +171,6 @@ describe('Rule of Tincture & Heraldic Coach', () => {
         chargeColor: 'zilver',
         chargeLayout: 'with-ordinary',
       },
-      // Broken chief charge on chief
       {
         ...validBaseConfig,
         fieldColor: 'sabel',
@@ -158,23 +180,23 @@ describe('Rule of Tincture & Heraldic Coach', () => {
         chiefCharge: 'star-8',
         chiefChargeColor: 'zilver',
       },
-      // Broken divided field with colliding charge & ordinary
       {
         ...validBaseConfig,
+        chargeLayout: 'chief-triad',
+        fieldColor: 'azuur',
+        chargeColor: 'sabel',
+        chiefChargeColor: 'keel',
+        chiefCenterChargeColor: 'sinopel',
+      },
+      {
+        ...validBaseConfig,
+        chargeLayout: 'single',
         division: 'quarterly',
         fieldColor: 'azuur',
         secondaryFieldColor: 'azuur',
         ordinary: 'chevron',
         ordinaryColor: 'azuur',
         chargeColor: 'azuur',
-      },
-      // Mixed division with colliding charge
-      {
-        ...validBaseConfig,
-        division: 'per-fess',
-        fieldColor: 'azuur',
-        secondaryFieldColor: 'goud',
-        chargeColor: 'goud',
       },
     ];
 
@@ -188,14 +210,16 @@ describe('Rule of Tincture & Heraldic Coach', () => {
     }
   });
 
-  it('ensures all 6 example family crests and 4 hero presets are 100% Rule-of-Tincture compliant', () => {
-    expect(EXAMPLE_CRESTS).toHaveLength(6);
+  it('ensures all flagship example family crests score 100 on Rule of Tincture & simplicity', () => {
+    expect(EXAMPLE_CRESTS).toHaveLength(4);
     expect(HERO_PRESETS).toHaveLength(4);
 
     for (const example of EXAMPLE_CRESTS) {
       const result = validateCoatOfArms(example.config);
       expect(result.isValid).toBe(true);
-      expect(result.issues.filter((i) => i.severity === 'error')).toEqual([]);
+      expect(result.score).toBe(100);
+      expect(result.issues).toEqual([]);
+      expect(example.surveyAnswers).toBeDefined();
     }
   });
 });

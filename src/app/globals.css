@@ -4,30 +4,40 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* Archival Heraldry Palette */
-  --color-parchment: #F7F3EB;
-  --color-ivory: #FFFFFF;
-  --color-linen: #EFE9DC;
-  --color-hairline: #E5DDD0;
-  --color-navy: #141B29;
-  --color-ink: #1C1917;
-  --color-ink-muted: #57534E;
-  --color-burgundy: #7C1D26;
-  --color-burgundy-hover: #63151D;
-  --color-gold: #B88A3B;
-  --color-gold-light: #DFC793;
+  /* Editorial Surface, Border, Ink & Brand Tokens */
+  --color-canvas: var(--bg-canvas);
+  --color-subtle: var(--bg-subtle);
+  --color-tint: var(--bg-tint);
+  --color-hairline: var(--border-hairline);
+  --color-strong: var(--border-strong);
+  --color-ink: var(--ink-primary);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-hover: var(--cobalt-hover);
+  --color-cobalt-deep: var(--cobalt-deep);
 
   /* Calibrated Heraldic Tinctures */
-  --color-tincture-goud: #D4A024;
-  --color-tincture-zilver: #F4F2EC;
-  --color-tincture-keel: #B3262A;
-  --color-tincture-azuur: #1C4E80;
-  --color-tincture-sinopel: #236B43;
-  --color-tincture-sabel: #1E1E22;
-  --color-tincture-purper: #6A2E6E;
+  --color-tincture-azuur: var(--tincture-azuur);
+  --color-tincture-zilver: var(--tincture-zilver);
+  --color-tincture-goud: var(--tincture-goud);
+  --color-tincture-keel: var(--tincture-keel);
+  --color-tincture-sinopel: var(--tincture-sinopel);
+  --color-tincture-sabel: var(--tincture-sabel);
+  --color-tincture-purper: var(--tincture-purper);
 
-  /* Typography (overridden on <body> by next/font/google --font-sans / --font-serif / --font-display) */
-  --font-display: "Cinzel", Georgia, serif;
+  /* Backward-Compatible Aliases (mapped cleanly to the editorial palette) */
+  --color-parchment: #FFFFFF;
+  --color-ivory: #FFFFFF;
+  --color-linen: #F8F9FB;
+  --color-navy: #172540;
+  --color-burgundy: #264B96;
+  --color-burgundy-hover: #1D3B78;
+  --color-gold: #264B96;
+  --color-gold-light: #EEF2FA;
+
+  /* Typography (--font-sans and --font-serif are set on <html> by next/font/google) */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Semantic UI Tokens (shadcn/ui integration) */
@@ -73,79 +83,114 @@
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: #F7F3EB;
-  --foreground: #1C1917;
+  /* Canonical Editorial Design Tokens */
+  --bg-canvas: #FFFFFF;
+  --bg-subtle: #F8F9FB;
+  --bg-tint: #EEF2FA;
+
+  --border-hairline: #E5E7EB;
+  --border-strong: #D1D5DB;
+
+  --ink-primary: #111827;
+  --ink-secondary: #4B5563;
+  --ink-muted: #6B7280;
+
+  --cobalt: #264B96;
+  --cobalt-hover: #1D3B78;
+  --cobalt-deep: #172540;
+
+  /* Calibrated Heraldic Tinctures */
+  --tincture-azuur: #264B96;
+  --tincture-zilver: #EAECEF;
+  --tincture-goud: #D4A72C;
+  --tincture-keel: #A6262C;
+  --tincture-sinopel: #1F6341;
+  --tincture-sabel: #1C1E21;
+  --tincture-purper: #5E2D68;
+
+  /* Semantic UI Tokens */
+  --radius: 0.375rem;
+  --background: #FFFFFF;
+  --foreground: #111827;
   --card: #FFFFFF;
-  --card-foreground: #1C1917;
+  --card-foreground: #111827;
   --popover: #FFFFFF;
-  --popover-foreground: #1C1917;
-  --primary: #7C1D26;
-  --primary-foreground: #F7F3EB;
-  --secondary: #EFE9DC;
-  --secondary-foreground: #1C1917;
-  --muted: #EFE9DC;
-  --muted-foreground: #57534E;
-  --accent: #EFE9DC;
-  --accent-foreground: #141B29;
-  --destructive: #B3262A;
-  --border: #E5DDD0;
-  --input: #DDD3C2;
-  --ring: #B88A3B;
-  --chart-1: #7C1D26;
-  --chart-2: #1C4E80;
-  --chart-3: #B88A3B;
-  --chart-4: #236B43;
-  --chart-5: #6A2E6E;
-  --sidebar: #EFE9DC;
-  --sidebar-foreground: #1C1917;
-  --sidebar-primary: #7C1D26;
-  --sidebar-primary-foreground: #F7F3EB;
-  --sidebar-accent: #E5DDD0;
-  --sidebar-accent-foreground: #1C1917;
-  --sidebar-border: #E5DDD0;
-  --sidebar-ring: #B88A3B;
+  --popover-foreground: #111827;
+  --primary: #264B96;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F8F9FB;
+  --secondary-foreground: #111827;
+  --muted: #F8F9FB;
+  --muted-foreground: #6B7280;
+  --accent: #EEF2FA;
+  --accent-foreground: #264B96;
+  --destructive: #A6262C;
+  --border: #E5E7EB;
+  --input: #D1D5DB;
+  --ring: #264B96;
+  --chart-1: #264B96;
+  --chart-2: #D4A72C;
+  --chart-3: #A6262C;
+  --chart-4: #1F6341;
+  --chart-5: #5E2D68;
+  --sidebar: #F8F9FB;
+  --sidebar-foreground: #111827;
+  --sidebar-primary: #264B96;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #EEF2FA;
+  --sidebar-accent-foreground: #264B96;
+  --sidebar-border: #E5E7EB;
+  --sidebar-ring: #264B96;
 }
 
 .dark {
-  --background: #141B29;
-  --foreground: #F7F3EB;
-  --card: #1B2436;
-  --card-foreground: #F7F3EB;
-  --popover: #1B2436;
-  --popover-foreground: #F7F3EB;
-  --primary: #B88A3B;
-  --primary-foreground: #141B29;
-  --secondary: #222D42;
-  --secondary-foreground: #F7F3EB;
-  --muted: #222D42;
-  --muted-foreground: #B8B0A2;
-  --accent: #222D42;
-  --accent-foreground: #F7F3EB;
+  --bg-canvas: #111827;
+  --bg-subtle: #172033;
+  --bg-tint: #1E2C4A;
+  --border-hairline: rgba(229, 231, 235, 0.14);
+  --border-strong: rgba(229, 231, 235, 0.24);
+  --ink-primary: #F9FAFB;
+  --ink-secondary: #D1D5DB;
+  --ink-muted: #9CA3AF;
+
+  --background: #111827;
+  --foreground: #F9FAFB;
+  --card: #172033;
+  --card-foreground: #F9FAFB;
+  --popover: #172033;
+  --popover-foreground: #F9FAFB;
+  --primary: #4B79D1;
+  --primary-foreground: #FFFFFF;
+  --secondary: #1E293B;
+  --secondary-foreground: #F9FAFB;
+  --muted: #1E293B;
+  --muted-foreground: #9CA3AF;
+  --accent: #1E2C4A;
+  --accent-foreground: #E0E9FA;
   --destructive: #C84044;
-  --border: rgba(229, 221, 208, 0.14);
-  --input: rgba(229, 221, 208, 0.18);
-  --ring: #B88A3B;
-  --chart-1: #D4A024;
-  --chart-2: #4D88C4;
-  --chart-3: #B3262A;
+  --border: rgba(229, 231, 235, 0.14);
+  --input: rgba(229, 231, 235, 0.2);
+  --ring: #4B79D1;
+  --chart-1: #4B79D1;
+  --chart-2: #D4A72C;
+  --chart-3: #C84044;
   --chart-4: #3D9464;
   --chart-5: #9E5FA3;
-  --sidebar: #141B29;
-  --sidebar-foreground: #F7F3EB;
-  --sidebar-primary: #B88A3B;
-  --sidebar-primary-foreground: #141B29;
-  --sidebar-accent: #222D42;
-  --sidebar-accent-foreground: #F7F3EB;
-  --sidebar-border: rgba(229, 221, 208, 0.14);
-  --sidebar-ring: #B88A3B;
+  --sidebar: #172033;
+  --sidebar-foreground: #F9FAFB;
+  --sidebar-primary: #4B79D1;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #1E2C4A;
+  --sidebar-accent-foreground: #F9FAFB;
+  --sidebar-border: rgba(229, 231, 235, 0.14);
+  --sidebar-ring: #4B79D1;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--background);
-    color: var(--foreground);
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
   }
 
   * {
@@ -153,75 +198,89 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-serif), "Cormorant Garamond", Georgia, serif;
-    letter-spacing: -0.01em;
+    font-family: var(--font-serif), Georgia, Cambria, serif;
+    letter-spacing: -0.015em;
   }
 }
 
 /* ============================================================
-   Archival Heraldry Typography & Surface Utilities
+   Editorial Design Utilities
+   ============================================================ */
+
+.editorial-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--bg-tint);
+  color: var(--cobalt);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.125rem;
+}
+
+.editorial-quote {
+  border-left: 2px solid var(--cobalt);
+  padding-left: 1.5rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  color: var(--ink-primary);
+}
+
+.editorial-card {
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.375rem;
+}
+
+/* ============================================================
+   Transitional Clean Aliases (no parchment, grain, or gold clutter)
    ============================================================ */
 
 .font-heraldic {
-  font-family: var(--font-serif), "Cormorant Garamond", Georgia, Cambria, serif;
+  font-family: var(--font-serif), Georgia, Cambria, serif;
   font-feature-settings: "liga" 1, "kern" 1;
 }
 
 .font-engraved {
-  font-family: var(--font-display), "Cinzel", Georgia, serif;
-  letter-spacing: 0.12em;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .bg-paper-grain {
-  background-color: #F7F3EB;
-  background-image:
-    radial-gradient(rgba(28, 25, 23, 0.035) 0.55px, transparent 0.55px),
-    radial-gradient(rgba(184, 138, 59, 0.03) 0.55px, #F7F3EB 0.55px);
-  background-size: 24px 24px;
-  background-position: 0 0, 12px 12px;
+  background-color: var(--bg-canvas);
 }
 
 .bg-archival-linen {
-  background-color: #EFE9DC;
-  background-image: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.35) 0%,
-    rgba(239, 233, 220, 0.9) 100%
-  );
+  background-color: var(--bg-subtle);
 }
 
-.archival-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E5DDD0;
-  box-shadow:
-    0 1px 2px rgba(28, 25, 23, 0.04),
-    0 8px 24px -12px rgba(28, 25, 23, 0.07);
-}
-
+.archival-card,
 .archival-frame {
-  position: relative;
-  background-color: #FAF7F0;
-  border: 1px solid #D9CEBC;
-  box-shadow:
-    inset 0 0 0 5px #FAF7F0,
-    inset 0 0 0 6px rgba(184, 138, 59, 0.38),
-    0 10px 30px -16px rgba(20, 27, 41, 0.16);
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.375rem;
 }
 
 .ornamental-divider {
   display: flex;
   align-items: center;
-  gap: 0.875rem;
+  gap: 0.75rem;
   width: 100%;
-  color: #B88A3B;
+  color: var(--ink-muted);
 }
 
 .ornamental-divider::before,
@@ -229,29 +288,26 @@
   content: "";
   flex: 1 1 0%;
   height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(184, 138, 59, 0.45) 50%,
-    transparent 100%
-  );
+  background-color: var(--border-hairline);
 }
 
 .blazon-quote {
-  font-family: var(--font-serif), "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-serif), Georgia, Cambria, serif;
   font-style: italic;
-  border-left: 2px solid #B88A3B;
-  padding-left: 1rem;
-  color: #1C1917;
+  border-left: 2px solid var(--cobalt);
+  padding-left: 1.5rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  color: var(--ink-primary);
 }
 
 /* ============================================================
-   Wapenbrief Print Stylesheet (A4 Portrait Certificate)
+   Print Stylesheet (Wapenbrief A4 Certificate & Wapendossier PDF)
    ============================================================ */
 
 @page {
   size: A4 portrait;
-  margin: 12mm;
+  margin: 14mm;
 }
 
 @media print {
@@ -272,7 +328,7 @@
     padding: 0 !important;
     background: #FFFFFF !important;
     background-image: none !important;
-    color: #1C1917 !important;
+    color: #111827 !important;
     overflow: visible !important;
   }
 
@@ -289,15 +345,16 @@
     margin: 0 !important;
   }
 
+  /* Single-page framed A4 typographic certificate */
   .wapenbrief-sheet {
     width: 100% !important;
-    max-width: 186mm !important;
+    max-width: 182mm !important;
     min-height: 0 !important;
     margin: 0 auto !important;
-    padding: 8mm 10mm !important;
-    background: #FAF6EE !important;
-    border: 1.5px solid #B88A3B !important;
-    outline: 1px solid #E5DDD0 !important;
+    padding: 10mm 12mm !important;
+    background: #FFFFFF !important;
+    border: 1px solid #172540 !important;
+    outline: 1px solid #E5E7EB !important;
     outline-offset: -4mm !important;
     box-shadow: none !important;
     border-radius: 0 !important;
@@ -305,14 +362,37 @@
     page-break-inside: avoid !important;
   }
 
-  .wapenbrief-section {
+  .wapenbrief-sheet svg {
+    max-height: 92mm !important;
+    width: auto !important;
+  }
+
+  /* Multi-section editorial PDF dossier */
+  .wapendossier-sheet {
+    width: 100% !important;
+    max-width: 182mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .wapenbrief-section,
+  .wapendossier-section {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
-  .wapenbrief-sheet svg {
-    max-height: 92mm !important;
-    width: auto !important;
+  .wapendossier-page-break {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  .editorial-card {
+    box-shadow: none !important;
+    border-color: #E5E7EB !important;
   }
 
   a {

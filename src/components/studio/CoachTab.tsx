@@ -56,6 +56,19 @@ export function CoachTab() {
   const validation = validateCoatOfArms(config);
   const issueIds = new Set(validation.issues.map((i) => i.id));
 
+  const showsChief =
+    config.chargeLayout === 'chief-triad' ||
+    (Boolean(config.chiefCharge) &&
+      (config.chargeLayout === 'in-chief-two' ||
+        (config.chargeLayout === 'with-ordinary' &&
+          config.ordinary === 'chief')));
+
+  const chiefHasError =
+    issueIds.has('chief-charge-blends-into-division') ||
+    issueIds.has('chief-charge-violation') ||
+    issueIds.has('chief-center-charge-blends-into-division') ||
+    issueIds.has('chief-center-charge-violation');
+
   const ruleChecklist: RuleCheckItem[] = [
     {
       id: 'division',
@@ -107,21 +120,20 @@ export function CoachTab() {
       detail:
         'Hoofdfiguur steekt volgens de kleurenregel (metaal op kleur of kleur op metaal) scherp af.',
     },
-    ...(config.chiefCharge &&
-    (config.chargeLayout === 'in-chief-two' ||
-      (config.chargeLayout === 'with-ordinary' && config.ordinary === 'chief'))
+    ...(showsChief
       ? [
           {
             id: 'chief',
-            label: 'Kleurregel: schildhoofdfiguren',
-            passed:
-              !issueIds.has('chief-charge-blends-into-division') &&
-              !issueIds.has('chief-charge-violation'),
-            status: (issueIds.has('chief-charge-blends-into-division') ||
-            issueIds.has('chief-charge-violation')
-              ? 'error'
-              : 'passed') as 'passed' | 'error',
-            detail: 'Begeleidende figuren bovenin contrasteren helder met hun drager.',
+            label:
+              config.chargeLayout === 'chief-triad'
+                ? 'Kleurregel: schildhoofd-triade'
+                : 'Kleurregel: schildhoofdfiguren',
+            passed: !chiefHasError,
+            status: (chiefHasError ? 'error' : 'passed') as 'passed' | 'error',
+            detail:
+              config.chargeLayout === 'chief-triad'
+                ? 'Zowel de flankerende symbolen als het centrale schildhoofdsymbool contrasteren scherp met het veld.'
+                : 'Begeleidende figuren bovenin contrasteren helder met hun drager.',
           },
         ]
       : []),
@@ -146,58 +158,58 @@ export function CoachTab() {
       {/* Heraldic Score Card */}
       <div
         className={cn(
-          'rounded-xl border p-4',
+          'rounded-md border p-4',
           validation.status === 'valid' &&
-            'border-emerald-700/25 bg-emerald-50/55',
+            'border-[#1F6341]/25 bg-[#1F6341]/[0.04]',
           validation.status === 'warning' &&
-            'border-amber-700/30 bg-amber-50/55',
+            'border-amber-600/30 bg-amber-50/50',
           validation.status === 'violation' &&
-            'border-burgundy/35 bg-red-50/65'
+            'border-[#A6262C]/30 bg-red-50/55'
         )}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
             {validation.status === 'valid' && (
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1F6341]" />
             )}
             {validation.status === 'warning' && (
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
             )}
             {validation.status === 'violation' && (
-              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-burgundy" />
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#A6262C]" />
             )}
             <div>
-              <h3 className="font-sans text-sm font-semibold text-ink">
+              <h3 className="font-sans text-sm font-semibold text-[#111827]">
                 {validation.status === 'valid'
                   ? 'Heraldisch uitmuntend'
                   : validation.status === 'warning'
                     ? 'Heraldisch geldig met verfijningstip'
                     : 'Aandachtspunt: kleurenregel geschonden'}
               </h3>
-              <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
+              <p className="mt-0.5 text-xs leading-relaxed text-[#4B5563]">
                 {validation.summary}
               </p>
             </div>
           </div>
 
           <div className="shrink-0 text-right">
-            <span className="font-heraldic text-2xl font-bold leading-none tabular-nums text-ink">
+            <span className="font-serif text-2xl font-medium leading-none tabular-nums text-[#111827]">
               {validation.score}
             </span>
-            <span className="block text-[10px] font-medium uppercase tracking-wider text-ink-muted">
+            <span className="block text-[10px] font-medium uppercase tracking-wider text-[#6B7280]">
               / 100
             </span>
           </div>
         </div>
 
         {/* Score Bar */}
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-black/10">
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-black/8">
           <div
             className={cn(
               'h-full rounded-full transition-all duration-300',
-              validation.status === 'valid' && 'bg-emerald-700',
+              validation.status === 'valid' && 'bg-[#1F6341]',
               validation.status === 'warning' && 'bg-amber-600',
-              validation.status === 'violation' && 'bg-burgundy'
+              validation.status === 'violation' && 'bg-[#A6262C]'
             )}
             style={{ width: `${validation.score}%` }}
           />
@@ -208,7 +220,7 @@ export function CoachTab() {
           <Button
             type="button"
             onClick={applyAutoFixContrast}
-            className="mt-3.5 w-full bg-burgundy text-xs font-semibold text-parchment hover:bg-burgundy-hover"
+            className="mt-3.5 w-full bg-[#264B96] text-xs font-medium text-white hover:bg-[#1D3B78]"
           >
             <Wand2 className="h-4 w-4" />
             Herstel contrast automatisch
@@ -219,7 +231,7 @@ export function CoachTab() {
       {/* Detailed Violations & Warnings */}
       {validation.issues.length > 0 && (
         <div className="space-y-2.5">
-          <h4 className="font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted">
+          <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280]">
             Bevindingen ({validation.issues.length})
           </h4>
           <div className="space-y-2">
@@ -229,25 +241,30 @@ export function CoachTab() {
                 <div
                   key={issue.id}
                   className={cn(
-                    'rounded-lg border p-3 text-xs',
+                    'rounded-md border p-3 text-xs',
                     isError
-                      ? 'border-burgundy/30 bg-red-50/45'
-                      : 'border-amber-700/25 bg-amber-50/45'
+                      ? 'border-[#A6262C]/30 bg-red-50/45'
+                      : 'border-amber-600/25 bg-amber-50/40'
                   )}
                 >
                   <div className="flex items-start gap-2">
                     {isError ? (
-                      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-burgundy" />
+                      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#A6262C]" />
                     ) : (
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                     )}
                     <div className="space-y-1">
-                      <p className="font-semibold text-ink">{issue.title}</p>
-                      <p className="leading-relaxed text-ink-muted">
+                      <p className="font-medium text-[#111827]">
+                        {issue.title}
+                      </p>
+                      <p className="leading-relaxed text-[#4B5563]">
                         {issue.message}
                       </p>
-                      <p className="font-medium text-ink">
-                        Advies: <span className="font-normal text-ink-muted">{issue.suggestion}</span>
+                      <p className="font-medium text-[#111827]">
+                        Advies:{' '}
+                        <span className="font-normal text-[#4B5563]">
+                          {issue.suggestion}
+                        </span>
                       </p>
                     </div>
                   </div>
@@ -260,27 +277,27 @@ export function CoachTab() {
 
       {/* Passed / Full Rules Breakdown */}
       <div className="space-y-2">
-        <h4 className="font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted">
+        <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280]">
           Heraldische controlelijst
         </h4>
-        <ul className="divide-y divide-hairline rounded-lg border border-hairline bg-ivory">
+        <ul className="divide-y divide-[#E5E7EB] rounded-md border border-[#E5E7EB] bg-white">
           {ruleChecklist.map((item) => (
             <li
               key={item.id}
               className="flex items-start gap-2.5 px-3 py-2.5 text-xs"
             >
               {item.status === 'passed' && (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1F6341]" />
               )}
               {item.status === 'warning' && (
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
               )}
               {item.status === 'error' && (
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-burgundy" />
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#A6262C]" />
               )}
               <div className="min-w-0">
-                <p className="font-semibold text-ink">{item.label}</p>
-                <p className="mt-0.5 text-[11px] leading-snug text-ink-muted">
+                <p className="font-medium text-[#111827]">{item.label}</p>
+                <p className="mt-0.5 text-[11px] leading-snug text-[#6B7280]">
                   {item.detail}
                 </p>
               </div>
@@ -291,13 +308,13 @@ export function CoachTab() {
 
       {/* Quick Access to the 3 Survey Proposals */}
       {proposals.length > 0 && (
-        <div className="space-y-2.5 border-t border-hairline pt-5">
+        <div className="space-y-2.5 border-t border-[#E5E7EB] pt-5">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="flex items-center gap-1.5 font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted">
-              <Sparkles className="h-3.5 w-3.5 text-gold" />
+            <h4 className="flex items-center gap-1.5 font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280]">
+              <Sparkles className="h-3.5 w-3.5 text-[#264B96]" />
               Uw 3 vragenlijst-voorstellen
             </h4>
-            <span className="text-[11px] text-ink-muted">1-klik laden</span>
+            <span className="text-[11px] text-[#6B7280]">1-klik laden</span>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {proposals.map((proposal) => {
@@ -308,20 +325,20 @@ export function CoachTab() {
                   type="button"
                   onClick={() => applyProposal(proposal.id)}
                   className={cn(
-                    'flex flex-col items-center rounded-lg border p-2.5 text-center transition-all',
+                    'flex flex-col items-center rounded-md border p-2.5 text-center transition-colors',
                     isSelected
-                      ? 'border-burgundy bg-burgundy/[0.05] ring-1 ring-burgundy/30'
-                      : 'border-hairline bg-ivory hover:border-gold hover:bg-parchment/60'
+                      ? 'border-[#264B96] bg-[#EEF2FA]/60 ring-1 ring-[#264B96]/30'
+                      : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
                   )}
                 >
                   <CoatOfArmsSvg
                     config={proposal.config}
                     className="h-20 w-auto"
                   />
-                  <span className="mt-1.5 text-xs font-semibold leading-tight text-ink">
+                  <span className="mt-1.5 text-xs font-medium leading-tight text-[#111827]">
                     {proposal.title}
                   </span>
-                  <span className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-ink-muted">
+                  <span className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-[#6B7280]">
                     {proposal.subtitle}
                   </span>
                 </button>
@@ -332,32 +349,32 @@ export function CoachTab() {
       )}
 
       {/* Expandable "Mijn bewaarde wapens" Drawer */}
-      <div className="overflow-hidden rounded-xl border border-hairline bg-ivory">
+      <div className="overflow-hidden rounded-md border border-[#E5E7EB] bg-white">
         <button
           type="button"
           onClick={() => setSavedDrawerOpen((prev) => !prev)}
           aria-expanded={savedDrawerOpen}
-          className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left transition-colors hover:bg-parchment/60"
+          className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left transition-colors hover:bg-[#F8F9FB]"
         >
-          <span className="flex items-center gap-2 text-xs font-semibold text-ink">
-            <Archive className="h-4 w-4 text-gold" />
+          <span className="flex items-center gap-2 text-xs font-medium text-[#111827]">
+            <Archive className="h-4 w-4 text-[#264B96]" />
             Mijn bewaarde wapens
-            <span className="rounded-full border border-hairline bg-parchment px-2 py-0.5 text-[11px] font-medium tabular-nums text-ink-muted">
+            <span className="rounded border border-[#E5E7EB] bg-[#F8F9FB] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#6B7280]">
               {savedCrests.length}
             </span>
           </span>
           {savedDrawerOpen ? (
-            <ChevronUp className="h-4 w-4 text-ink-muted" />
+            <ChevronUp className="h-4 w-4 text-[#6B7280]" />
           ) : (
-            <ChevronDown className="h-4 w-4 text-ink-muted" />
+            <ChevronDown className="h-4 w-4 text-[#6B7280]" />
           )}
         </button>
 
         {savedDrawerOpen && (
-          <div className="border-t border-hairline bg-parchment/40 p-3">
+          <div className="border-t border-[#E5E7EB] bg-[#F8F9FB] p-3">
             {savedCrests.length === 0 ? (
               <div className="flex flex-col items-center gap-2 py-4 text-center">
-                <p className="text-xs text-ink-muted">
+                <p className="text-xs text-[#6B7280]">
                   U heeft nog geen familiewapens lokaal opgeslagen in deze browser.
                 </p>
                 <Button
@@ -365,9 +382,9 @@ export function CoachTab() {
                   variant="outline"
                   size="sm"
                   onClick={() => saveCurrentCrest()}
-                  className="h-8 border-hairline bg-ivory text-xs text-ink hover:border-gold"
+                  className="h-8 border-[#E5E7EB] bg-white text-xs text-[#111827] hover:border-[#D1D5DB]"
                 >
-                  <Bookmark className="h-3.5 w-3.5 text-gold" />
+                  <Bookmark className="h-3.5 w-3.5 text-[#264B96]" />
                   Bewaar huidig wapen
                 </Button>
               </div>
@@ -376,17 +393,17 @@ export function CoachTab() {
                 {savedCrests.map((saved) => (
                   <div
                     key={saved.id}
-                    className="flex items-center gap-3 rounded-lg border border-hairline bg-ivory p-2"
+                    className="flex items-center gap-3 rounded-md border border-[#E5E7EB] bg-white p-2"
                   >
                     <CoatOfArmsSvg
                       config={saved.config}
                       className="h-14 w-12 shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-ink">
+                      <p className="truncate text-xs font-medium text-[#111827]">
                         {saved.config.familyName.trim() || 'Naamloos wapen'}
                       </p>
-                      <p className="font-mono text-[10px] text-ink-muted">
+                      <p className="font-mono text-[10px] text-[#6B7280]">
                         {saved.referenceId} · {formatSavedDate(saved.savedAt)}
                       </p>
                     </div>
@@ -396,7 +413,7 @@ export function CoachTab() {
                         variant="outline"
                         size="sm"
                         onClick={() => loadSavedCrest(saved.id)}
-                        className="h-7 border-hairline bg-parchment/60 px-2 text-[11px] font-medium text-ink hover:border-gold hover:bg-parchment"
+                        className="h-7 border-[#E5E7EB] bg-[#F8F9FB] px-2 text-[11px] font-medium text-[#111827] hover:border-[#D1D5DB] hover:bg-white"
                       >
                         <FolderOpen className="h-3 w-3" />
                         Laad
@@ -406,7 +423,7 @@ export function CoachTab() {
                         onClick={() => deleteSavedCrest(saved.id)}
                         title="Verwijder uit bewaarde wapens"
                         aria-label={`Verwijder ${saved.config.familyName}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-transparent text-ink-muted transition-colors hover:border-burgundy/30 hover:bg-red-50 hover:text-burgundy"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded border border-transparent text-[#6B7280] transition-colors hover:border-[#A6262C]/30 hover:bg-red-50 hover:text-[#A6262C]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

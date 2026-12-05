@@ -16,6 +16,90 @@ import type {
   ValueOption,
 } from '@/types/heraldry';
 
+export const VALUES: ValueOption[] = [
+  {
+    id: 'dienstbaarheid',
+    label: 'Dienstbaarheid',
+    subtitle: 'Zorg, toewijding & nabijheid',
+    description:
+      'Erbij zijn voor anderen, zorg dragen en kracht putten uit wat men voor de gemeenschap betekent.',
+    tincture: 'zilver',
+    suggestedCharges: ['peony', 'bridge', 'anchor'],
+  },
+  {
+    id: 'standvastigheid',
+    label: 'Standvastigheid',
+    subtitle: 'Trouw, volharding & vast fundament',
+    description:
+      'Koers houden in veranderende tijden, geduldig bouwen en trouw blijven aan wie men is.',
+    tincture: 'azuur',
+    suggestedCharges: ['triple-mount', 'tower', 'oak'],
+  },
+  {
+    id: 'wijsheid',
+    label: 'Wijsheid',
+    subtitle: 'Inzicht, onderzoek & bezonnen oordeel',
+    description:
+      'Nieuwsgierigheid, helder denken en het doorgeven van kennis aan volgende generaties.',
+    tincture: 'goud',
+    suggestedCharges: ['star-8', 'book', 'key'],
+  },
+  {
+    id: 'bescheidenheid',
+    label: 'Bescheidenheid',
+    subtitle: 'Eenvoud, oprechtheid & stille waardigheid',
+    description:
+      'Grootheid zonder uiterlijk vertoon: spreken door daden in plaats van grote woorden.',
+    tincture: 'zilver',
+    suggestedCharges: ['peony', 'rose', 'wheat'],
+  },
+  {
+    id: 'verbondenheid',
+    label: 'Verbondenheid',
+    subtitle: 'Familieband, warmte & bruggen slaan',
+    description:
+      'Generaties samenbrengen, een warm thuis bieden en mensen over grenzen heen verbinden.',
+    tincture: 'azuur',
+    suggestedCharges: ['bridge', 'wheat', 'oak'],
+  },
+  {
+    id: 'moed',
+    label: 'Moed',
+    subtitle: 'Daadkracht, bescherming & initiatief',
+    description:
+      'Durven opstaan voor wat rechtvaardig is en nieuwe wegen inslaan wanneer het erop aankomt.',
+    tincture: 'keel',
+    suggestedCharges: ['lion', 'eagle', 'ship'],
+  },
+  {
+    id: 'creativiteit',
+    label: 'Creativiteit',
+    subtitle: 'Verbeelding, vakmanschap & vernieuwing',
+    description:
+      'Schoonheid, vindingrijkheid en het vermogen om met hoofd en handen iets blijvends te scheppen.',
+    tincture: 'purper',
+    suggestedCharges: ['swan', 'fleur-de-lis', 'star-8'],
+  },
+  {
+    id: 'vrijheid',
+    label: 'Vrijheid',
+    subtitle: 'Ruime blik, onafhankelijkheid & open horizon',
+    description:
+      'Zelfstandigheid van geest, liefde voor de natuur en de moed om het eigen pad te kiezen.',
+    tincture: 'sinopel',
+    suggestedCharges: ['eagle', 'ship', 'stag'],
+  },
+  {
+    id: 'integriteit',
+    label: 'Integriteit',
+    subtitle: 'Eerlijkheid, rechtvaardigheid & woord houden',
+    description:
+      'Een rechte rug, oprechte keuzes en verantwoordelijkheid nemen voor elke generatie na ons.',
+    tincture: 'sabel',
+    suggestedCharges: ['key', 'book', 'crown'],
+  },
+];
+
 export const REGIONS: RegionOption[] = [
   {
     id: 'kust',
@@ -55,9 +139,9 @@ export const REGIONS: RegionOption[] = [
     label: 'Heuvels & Grensland',
     subtitle: 'Vlaamse Ardennen, Hageland, Limburg, Ardennen',
     description:
-      'Glooiende heuvelruggen, holle wegen en steengroeven; klassiek gekenmerkt door sabel, keel en de drieberg.',
-    defaultTincture: 'sabel',
-    secondaryTincture: 'goud',
+      'Glooiende heuvelruggen, holle wegen en steengroeven; klassiek gekenmerkt door azuur, sabel en de drieberg.',
+    defaultTincture: 'azuur',
+    secondaryTincture: 'zilver',
     suggestedOrdinary: 'chevron',
     suggestedCharge: 'triple-mount',
   },
@@ -66,7 +150,7 @@ export const REGIONS: RegionOption[] = [
     label: 'Historische Handelsstad',
     subtitle: 'Antwerpen, Brugge, Gent, Amsterdam, Utrecht, Leuven',
     description:
-      'Gilden, belforten, schepenhuizen en vrije burgerij; fier uitgedrukt in keel, goud en stedelijke tekens.',
+      'Gilden, universiteiten, belforten en vrije burgerij; fier uitgedrukt in azuur, keel en goud.',
     defaultTincture: 'keel',
     secondaryTincture: 'goud',
     suggestedOrdinary: 'chief',
@@ -78,7 +162,7 @@ export const REGIONS: RegionOption[] = [
     subtitle: 'Verbonden over grenzen en generaties heen',
     description:
       'Een familiegeschiedenis die verschillende landen of windstreken verbindt, vaak weerspiegeld in een ster of gevierendeeld schild.',
-    defaultTincture: 'purper',
+    defaultTincture: 'azuur',
     secondaryTincture: 'goud',
     suggestedOrdinary: 'bend',
     suggestedCharge: 'star-8',
@@ -116,12 +200,12 @@ export const HERITAGES: HeritageOption[] = [
   },
   {
     id: 'wetenschap',
-    label: 'Wetenschap, Recht & Onderwijs',
+    label: 'Wetenschap, Zorg & Onderwijs',
     subtitle: 'Studie, geneeskunde, rechtspraak & kennis',
     description:
-      'Denkers, leraren en onderzoekers die waarheid, recht en kennis doorgaven aan nieuwe generaties.',
+      'Denkers, artsen, leraren en onderzoekers die zorg, recht en kennis doorgaven aan nieuwe generaties.',
     suggestedOrdinary: 'pale',
-    suggestedCharges: ['book', 'key', 'star-8', 'eagle'],
+    suggestedCharges: ['peony', 'star-8', 'book', 'key'],
   },
   {
     id: 'bestuur',
@@ -158,78 +242,26 @@ export const HERITAGES: HeritageOption[] = [
     description:
       'Een thuis waar tafel en hart openstaan en familiewortels zorgvuldig worden gekoesterd.',
     suggestedOrdinary: 'chevron',
-    suggestedCharges: ['oak', 'rose', 'bridge', 'swan'],
-  },
-];
-
-export const VALUES: ValueOption[] = [
-  {
-    id: 'moed',
-    label: 'Moed & Kracht',
-    subtitle: 'Keel (Rood)',
-    description: 'Daadkracht, vastberadenheid en opkomen voor wat rechtvaardig is.',
-    tincture: 'keel',
-  },
-  {
-    id: 'trouw',
-    label: 'Trouw & Wijsheid',
-    subtitle: 'Azuur (Blauw)',
-    description: 'Betrouwbaarheid, bezonnen oordeel en duurzame verbondenheid.',
-    tincture: 'azuur',
-  },
-  {
-    id: 'groei',
-    label: 'Groei, Hoop & Vrijheid',
-    subtitle: 'Sinopel (Groen)',
-    description: 'Levenskracht, vernieuwing en openheid voor de toekomst.',
-    tincture: 'sinopel',
-  },
-  {
-    id: 'standvastigheid',
-    label: 'Standvastigheid & Diepgang',
-    subtitle: 'Sabel (Zwart)',
-    description: 'Volharding, nuchterheid en een rustige innerlijke kracht.',
-    tincture: 'sabel',
-  },
-  {
-    id: 'waardigheid',
-    label: 'Waardigheid & Visie',
-    subtitle: 'Purper (Paars)',
-    description: 'Ruime blik, diplomatie en zelfstandigheid van geest.',
-    tincture: 'purper',
-  },
-  {
-    id: 'edelmoedigheid',
-    label: 'Edelmoedigheid & Licht',
-    subtitle: 'Goud (Metaal)',
-    description: 'Vrijgevigheid, warmte en het doorgeven van wijsheid.',
-    tincture: 'goud',
-  },
-  {
-    id: 'zuiverheid',
-    label: 'Zuiverheid & Oprechtheid',
-    subtitle: 'Zilver (Metaal)',
-    description: 'Eerlijkheid, helderheid en vrede in woord en daad.',
-    tincture: 'zilver',
+    suggestedCharges: ['oak', 'peony', 'bridge', 'swan'],
   },
 ];
 
 export const SHIELD_SHAPES: ShieldShapeOption[] = [
   {
+    id: 'french',
+    label: 'Frans Schild',
+    subtitle: 'Klassieke accoladepunt — elegant Vlaams & Nederlands',
+    description:
+      'Herkenbaar aan de strakke bovenrand en subtiele spitse punt onderaan; tijdloos in klassieke wapenboeken.',
+    blazonLabel: 'een Frans schild',
+  },
+  {
     id: 'spanish',
     label: 'Spaans Schild',
     subtitle: 'Afgeronde onderzijde — standaard in NL & Vlaanderen',
     description:
-      'De klassieke, evenwichtige schildvorm met ronde schildvoet; meest gebruikt door de Vlaamse Heraldische Raad en het CBG.',
+      'De klassieke, evenwichtige schildvorm met ronde schildvoet; veelgebruikt door de Vlaamse Heraldische Raad en het CBG.',
     blazonLabel: 'een Spaans schild',
-  },
-  {
-    id: 'french',
-    label: 'Frans Schild',
-    subtitle: 'Accoladevormige punt — elegant 17e–18e eeuws',
-    description:
-      'Herkenbaar aan de sierlijke spitse accolade aan de onderzijde, geliefd in klassieke wapenboeken.',
-    blazonLabel: 'een Frans schild',
   },
   {
     id: 'english',
@@ -386,6 +418,12 @@ export const CHARGE_LAYOUTS: {
   description: string;
 }[] = [
   {
+    id: 'chief-triad',
+    label: 'Hoofdfiguur met schildhoofd-triade',
+    description:
+      'Krachtige hoofdfiguur onderaan met een subtiel schildhoofd van twee flankerende symbolen rond één centraal teken.',
+  },
+  {
     id: 'single',
     label: 'Enkel hoofdsymbool',
     description: 'Eén krachtige centrale figuur — maximaal leesbaar op afstand.',
@@ -432,154 +470,91 @@ export const ORNAMENT_STYLES: {
     label: 'Volledig familiewapen',
     subtitle: 'Helm, dekkleden, helmteken & devieslint',
     description:
-      'De complete heraldische uitvoering met steekhelm, wrong, dekkleden, uitkomend helmteken en wapenspreuk.',
+      'De complete heraldische uitvoering met steekhelm, wrong, dekkleden, helmteken en wapenspreuk.',
   },
 ];
 
+/** Curated personal Dutch mottos (with optional Latin) kept for Studio quick-picks */
 export const CURATED_MOTTOS: MottoOption[] = [
   {
-    id: 'standvastig-in-trouw',
-    text: 'Standvastig in Trouw',
-    translation: 'Standvastig in Trouw',
+    id: 'door-anderen-op-te-tillen',
+    text: 'Door anderen op te tillen, stijgen wij',
+    translation: 'Levando Alios Ascendimus',
     language: 'nl',
-    meaning: 'Onwankelbare loyaliteit aan familie en overtuiging.',
-    themes: ['trouw', 'standvastigheid'],
-  },
-  {
-    id: 'met-moed-en-beleid',
-    text: 'Met Moed en Beleid',
-    translation: 'Met Moed en Beleid',
-    language: 'nl',
-    meaning: 'Daadkracht verbonden met wijs en doordacht handelen.',
-    themes: ['moed', 'trouw'],
-  },
-  {
-    id: 'diepe-wortels-hoge-kruin',
-    text: 'Diepe Wortels, Hoge Kruin',
-    translation: 'Diepe Wortels, Hoge Kruin',
-    language: 'nl',
-    meaning: 'Groeien naar de toekomst vanuit eerbied voor de voorouders.',
-    themes: ['groei', 'standvastigheid'],
-  },
-  {
-    id: 'eendracht-geeft-kracht',
-    text: 'Eendracht Geeft Kracht',
-    translation: 'Eendracht Geeft Kracht',
-    language: 'nl',
-    meaning: 'Samenhorigheid als blijvend fundament van het geslacht.',
-    themes: ['moed', 'edelmoedigheid'],
+    meaning: 'Ware verheffing ontstaat door dienstbaarheid, bescheidenheid en verbondenheid.',
+    themes: ['dienstbaarheid', 'bescheidenheid', 'verbondenheid'],
   },
   {
     id: 'helder-van-geest-vast-van-hand',
-    text: 'Helder van Geest, Vast van Hand',
-    translation: 'Helder van Geest, Vast van Hand',
+    text: 'Helder van geest, vast van hand',
+    translation: 'Mente Clara, Manu Firma',
     language: 'nl',
     meaning: 'Helder inzicht gekoppeld aan betrouwbaar vakmanschap.',
-    themes: ['zuiverheid', 'standvastigheid'],
+    themes: ['wijsheid', 'standvastigheid', 'integriteit'],
   },
   {
-    id: 'door-arbeid-en-trouw',
-    text: 'Door Arbeid en Trouw',
-    translation: 'Door Arbeid en Trouw',
+    id: 'diepe-wortels-open-horizon',
+    text: 'Diepe wortels, open horizon',
+    translation: 'Radices Profundae, Horizon Apertus',
     language: 'nl',
-    meaning: 'Vlijt, eerlijk werk en trouw aan elkaar.',
-    themes: ['standvastigheid', 'trouw'],
+    meaning: 'Groeien naar de toekomst vanuit eerbied voor afkomst en natuur.',
+    themes: ['vrijheid', 'standvastigheid', 'verbondenheid'],
   },
   {
-    id: 'over-water-en-tijd',
-    text: 'Over Water en Tijd',
-    translation: 'Over Water en Tijd',
+    id: 'koersvast-door-elke-stroming',
+    text: 'Koersvast door elke stroming',
+    translation: 'Per Undas Constantes',
     language: 'nl',
-    meaning: 'Bestendig blijven in veranderende getijden en generaties.',
-    themes: ['trouw', 'groei'],
+    meaning: 'Standvastigheid en moed wanneer tijden en getijden keren.',
+    themes: ['moed', 'standvastigheid', 'vrijheid'],
   },
   {
-    id: 'in-eer-en-eenvoud',
-    text: 'In Eer en Eenvoud',
-    translation: 'In Eer en Eenvoud',
+    id: 'in-eenvoud-en-trouw',
+    text: 'In eenvoud en trouw',
+    translation: 'Simplicitate et Fide',
     language: 'nl',
     meaning: 'Oprechte waardigheid zonder uiterlijk vertoon.',
-    themes: ['zuiverheid', 'waardigheid'],
+    themes: ['bescheidenheid', 'integriteit'],
   },
   {
-    id: 'wij-bouwen-bruggen',
-    text: 'Wij Bouwen Bruggen',
-    translation: 'Wij Bouwen Bruggen',
+    id: 'wij-bouwen-bruggen-tussen-generaties',
+    text: 'Wij bouwen bruggen tussen generaties',
+    translation: 'Pontes Inter Aetates',
     language: 'nl',
-    meaning: 'Verbinding leggen tussen mensen, streken en generaties.',
-    themes: ['edelmoedigheid', 'groei'],
+    meaning: 'Verbinding leggen tussen mensen, streken en tijdperken.',
+    themes: ['verbondenheid', 'dienstbaarheid'],
   },
   {
-    id: 'fortiter-et-fideliter',
-    text: 'Fortiter et Fideliter',
-    translation: 'Moedig en Trouw',
-    language: 'la',
-    meaning: 'Klassiek devies voor kracht gekoppeld aan blijvende trouw.',
-    themes: ['moed', 'trouw'],
+    id: 'met-open-oog-en-warme-hand',
+    text: 'Met open oog en warme hand',
+    translation: 'Oculo Aperto, Manu Benigna',
+    language: 'nl',
+    meaning: 'Aandachtige wijsheid verbonden met zorgzame daadkracht.',
+    themes: ['wijsheid', 'dienstbaarheid', 'creativiteit'],
   },
   {
-    id: 'per-aspera-ad-astra',
-    text: 'Per Aspera ad Astra',
-    translation: 'Langs Ruwe Wegen naar de Sterren',
+    id: 'levando-alios-ascendimus',
+    text: 'Levando Alios Ascendimus',
+    translation: 'Door anderen op te tillen, stijgen wij',
     language: 'la',
-    meaning: 'Door volharding en moed het hoogste bereiken.',
-    themes: ['moed', 'standvastigheid'],
+    meaning: 'Door anderen te verheffen, groeien wij zelf.',
+    themes: ['dienstbaarheid', 'bescheidenheid', 'verbondenheid'],
   },
   {
-    id: 'virtute-et-labore',
-    text: 'Virtute et Labore',
-    translation: 'Door Deugd en Arbeid',
+    id: 'mente-clara-manu-firma',
+    text: 'Mente Clara, Manu Firma',
+    translation: 'Helder van geest, vast van hand',
     language: 'la',
-    meaning: 'Eervol karakter en nijvere inzet.',
-    themes: ['standvastigheid', 'edelmoedigheid'],
+    meaning: 'Helder denken en standvastig vakmanschap.',
+    themes: ['wijsheid', 'standvastigheid', 'integriteit'],
   },
   {
-    id: 'semper-fidelis',
-    text: 'Semper Fidelis',
-    translation: 'Altijd Trouw',
+    id: 'per-undas-constantes',
+    text: 'Per Undas Constantes',
+    translation: 'Koersvast door elke stroming',
     language: 'la',
-    meaning: 'Onveranderlijke trouw aan familie en woord.',
-    themes: ['trouw', 'zuiverheid'],
-  },
-  {
-    id: 'sapientia-et-constantia',
-    text: 'Sapientia et Constantia',
-    translation: 'Wijsheid en Standvastigheid',
-    language: 'la',
-    meaning: 'Bezonnen kennis ondersteund door volharding.',
-    themes: ['trouw', 'standvastigheid'],
-  },
-  {
-    id: 'crescit-sub-pondere-virtus',
-    text: 'Crescit sub Pondere Virtus',
-    translation: 'Deugd Groeit onder Beproeving',
-    language: 'la',
-    meaning: 'Tegenspoed maakt de wortels van de familie sterker.',
-    themes: ['groei', 'moed'],
-  },
-  {
-    id: 'lux-in-tenebris',
-    text: 'Lux in Tenebris',
-    translation: 'Licht in de Duisternis',
-    language: 'la',
-    meaning: 'Hoop, helderheid en richting in moeilijke tijden.',
-    themes: ['edelmoedigheid', 'zuiverheid'],
-  },
-  {
-    id: 'concordia-parvae-res-crescunt',
-    text: 'Concordia Res Parvae Crescunt',
-    translation: 'Door Eendracht Groeien Kleine Dingen',
-    language: 'la',
-    meaning: 'Historisch devies uit de Lage Landen over samenhorigheid.',
-    themes: ['groei', 'edelmoedigheid'],
-  },
-  {
-    id: 'veritas-et-honestas',
-    text: 'Veritas et Honestas',
-    translation: 'Waarheid en Eerbaarheid',
-    language: 'la',
-    meaning: 'Leven in oprechtheid, rechtvaardigheid en waardigheid.',
-    themes: ['zuiverheid', 'waardigheid'],
+    meaning: 'Rustige standvastigheid in beweging en verandering.',
+    themes: ['moed', 'standvastigheid', 'vrijheid'],
   },
 ];
 

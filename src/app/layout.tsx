@@ -1,35 +1,28 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Cinzel, Inter } from "next/font/google";
+import { Inter, Newsreader } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
-const cormorantGaramond = Cormorant_Garamond({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   variable: "--font-serif",
   display: "swap",
 });
 
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-  display: "swap",
-});
-
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   variable: "--font-sans",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Wapenatelier — Ontwerp uw authentiek familiewapen",
+  title: "Wapenatelier — Ontwerp uw familiewapen",
   description:
-    "Ontwerp een authentiek familiewapen volgens de klassieke Vlaams-Nederlandse heraldiek. Met sprekend wapen, strikte kleurenregel, Nederlandse blazoenering en afdrukbare Wapenbrief.",
+    "Ontwerp een persoonlijk familiewapen volgens de klassieke Vlaams-Nederlandse heraldiek, met strikte kleurenregel, Nederlandse blazoenering en afdrukbaar wapendossier.",
   keywords: [
     "wapenatelier",
     "familiewapen",
@@ -51,7 +44,7 @@ export default function RootLayout({
   return (
     <html lang="nl">
       <body
-        className={`${inter.variable} ${cormorantGaramond.variable} ${cinzel.variable} flex min-h-screen flex-col bg-parchment font-sans text-ink antialiased selection:bg-burgundy/15 selection:text-burgundy`}
+        className={`${inter.variable} ${newsreader.variable} flex min-h-screen flex-col bg-white font-sans text-[#111827] antialiased selection:bg-[#EEF2FA] selection:text-[#264B96]`}
       >
         <SiteHeader />
         <main className="flex-1">{children}</main>

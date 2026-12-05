@@ -37,6 +37,7 @@ export type ChargeId =
   | 'oak'
   | 'wheat'
   | 'rose'
+  | 'peony'
   | 'fleur-de-lis'
   | 'ship'
   | 'anchor'
@@ -53,7 +54,8 @@ export type ChargeLayout =
   | 'single'
   | 'three-2-1'
   | 'in-chief-two'
-  | 'with-ordinary';
+  | 'with-ordinary'
+  | 'chief-triad';
 
 export type OrnamentStyle = 'none' | 'helmet' | 'full';
 
@@ -61,6 +63,18 @@ export type RenderMode = 'color' | 'seal-gold' | 'seal-ink';
 
 export type CanvasTheme = 'parchment' | 'dark' | 'transparent';
 
+export type ValueId =
+  | 'dienstbaarheid'
+  | 'standvastigheid'
+  | 'wijsheid'
+  | 'bescheidenheid'
+  | 'verbondenheid'
+  | 'moed'
+  | 'creativiteit'
+  | 'vrijheid'
+  | 'integriteit';
+
+/** Legacy region & heritage identifiers kept for Studio/data backward compatibility */
 export type RegionId =
   | 'kust'
   | 'rivieren'
@@ -79,15 +93,6 @@ export type HeritageId =
   | 'pionieren'
   | 'gastvrijheid';
 
-export type ValueId =
-  | 'moed'
-  | 'trouw'
-  | 'groei'
-  | 'standvastigheid'
-  | 'waardigheid'
-  | 'edelmoedigheid'
-  | 'zuiverheid';
-
 export type ChargeCategory = 'dieren' | 'natuur' | 'ambacht' | 'symbolen';
 
 export interface CoatOfArmsConfig {
@@ -104,25 +109,41 @@ export interface CoatOfArmsConfig {
   chargeLayout: ChargeLayout;
   chiefCharge?: ChargeId;
   chiefChargeColor?: TinctureId;
+  chiefCenterCharge?: ChargeId;
+  chiefCenterChargeColor?: TinctureId;
   ornaments: OrnamentStyle;
   crestCharge?: ChargeId;
   motto: string;
+  mottoLatin?: string;
+  useLatinMotto?: boolean;
   mottoTranslation?: string;
   showMotto: boolean;
 }
 
 export interface SurveyAnswers {
+  // Step 1: Familie & achtergrond
   familyName: string;
+  originPlace: string;
+  craftOrTradition: string;
   foundedYear: string;
-  region: RegionId;
-  heritages: HeritageId[];
+
+  // Step 2: Waarden & verhaal
   values: ValueId[];
+  familyStory: string;
+
+  // Step 3: Spreuk
+  motto: string;
+  mottoLatin: string;
+  useLatinOnRibbon: boolean;
+
+  // Optional legacy / advanced overrides (preserved for backward compatibility)
+  region?: RegionId;
+  heritages?: HeritageId[];
   preferredCharge?: ChargeId;
   preferredOrdinary?: OrdinaryId;
   preferredShieldShape?: ShieldShape;
   preferredOrnaments?: OrnamentStyle;
-  motto: string;
-  mottoTranslation: string;
+  mottoTranslation?: string;
 }
 
 export interface TinctureInfo {
@@ -139,6 +160,7 @@ export interface TinctureInfo {
   symbolism: string;
   shortMeaning: string;
   associatedValue: ValueId;
+  virtues: [string, string, string];
 }
 
 export interface ChargeInfo {
@@ -182,6 +204,7 @@ export interface ValueOption {
   subtitle: string;
   description: string;
   tincture: TinctureId;
+  suggestedCharges: ChargeId[];
 }
 
 export interface ShieldShapeOption {
@@ -219,6 +242,68 @@ export interface MottoOption {
   themes: ValueId[];
 }
 
+export interface EtymologyMorpheme {
+  morpheme: string;
+  meaning: string;
+}
+
+export interface EtymologyAnalysis {
+  surname: string;
+  normalized: string;
+  literalMeaning: string;
+  originNote: string;
+  parts: EtymologyMorpheme[];
+  suggestedCharge: ChargeId;
+  suggestedOrdinary?: OrdinaryId;
+  suggestedTincture?: TinctureId;
+  confidence: 'exact' | 'root' | 'inferred';
+}
+
+export interface MottoPillar {
+  title: string;
+  description: string;
+}
+
+export interface MottoSuggestion {
+  id: string;
+  dutch: string;
+  latin: string;
+  rationale: string;
+  pillars: MottoPillar[];
+}
+
+export type ContextDomainId =
+  | 'zorg'
+  | 'wetenschap'
+  | 'bouwkunst'
+  | 'water'
+  | 'natuur'
+  | 'kunst'
+  | 'bestuur'
+  | 'gastvrijheid';
+
+export interface ContextSignal {
+  domain: ContextDomainId;
+  label: string;
+  matchedTerms: string[];
+  suggestedCharges: ChargeId[];
+  suggestedOrdinary?: OrdinaryId;
+  suggestedTincture?: TinctureId;
+  narrativeCue: string;
+}
+
+export interface ContextAnalysis {
+  signals: ContextSignal[];
+  primaryDomain: ContextDomainId | null;
+  secondaryDomain: ContextDomainId | null;
+  suggestedSupportingCharges: ChargeId[];
+  suggestedOrdinary?: OrdinaryId;
+  suggestedFieldColor?: TinctureId;
+  placeNote?: string;
+  craftNote?: string;
+  storyNote?: string;
+}
+
 export interface CantingMatch {
   matchedRoot: string;
   displayRoot: string;
@@ -250,13 +335,15 @@ export interface ValidationResult {
 
 export interface CrestProposal {
   id: string;
-  style: 'klassiek' | 'sprekend' | 'statig';
+  style: 'voorstel' | 'klassiek' | 'herautstuk' | 'sprekend' | 'statig';
+  isPrimary?: boolean;
   title: string;
   subtitle: string;
   reasoning: string;
   config: CoatOfArmsConfig;
   blazon: string;
   cantingMatch?: CantingMatch | null;
+  etymology?: EtymologyAnalysis;
 }
 
 export interface SymbolismItem {
@@ -281,6 +368,56 @@ export interface SymbolismStory {
   paragraphs: string[];
 }
 
+export interface DossierElement {
+  number: number;
+  category: 'veld' | 'hoofdfiguur' | 'schildhoofd' | 'helm' | 'wapenspreuk';
+  title: string;
+  subtitle: string;
+  description: string;
+}
+
+export interface DossierColorMeaning {
+  tincture: TinctureId;
+  name: string;
+  commonName: string;
+  hex: string;
+  role: string;
+  summary: string;
+  virtues: [string, string, string];
+}
+
+export interface DossierSymbolDeepMeaning {
+  chargeId: ChargeId;
+  tincture: TinctureId;
+  fieldColor: TinctureId;
+  title: string;
+  subtitle: string;
+  paragraphs: string[];
+}
+
+export interface DossierMottoPhilosophy {
+  dutch: string;
+  latin?: string;
+  displayOnRibbon: string;
+  intro: string;
+  pillars: MottoPillar[];
+}
+
+export interface DossierData {
+  familyName: string;
+  foundedYear?: string;
+  originPlace?: string;
+  craftOrTradition?: string;
+  referenceId: string;
+  etymology: EtymologyAnalysis;
+  elements: DossierElement[];
+  colorMeanings: DossierColorMeaning[];
+  symbolDeepMeanings: DossierSymbolDeepMeaning[];
+  mottoPhilosophy: DossierMottoPhilosophy;
+  blazon: string;
+  shortBlazon: string;
+}
+
 export interface ExampleCrest {
   id: string;
   familyName: string;
@@ -288,6 +425,7 @@ export interface ExampleCrest {
   tagline: string;
   isHeroPreset?: boolean;
   config: CoatOfArmsConfig;
+  surveyAnswers?: SurveyAnswers;
   blazon: string;
   story: string;
   cantingNote?: string;

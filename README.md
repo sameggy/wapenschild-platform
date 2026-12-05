@@ -2,18 +2,19 @@
 
 **Live demo:** [https://sameggy.github.io/wapenschild-platform/](https://sameggy.github.io/wapenschild-platform/)
 
-**Wapenatelier** is an archival Dutch & Flemish heraldry studio for designing authentic personal family coats of arms (*burgerlijke familiewapens*). Built with Next.js (static export), TypeScript, Tailwind CSS v4, and Zustand, it runs 100% client-side with zero external API dependencies.
+**Wapenatelier** is a Swiss-editorial Dutch & Flemish heraldry studio for designing authentic personal family coats of arms (*burgerlijke familiewapens*). Built with Next.js (static export), TypeScript, Tailwind CSS v4, and Zustand, it runs 100% client-side with zero external API dependencies.
 
 ## Kernfuncties
 
-- **6-stappen familieverhaal-vragenlijst (`/wizard`)**: Begeleide vragenlijst over familienaam en streek, erfgoed en ambacht, kernwaarden, compositie & symbool, stijl & wapenspreuk, en 3 uitgewerkte voorstellen met live voorbeeld.
-- **Sprekend wapen-engine (48 stamwoorden)**: Herkent Nederlandse en Vlaamse familienamen (zoals *Vermeulen*, *Van den Berg*, *De Vos*, *Bakker*, *Van Dijk*) en stelt direct passende *sprekende* wapenfiguren en historische toelichting voor.
+- **4-stappen verhaalgedreven interview (`/wizard`)**: Begeleid familieverhaal zonder heraldiekjargon — van familienaam, herkomst en roeping (met directe etymologiekaart), kernwaarden en familieverhaal, persoonlijke Nederlandse wapenspreuk, tot 3 uitgewerkte voorstellen met persoonlijk symboliekverhaal (*Waarom dit wapen bij jullie past*).
+- **Etymologie- & sprekend-wapen-engine (80+ naamstammen)**: Analyseert Nederlandse en Vlaamse familienamen (zoals *Eggermont*, *Vermeulen*, *Van Dijk*, *De Vries*, *De Vos*, *Bakker*), legt hun taalkundige herkomst uit en vertaalt naam, streek en beroep naar authentieke *sprekende* composities.
+- **Persoonlijke Nederlandse wapenspreuk-synthesizer**: Genereert op maat gemaakte, eigentijdse Nederlandse wapenspreuken vanuit naam, herkomst, roeping en waarden — met een optionele klassieke Latijnse variant op het lint.
+- **19 vectoriële wapenfiguren & klassieke composities**: Handgetekende heraldische SVG-figuren (waaronder leeuw, adelaar, pioenroos, grondverankerde drieberg, windmolen, korenaren, eik, anker, sleutels, hert, zwaan, ster, burcht) met ondersteuning voor schildhoofd-triades (*chief-triad*) en traditionele verdelingen.
 - **Authentieke heraldische regels & blazoenering**: Realtime controle op de **kleurregel** (*Rule of Tincture* — geen kleur op kleur, geen metaal op metaal) met 100-puntenscore, directe correctie met één klik, en automatische generatie van een formele Nederlandse *blazoenering*.
-- **18 vectoriële wapenfiguren**: Handgetekende heraldische SVG-figuren (o.a. leeuw, adelaar, windmolen, korenaren, eik, anker, sleutels, hert, zwaan, ster, burcht) op klassieke schildvormen en verdelingen.
 - **Weergavemodi**: Bekijk uw wapen in traditionele heraldische **kleur**, als **lakzegel**, **gouden zegelring**, of **gravure**.
-- **Fijnregeling-studio (`/configurator`)**: Volledige controle over tincturen, verdelingen, stukken, ornamenten (helm, dekkleden, helmkroon, helmteken, wapenspreuk), ongedaan maken/opnieuw uitvoeren (*undo/redo*) en lokale opslag.
-- **Printbare A4 Wapenbrief (`/result`)**: Archivaal vormgegeven certificaat geoptimaliseerd voor A4-afdrukken (`@media print`), inclusief formele blazoenering, symboliekverhaal en verwijzing naar de *Vlaamse Heraldische Raad (VHR)* en *CBG / NGH*.
-- **Export & delen**: Directe export naar schaalbare **SVG** (met `<title>` en `<desc>`), hoge-resolutie **PNG** (`2048×2400`), en stateloze **deellinks** (`?w=...`).
+- **Wapenstudio (`/configurator`)**: Verfijnde Zwitsers-redactionele studio met volledige controle over tincturen, verdelingen, wapenfiguren (incl. schildhoofd-triade), ornamenten (helm, dekkleden, helmkroon, helmteken, wapenspreuk), kleurregel-coach, ongedaan maken/opnieuw uitvoeren (*undo/redo*) en lokale opslag.
+- **7-secties Wapendossier & printbare A4 Wapenbrief (`/result`)**: Redactioneel familiedossier met symboolmedaillons en verweven familiecontext, plus een strakke typografische A4-wapenbrief geoptimaliseerd voor afdrukken (`@media print`) met formele blazoenering en verwijzing naar de *Vlaamse Heraldische Raad (VHR)* en *CBG / NGH*.
+- **Export & delen**: Directe export naar opzichzelfstaande schaalbare **SVG** (met `<title>` en `<desc>`), hoge-resolutie **PNG** (`2048×2400`), en stateloze **deellinks** (`?w=...`).
 
 ## Lokaal ontwikkelen
 

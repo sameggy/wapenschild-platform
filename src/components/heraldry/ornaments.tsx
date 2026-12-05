@@ -23,8 +23,9 @@ interface MantlingProps {
 }
 
 /**
- * Symmetrical lush flowing acanthus dekkleden (mantling) cascading from the helmet
- * down both flanks of the shield. Outer face in primary colour, lining in primary metal.
+ * Symmetrical Flemish-Dutch acanthus dekkleden (mantling) flowing naturally from
+ * behind the torse and helmet around both flanks of the shield.
+ * Outer fronds in primary colour, turned-back inner curls in primary metal.
  */
 export function HeraldicMantling({
   colour,
@@ -34,108 +35,194 @@ export function HeraldicMantling({
 }: MantlingProps) {
   const outer = resolveSurface(colour, renderMode, 'mantlingOuter', idPrefix);
   const inner = resolveSurface(metal, renderMode, 'mantlingInner', idPrefix);
-  const strokeW = renderMode === 'seal-ink' ? 1.85 : 1.7;
+  const colourVisual = getTinctureVisual(colour);
+  const strokeW = renderMode === 'seal-ink' ? 1.75 : 1.65;
+
+  const shadeFill =
+    renderMode === 'color'
+      ? colourVisual.darkHex
+      : renderMode === 'seal-gold'
+        ? '#4D350A'
+        : SEAL_INK_FG;
+  const shadeOpacity = renderMode === 'color' ? 0.34 : renderMode === 'seal-gold' ? 0.35 : 0.16;
+  const innerShadeOpacity = renderMode === 'color' ? 0.16 : 0.14;
 
   const renderHalf = (mirror: boolean) => (
-    <g transform={mirror ? 'translate(500, 0) scale(-1, 1)' : undefined}>
-      {/* Upper sweeping mantling scroll (outer colour) */}
+    <g
+      transform={mirror ? 'translate(500, 0) scale(-1, 1)' : undefined}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      {/* 1. Upper sweeping scroll tendril rising alongside the helmet crown */}
       <path
         d={[
-          'M 232 132',
-          'C 188 122, 134 132, 92 162',
-          'C 64 182, 46 214, 52 248',
-          'C 58 274, 82 284, 98 270',
-          'C 80 264, 72 246, 80 226',
-          'C 88 206, 112 194, 138 198',
-          'C 118 214, 108 242, 112 272',
-          'C 116 300, 128 320, 140 330',
-          'L 164 212',
-          'C 188 194, 212 184, 236 178 Z',
+          'M 208 124',
+          'C 186 112, 160 108, 144 118',
+          'C 134 124, 134 134, 144 138',
+          'C 152 141, 158 134, 152 126',
+          'C 146 119, 134 122, 132 132',
+          'C 130 144, 144 152, 162 150',
+          'C 178 148, 194 142, 212 138 Z',
         ].join(' ')}
         fill={outer.fill}
         stroke={outer.stroke}
         strokeWidth={strokeW}
-        strokeLinejoin="round"
       />
-      {/* Upper turned-back acanthus lining curl (primary metal) */}
+      {/* Coiled silver/metal acanthus bud at tip of upper tendril */}
       <path
         d={[
-          'M 192 146',
-          'C 154 146, 114 162, 88 188',
-          'C 70 206, 62 232, 72 252',
-          'C 82 242, 86 226, 98 214',
-          'C 116 196, 146 186, 184 182 Z',
+          'M 122 124',
+          'C 116 112, 128 99, 144 103',
+          'C 154 106, 155 118, 146 125',
+          'C 138 130, 126 128, 122 124 Z',
+        ].join(' ')}
+        fill={inner.fill}
+        stroke={inner.stroke}
+        strokeWidth={strokeW * 0.92}
+      />
+      <path
+        d="M 128 114 C 134 108, 144 109, 147 116 M 126 120 C 133 116, 140 118, 144 122"
+        fill="none"
+        stroke={inner.detailStroke}
+        strokeWidth={0.95}
+        strokeOpacity={0.55}
+      />
+
+      {/* 2. Upper billowing shoulder plume behind helmet & wrapping shield top corner */}
+      <path
+        d={[
+          'M 224 124',
+          'C 202 128, 178 138, 156 154',
+          'C 142 142, 122 138, 108 148',
+          'C 96 156, 94 172, 106 180',
+          'C 90 180, 76 190, 74 204',
+          'C 86 202, 98 206, 106 214',
+          'C 84 212, 62 224, 52 246',
+          'C 64 242, 76 244, 86 250',
+          'C 68 258, 56 274, 54 294',
+          'C 66 286, 80 282, 94 284',
+          'L 132 244',
+          'L 136 202',
+          'C 164 192, 198 182, 226 172 Z',
+        ].join(' ')}
+        fill={outer.fill}
+        stroke={outer.stroke}
+        strokeWidth={strokeW}
+      />
+      {/* Upper shoulder fold depth shadow */}
+      <path
+        d={[
+          'M 218 140',
+          'C 192 146, 166 158, 144 176',
+          'C 162 174, 184 172, 214 164 Z',
+        ].join(' ')}
+        fill={shadeFill}
+        fillOpacity={shadeOpacity}
+      />
+
+      {/* Upper turned-back metal acanthus scroll nestled in shoulder plume */}
+      <path
+        d={[
+          'M 152 162',
+          'C 132 154, 112 160, 102 174',
+          'C 94 186, 98 202, 112 208',
+          'C 104 198, 108 186, 118 182',
+          'C 110 194, 114 208, 126 212',
+          'C 138 206, 148 194, 158 184',
+          'C 166 176, 162 166, 152 162 Z',
         ].join(' ')}
         fill={inner.fill}
         stroke={inner.stroke}
         strokeWidth={strokeW * 0.9}
-        strokeLinejoin="round"
       />
 
-      {/* Mid flanking cascading leaf curl (outer colour) */}
+      {/* 3. Grand mid-flank outer colour acanthus sweep curving down past shield side */}
       <path
         d={[
-          'M 136 224',
-          'C 96 238, 62 274, 56 322',
-          'C 52 356, 70 388, 102 396',
-          'C 118 400, 128 390, 124 376',
-          'C 104 374, 92 358, 94 336',
-          'C 96 312, 116 296, 136 290 Z',
+          'M 134 218',
+          'C 104 224, 72 242, 56 274',
+          'C 44 298, 48 328, 66 348',
+          'C 58 326, 62 302, 76 286',
+          'C 88 272, 108 264, 128 264',
+          'C 108 280, 96 306, 96 336',
+          'C 96 364, 108 388, 128 398',
+          'L 138 242 Z',
         ].join(' ')}
         fill={outer.fill}
         stroke={outer.stroke}
         strokeWidth={strokeW}
-        strokeLinejoin="round"
       />
-      {/* Mid turned-back inner lining (primary metal) */}
+      {/* Mid-flank secondary outer lobe accent */}
       <path
         d={[
-          'M 124 252',
-          'C 94 268, 76 298, 74 330',
-          'C 73 352, 84 372, 102 380',
-          'C 92 362, 92 338, 102 318',
-          'C 110 302, 122 290, 134 282 Z',
-        ].join(' ')}
-        fill={inner.fill}
-        stroke={inner.stroke}
-        strokeWidth={strokeW * 0.85}
-        strokeLinejoin="round"
-      />
-
-      {/* Lower tapering acanthus tail curl (outer colour + metal tip) */}
-      <path
-        d={[
-          'M 132 326',
-          'C 104 344, 86 380, 96 416',
-          'C 104 440, 128 452, 152 444',
-          'C 138 432, 134 414, 142 396',
-          'C 148 382, 158 372, 166 364 Z',
+          'M 86 244',
+          'C 66 246, 52 256, 46 270',
+          'C 58 268, 70 272, 78 280',
+          'C 84 266, 94 254, 108 248 Z',
         ].join(' ')}
         fill={outer.fill}
         stroke={outer.stroke}
-        strokeWidth={strokeW}
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 122 362 C 108 380, 104 404, 114 424 C 124 434, 138 438, 146 436 C 134 424, 132 406, 138 388 Z"
-        fill={inner.fill}
-        stroke={inner.stroke}
-        strokeWidth={strokeW * 0.85}
-        strokeLinejoin="round"
+        strokeWidth={strokeW * 0.92}
       />
 
-      {/* Crisp engraved acanthus leaf rib veins */}
+      {/* 4. Rich silver/metal turned-back acanthus leaves hugging the shield flank cleanly */}
       <path
         d={[
-          'M 186 158 C 148 164, 112 182, 86 212',
-          'M 116 266 C 92 288, 80 318, 84 352',
-          'M 126 376 C 118 394, 118 412, 128 426',
+          'M 128 256',
+          'C 106 264, 86 282, 78 308',
+          'C 72 326, 76 346, 88 358',
+          'C 74 358, 64 368, 64 382',
+          'C 76 380, 86 384, 92 394',
+          'C 84 402, 84 416, 98 424',
+          'C 110 430, 124 426, 132 414',
+          'C 120 412, 114 402, 118 390',
+          'C 122 378, 130 368, 136 356',
+          'C 124 352, 116 342, 118 328',
+          'C 120 314, 128 304, 136 296 Z',
+        ].join(' ')}
+        fill={inner.fill}
+        stroke={inner.stroke}
+        strokeWidth={strokeW}
+      />
+      {/* Subtle shaded fold along inner metal acanthus spine */}
+      <path
+        d={[
+          'M 124 274',
+          'C 106 286, 94 308, 92 332',
+          'C 90 352, 98 372, 112 384',
+          'C 104 364, 104 338, 112 316',
+          'C 118 300, 124 288, 130 280 Z',
+        ].join(' ')}
+        fill={inner.detailStroke}
+        fillOpacity={innerShadeOpacity}
+      />
+
+      {/* Fine curled lower-inner metal flourish tucked cleanly at shield mid-side */}
+      <path
+        d={[
+          'M 128 294',
+          'C 114 300, 104 314, 106 328',
+          'C 108 338, 118 342, 126 336',
+          'C 120 330, 118 322, 124 316',
+          'C 128 312, 132 304, 134 298 Z',
+        ].join(' ')}
+        fill={outer.fill}
+        stroke={outer.stroke}
+        strokeWidth={strokeW * 0.88}
+      />
+
+      {/* 5. Crisp engraved acanthus rib veins */}
+      <path
+        d={[
+          'M 192 146 C 162 154, 136 168, 114 190',
+          'M 118 242 C 92 258, 74 282, 68 312',
+          'M 116 312 C 102 334, 98 362, 106 388',
+          'M 106 388 C 104 402, 108 412, 118 418',
         ].join(' ')}
         fill="none"
         stroke={outer.detailStroke}
-        strokeWidth={1.1}
-        strokeOpacity={0.65}
-        strokeLinecap="round"
+        strokeWidth={1.05}
+        strokeOpacity={0.55}
       />
     </g>
   );
@@ -156,7 +243,9 @@ interface HelmetProps {
 }
 
 /**
- * Dignified closed steel steekhelm (tilting helmet) with 6-twist torse (wrong).
+ * Dignified front-facing steel steekhelm (tilting helmet) with metallic shading,
+ * horizontal visor slits, curved gorget with brass rivets, and an arched
+ * two-tone wrong (torse) hugging the crown.
  */
 export function TiltingHelmet({
   colour,
@@ -181,9 +270,23 @@ export function TiltingHelmet({
         ? `url(#${idPrefix}-gold-mid)`
         : `url(#${idPrefix}-hatch-engraved)`;
 
+  const visorRecessFill =
+    renderMode === 'color'
+      ? '#3B281E'
+      : renderMode === 'seal-gold'
+        ? '#261804'
+        : SEAL_INK_FG;
+
+  const leatherLiningFill =
+    renderMode === 'color'
+      ? '#8F5E38'
+      : renderMode === 'seal-gold'
+        ? '#6B4B0A'
+        : `url(#${idPrefix}-hatch-engraved)`;
+
   const rivetFill =
     renderMode === 'color'
-      ? '#D4A024'
+      ? '#D4A72C'
       : renderMode === 'seal-gold'
         ? '#FFF0BE'
         : SEAL_INK_FG;
@@ -191,98 +294,214 @@ export function TiltingHelmet({
   const helmetStroke =
     renderMode === 'seal-gold' ? '#2E1F05' : renderMode === 'seal-ink' ? SEAL_INK_FG : ARCHIVAL_INK;
 
+  // Arched 7-twist torse hugging the rounded crown of the helmet
+  const twists = [
+    { cx: 211, cy: 113, rot: -32 },
+    { cx: 223, cy: 105, rot: -20 },
+    { cx: 236, cy: 100, rot: -10 },
+    { cx: 250, cy: 98, rot: 0 },
+    { cx: 264, cy: 100, rot: 10 },
+    { cx: 277, cy: 105, rot: 20 },
+    { cx: 289, cy: 113, rot: 32 },
+  ];
+
   return (
     <g strokeLinejoin="round" strokeLinecap="round">
-      {/* Contoured gorget / neck guard resting cleanly on the shield rim */}
-      <path
-        d="M 206 184 C 218 196, 234 202, 250 202 C 266 202, 282 196, 294 184 L 284 166 L 216 166 Z"
-        fill={steelDarkFill}
-        stroke={helmetStroke}
-        strokeWidth={1.8}
-      />
-      {/* Lower chin & neck plate */}
-      <path
-        d="M 214 148 L 212 178 C 224 190, 238 194, 250 194 C 262 194, 276 190, 288 178 L 286 148 Z"
-        fill={steelFill}
-        stroke={helmetStroke}
-        strokeWidth={1.9}
-      />
-      {/* Main domed skull & pointed tilting visor */}
-      <path
-        d={[
-          'M 210 144',
-          'C 208 122, 224 106, 250 106',
-          'C 276 106, 292 122, 290 144',
-          'L 285 154',
-          'C 272 161, 259 164, 250 165',
-          'C 241 164, 228 161, 215 154 Z',
-        ].join(' ')}
-        fill={steelFill}
-        stroke={helmetStroke}
-        strokeWidth={2.0}
-      />
-      {/* Sinister shading facet on helmet dome */}
-      <path
-        d="M 250 106 C 276 106, 292 122, 290 144 L 285 154 C 272 161, 259 164, 250 165 Z"
-        fill={steelDarkFill}
-        fillOpacity={renderMode === 'seal-ink' ? 0.55 : 0.4}
-      />
-      {/* Central vertical helmet keel ridge */}
-      <line x1={250} y1={108} x2={250} y2={192} stroke={helmetStroke} strokeWidth={1.6} />
-
-      {/* Horizontal ocularium / visor sight slit */}
-      <path
-        d="M 218 145 C 230 149, 240 150, 250 150 C 260 150, 270 149, 282 145 L 280 150 C 269 154, 259 155, 250 155 C 241 155, 231 154, 220 150 Z"
-        fill={helmetStroke}
-      />
-
-      {/* Subtle breathing apertures (breaths) on visor cheeks */}
-      {[-22, -14, 14, 22].map((dx, i) => (
-        <line
-          key={i}
-          x1={250 + dx}
-          y1={162}
-          x2={250 + dx}
-          y2={170}
-          stroke={helmetStroke}
-          strokeWidth={1.5}
-        />
-      ))}
-
-      {/* Decorative brass/gold collar rivets along gorget rim */}
-      {[-30, -18, -6, 6, 18, 30].map((dx, i) => (
-        <circle
-          key={`riv-${i}`}
-          cx={250 + dx}
-          cy={186 + (Math.abs(dx) < 12 ? 3 : Math.abs(dx) < 24 ? 1 : -2)}
-          r={2.1}
-          fill={rivetFill}
-          stroke={helmetStroke}
-          strokeWidth={0.9}
-        />
-      ))}
-
-      {/* Ornamental medallion pendant at center of collar */}
-      <circle cx={250} cy={196} r={5.2} fill={rivetFill} stroke={helmetStroke} strokeWidth={1.4} />
-      <circle cx={250} cy={196} r={2} fill={helmetStroke} />
-
-      {/* 6-twist Heraldic Torse (Wrong) alternating Metal and Colour */}
+      {/* 1. Arched two-tone Torse (Wrong) sitting snugly over the crown */}
       <g>
-        {[0, 1, 2, 3, 4, 5].map((idx) => {
-          const x = 211 + idx * 13;
-          const isMetalTwist = idx % 2 === 0;
-          const twistSurf = isMetalTwist ? inner : outer;
+        {twists.map((t, idx) => {
+          const isColourTwist = idx % 2 === 1;
+          const surf = isColourTwist ? outer : inner;
           return (
-            <path
-              key={`twist-${idx}`}
-              d={`M ${x} 113 C ${x + 3} 102, ${x + 12} 102, ${x + 15} 112 C ${x + 12} 119, ${x + 3} 119, ${x} 113 Z`}
-              fill={twistSurf.fill}
-              stroke={helmetStroke}
-              strokeWidth={1.6}
-            />
+            <g key={`torse-${idx}`} transform={`translate(${t.cx}, ${t.cy}) rotate(${t.rot})`}>
+              <path
+                d="M -9 4 C -8 -5, 4 -7, 9 -3 C 10 4, 2 7, -9 4 Z"
+                fill={surf.fill}
+                stroke={helmetStroke}
+                strokeWidth={1.55}
+              />
+              <path
+                d="M -5 1 C -1 -2, 3 -2, 6 -1"
+                fill="none"
+                stroke={surf.detailStroke}
+                strokeWidth={0.85}
+                strokeOpacity={0.45}
+              />
+            </g>
           );
         })}
       </g>
+
+      {/* 2. Flared curved Gorget (neck guard) with warm inner lining resting over shield top */}
+      {/* Inner flared leather lining visible at left and right undersides */}
+      <path
+        d="M 200 180 C 202 196, 218 205, 236 205 L 222 174 Z"
+        fill={leatherLiningFill}
+        stroke={helmetStroke}
+        strokeWidth={1.65}
+      />
+      <path
+        d="M 300 180 C 298 196, 282 205, 264 205 L 278 174 Z"
+        fill={leatherLiningFill}
+        stroke={helmetStroke}
+        strokeWidth={1.65}
+      />
+      {/* Main curved steel gorget collar */}
+      <path
+        d={[
+          'M 216 164',
+          'C 212 172, 206 178, 200 180',
+          'C 212 195, 230 205, 250 205',
+          'C 270 205, 288 195, 300 180',
+          'C 294 178, 288 172, 284 164 Z',
+        ].join(' ')}
+        fill={steelFill}
+        stroke={helmetStroke}
+        strokeWidth={1.85}
+      />
+      {/* Sinister gorget shading */}
+      <path
+        d="M 250 164 L 284 164 C 288 172, 294 178, 300 180 C 288 195, 270 205, 250 205 Z"
+        fill={steelDarkFill}
+        fillOpacity={renderMode === 'seal-ink' ? 0.45 : 0.36}
+      />
+      {/* Engraved rolled border along gorget rim */}
+      <path
+        d="M 205 181 C 216 194, 232 201, 250 201 C 268 201, 284 194, 295 181"
+        fill="none"
+        stroke={helmetStroke}
+        strokeWidth={1.0}
+        strokeOpacity={0.55}
+      />
+      {/* 5 antique brass gorget rivets */}
+      {[
+        { cx: 218, cy: 187 },
+        { cx: 233, cy: 194 },
+        { cx: 250, cy: 197 },
+        { cx: 267, cy: 194 },
+        { cx: 282, cy: 187 },
+      ].map((r, i) => (
+        <g key={`rivet-${i}`}>
+          <circle
+            cx={r.cx}
+            cy={r.cy}
+            r={2.5}
+            fill={rivetFill}
+            stroke={helmetStroke}
+            strokeWidth={0.95}
+          />
+          {renderMode === 'color' && (
+            <circle cx={r.cx - 0.7} cy={r.cy - 0.7} r={0.75} fill="#FAF0BE" />
+          )}
+        </g>
+      ))}
+
+      {/* 3. Sculpted Lower Faceguard / Chin (Bevor) */}
+      <path
+        d={[
+          'M 213 138',
+          'L 218 168',
+          'C 226 178, 238 184, 250 187',
+          'C 262 184, 274 178, 282 168',
+          'L 287 138 Z',
+        ].join(' ')}
+        fill={steelFill}
+        stroke={helmetStroke}
+        strokeWidth={1.85}
+      />
+      {/* Sinister cheek shading on bevor */}
+      <path
+        d="M 250 138 L 287 138 L 282 168 C 274 178, 262 184, 250 187 Z"
+        fill={steelDarkFill}
+        fillOpacity={renderMode === 'seal-ink' ? 0.5 : 0.42}
+      />
+
+      {/* 4. Domed Helmet Skull & Upper Brow */}
+      <path
+        d={[
+          'M 207 131',
+          'C 206 112, 224 102, 250 102',
+          'C 276 102, 294 112, 293 131',
+          'C 292 141, 286 149, 278 153',
+          'C 268 157, 258 159, 250 160',
+          'C 242 159, 232 157, 222 153',
+          'C 214 149, 208 141, 207 131 Z',
+        ].join(' ')}
+        fill={steelFill}
+        stroke={helmetStroke}
+        strokeWidth={1.95}
+      />
+      {/* Sinister shading facet on helmet dome */}
+      <path
+        d="M 250 102 C 276 102, 294 112, 293 131 C 292 141, 286 149, 278 153 C 268 157, 258 159, 250 160 Z"
+        fill={steelDarkFill}
+        fillOpacity={renderMode === 'seal-ink' ? 0.5 : 0.38}
+      />
+      {/* Specular steel highlight sheen on dexter brow */}
+      {renderMode === 'color' && (
+        <path
+          d="M 224 111 C 231 107, 240 106, 245 107 L 245 124 C 236 124, 226 126, 219 129 C 218 120, 220 114, 224 111 Z"
+          fill="#FFFFFF"
+          fillOpacity={0.34}
+        />
+      )}
+
+      {/* 5. Protruding Brow Ridge & Recessed Visor Grille with Horizontal Slits */}
+      {/* Visor dark recessed opening */}
+      <path
+        d={[
+          'M 218 131',
+          'C 230 135, 241 136, 250 136',
+          'C 259 136, 270 135, 282 131',
+          'L 279 148',
+          'C 268 152, 258 154, 250 155',
+          'C 242 154, 232 152, 221 148 Z',
+        ].join(' ')}
+        fill={visorRecessFill}
+        stroke={helmetStroke}
+        strokeWidth={1.6}
+      />
+      {/* Three crisp horizontal metallic visor bars */}
+      {[137.5, 142.5, 147.5].map((y, idx) => (
+        <path
+          key={`bar-${idx}`}
+          d={`M ${220 + idx * 1.2} ${y} Q 250 ${y + 4.5} ${280 - idx * 1.2} ${y}`}
+          fill="none"
+          stroke={renderMode === 'color' ? '#C9CFD8' : renderMode === 'seal-gold' ? '#E5BC5B' : SEAL_INK_BG}
+          strokeWidth={1.7}
+        />
+      ))}
+
+      {/* Upper overhanging brow visor lip */}
+      <path
+        d="M 209 130 C 224 134, 238 136, 250 136 C 262 136, 276 134, 291 130"
+        fill="none"
+        stroke={helmetStroke}
+        strokeWidth={2.0}
+      />
+      {/* Central vertical helmet keel ridge (forehead + lower chin) */}
+      <line x1={250} y1={103} x2={250} y2={135} stroke={helmetStroke} strokeWidth={1.65} />
+      <line x1={250} y1={155} x2={250} y2={186} stroke={helmetStroke} strokeWidth={1.65} />
+
+      {/* Side visor hinge rivets */}
+      <circle cx={213} cy={132} r={2.2} fill={rivetFill} stroke={helmetStroke} strokeWidth={0.95} />
+      <circle cx={287} cy={132} r={2.2} fill={rivetFill} stroke={helmetStroke} strokeWidth={0.95} />
+
+      {/* Fine archival engraved shading hatch lines on cheeks and temples */}
+      <path
+        d={[
+          'M 224 161 L 228 173',
+          'M 230 163 L 233 175',
+          'M 276 161 L 272 173',
+          'M 270 163 L 267 175',
+          'M 272 114 C 276 118, 278 122, 279 127',
+          'M 278 117 C 281 120, 283 124, 284 128',
+        ].join(' ')}
+        fill="none"
+        stroke={helmetStroke}
+        strokeWidth={0.95}
+        strokeOpacity={0.5}
+      />
     </g>
   );
 }
@@ -297,67 +516,28 @@ interface CrestProps {
 }
 
 /**
- * Full Helmteken (Crest) rising from the torse:
- * Pair of graceful heraldic wings (vlucht) framing the crest charge.
+ * Refined standalone Helmteken (Crest) rising cleanly above the torse —
+ * crisp, iconic silhouette without cluttering wings.
  */
 export function HeraldicCrest({
   crestCharge,
   chargeColor,
-  colour,
-  metal,
   renderMode,
   idPrefix,
 }: CrestProps) {
-  const wingOuter = resolveSurface(colour, renderMode, 'mantlingOuter', idPrefix);
-  const wingInner = resolveSurface(metal, renderMode, 'mantlingInner', idPrefix);
   const chargeSurf = resolveSurface(chargeColor, renderMode, 'charge', idPrefix);
 
-  const renderWing = (mirror: boolean) => (
-    <g transform={mirror ? 'translate(500, 0) scale(-1, 1)' : undefined}>
-      {/* Sweeping stylized heraldic wing */}
-      <path
-        d={[
-          'M 232 104',
-          'C 206 98, 180 74, 174 44',
-          'C 172 32, 178 22, 186 20',
-          'C 188 30, 194 36, 202 38',
-          'C 192 42, 188 50, 196 56',
-          'C 204 58, 210 58, 214 58',
-          'C 204 64, 202 72, 210 76',
-          'C 218 78, 224 78, 228 80',
-          'C 220 86, 220 94, 228 98 Z',
-        ].join(' ')}
-        fill={mirror ? wingInner.fill : wingOuter.fill}
-        stroke={wingOuter.stroke}
-        strokeWidth={1.7}
-        strokeLinejoin="round"
-      />
-      {/* Feather engraving ribs */}
-      <path
-        d="M 183 34 C 194 46, 210 62, 226 86 M 192 52 C 204 62, 216 74, 228 92"
-        fill="none"
-        stroke={mirror ? wingInner.detailStroke : wingOuter.detailStroke}
-        strokeWidth={1.1}
-        strokeOpacity={0.6}
-      />
-    </g>
-  );
-
   return (
-    <g>
-      {renderWing(false)}
-      {renderWing(true)}
-      {/* Rising crest charge centered proudly between the wings */}
-      <g transform="translate(250, 66) scale(0.76)">
-        <HeraldicChargeGlyph
-          charge={crestCharge}
-          fill={chargeSurf.fill}
-          stroke={chargeSurf.stroke}
-          detailStroke={chargeSurf.detailStroke}
-          highlight={chargeSurf.highlight}
-          renderMode={renderMode}
-        />
-      </g>
+    <g transform="translate(250, 48) scale(0.88)">
+      <HeraldicChargeGlyph
+        charge={crestCharge}
+        fill={chargeSurf.fill}
+        stroke={chargeSurf.stroke}
+        detailStroke={chargeSurf.detailStroke}
+        highlight={chargeSurf.highlight}
+        renderMode={renderMode}
+        tincture={chargeColor}
+      />
     </g>
   );
 }
@@ -371,7 +551,9 @@ interface MottoRibbonProps {
 }
 
 /**
- * Flowing folded archival heraldic scroll ribbon below the shield.
+ * Sleek curved Flemish-Dutch heraldic motto scroll ribbon below the shield:
+ * deep primary-colour cloth band with curled scroll ends, double antique-gold
+ * edge trim borders, and crisp uppercase serif lettering.
  */
 export function MottoRibbon({
   motto,
@@ -383,73 +565,93 @@ export function MottoRibbon({
   const trimmed = motto.trim();
   if (!trimmed) return null;
 
-  const { colour, metal } = resolveMantlingTinctures(config);
+  const { colour } = resolveMantlingTinctures(config);
   const colourVisual = getTinctureVisual(colour);
-  const metalVisual = getTinctureVisual(metal);
 
   let ribbonFill = colourVisual.hex;
   let ribbonFoldFill = colourVisual.darkHex;
   let ribbonStroke = ARCHIVAL_INK;
-  let borderAccent = metalVisual.hex;
-  let textColor = metalVisual.hex;
+  let goldTrim = '#D4A72C';
+  let textColor = '#E8C55B';
 
   if (renderMode === 'seal-gold') {
     ribbonFill = `url(#${idPrefix}-gold-field-dark)`;
     ribbonFoldFill = '#221805';
     ribbonStroke = '#D9AF52';
-    borderAccent = '#F3D47E';
+    goldTrim = '#E8C466';
     textColor = '#FBE8AC';
   } else if (renderMode === 'seal-ink') {
     ribbonFill = SEAL_INK_BG;
-    ribbonFoldFill = '#D7CFC0';
+    ribbonFoldFill = '#DCD9D0';
     ribbonStroke = SEAL_INK_FG;
-    borderAccent = SEAL_INK_FG;
+    goldTrim = SEAL_INK_FG;
     textColor = SEAL_INK_FG;
   }
 
-  // Adaptive typography scale so long mottos stay sharp and never overflow the scroll
+  // Adaptive typography scale so shorter & longer Dutch/Latin mottos stay crisp and balanced
   const upperMotto = trimmed.toUpperCase();
   const len = upperMotto.length;
-  const fontSize = len > 34 ? 10.5 : len > 26 ? 12 : len > 19 ? 13.5 : 15;
-  const letterSpacing = len > 28 ? '0.07em' : len > 20 ? '0.11em' : '0.15em';
+  const fontSize = len > 36 ? 9.8 : len > 28 ? 11.2 : len > 21 ? 12.6 : 14;
+  const letterSpacing = len > 30 ? '0.06em' : len > 22 ? '0.09em' : '0.13em';
 
   return (
     <g transform={`translate(0, ${yOffset})`} strokeLinejoin="round" strokeLinecap="round">
-      {/* Left & Right forked swallowtail ends behind the main scroll */}
-      <path
-        d="M 52 503 L 106 503 L 106 537 L 52 537 L 68 520 Z"
-        fill={ribbonFill}
-        stroke={ribbonStroke}
-        strokeWidth={1.7}
-      />
-      <path
-        d="M 448 503 L 394 503 L 394 537 L 448 537 L 432 520 Z"
-        fill={ribbonFill}
-        stroke={ribbonStroke}
-        strokeWidth={1.7}
-      />
+      {/* Left curled parchment scroll end */}
+      <g>
+        {/* Rolled upright scroll cylinder */}
+        <path
+          d="M 88 476 C 84 492, 78 508, 70 524 C 78 532, 92 528, 96 518 L 106 488 C 102 480, 94 474, 88 476 Z"
+          fill={ribbonFoldFill}
+          stroke={ribbonStroke}
+          strokeWidth={1.7}
+        />
+        {/* Upper gold spiral curl */}
+        <path
+          d="M 88 476 C 85 468, 98 465, 104 471 C 108 476, 105 483, 98 483 C 93 483, 91 479, 95 476"
+          fill={goldTrim}
+          stroke={ribbonStroke}
+          strokeWidth={1.5}
+        />
+        {/* Lower curled scroll spiral */}
+        <path
+          d="M 70 524 C 66 530, 74 538, 84 536 C 92 534, 96 527, 94 520 C 89 526, 80 527, 76 523 Z"
+          fill={goldTrim}
+          stroke={ribbonStroke}
+          strokeWidth={1.5}
+        />
+        <circle cx={81} cy={529} r={2.2} fill={ribbonFoldFill} stroke={ribbonStroke} strokeWidth={0.9} />
+      </g>
 
-      {/* Folded underside shadow gussets */}
-      <path
-        d="M 92 503 L 114 495 L 114 529 L 92 537 Z"
-        fill={ribbonFoldFill}
-        stroke={ribbonStroke}
-        strokeWidth={1.6}
-      />
-      <path
-        d="M 408 503 L 386 495 L 386 529 L 408 537 Z"
-        fill={ribbonFoldFill}
-        stroke={ribbonStroke}
-        strokeWidth={1.6}
-      />
+      {/* Right curled parchment scroll end (symmetric mirror) */}
+      <g transform="translate(500, 0) scale(-1, 1)">
+        <path
+          d="M 88 476 C 84 492, 78 508, 70 524 C 78 532, 92 528, 96 518 L 106 488 C 102 480, 94 474, 88 476 Z"
+          fill={ribbonFoldFill}
+          stroke={ribbonStroke}
+          strokeWidth={1.7}
+        />
+        <path
+          d="M 88 476 C 85 468, 98 465, 104 471 C 108 476, 105 483, 98 483 C 93 483, 91 479, 95 476"
+          fill={goldTrim}
+          stroke={ribbonStroke}
+          strokeWidth={1.5}
+        />
+        <path
+          d="M 70 524 C 66 530, 74 538, 84 536 C 92 534, 96 527, 94 520 C 89 526, 80 527, 76 523 Z"
+          fill={goldTrim}
+          stroke={ribbonStroke}
+          strokeWidth={1.5}
+        />
+        <circle cx={81} cy={529} r={2.2} fill={ribbonFoldFill} stroke={ribbonStroke} strokeWidth={0.9} />
+      </g>
 
-      {/* Graceful arched foreground scroll banner */}
+      {/* Graceful curved foreground motto cloth band */}
       <path
         d={[
-          'M 92 496',
-          'Q 250 512 408 496',
-          'L 408 534',
-          'Q 250 550 92 534',
+          'M 94 484',
+          'Q 250 522 406 484',
+          'L 396 520',
+          'Q 250 558 104 520',
           'Z',
         ].join(' ')}
         fill={ribbonFill}
@@ -457,24 +659,38 @@ export function MottoRibbon({
         strokeWidth={1.9}
       />
 
-      {/* Fine inner ornamental border rule */}
+      {/* Double antique-gold edge trim stripes along upper and lower curves */}
       <path
-        d={[
-          'M 97 501',
-          'Q 250 516 403 501',
-          'L 403 529',
-          'Q 250 544 97 529',
-          'Z',
-        ].join(' ')}
+        d="M 96 488 Q 250 525 404 488"
         fill="none"
-        stroke={borderAccent}
-        strokeWidth={0.95}
-        strokeOpacity={0.75}
+        stroke={goldTrim}
+        strokeWidth={2.4}
+      />
+      <path
+        d="M 103 516 Q 250 553 397 516"
+        fill="none"
+        stroke={goldTrim}
+        strokeWidth={2.4}
+      />
+      {/* Crisp hairline ink definition inside the gold trim */}
+      <path
+        d="M 97 491 Q 250 528 403 491"
+        fill="none"
+        stroke={ribbonStroke}
+        strokeWidth={0.75}
+        strokeOpacity={0.65}
+      />
+      <path
+        d="M 102 513 Q 250 550 398 513"
+        fill="none"
+        stroke={ribbonStroke}
+        strokeWidth={0.75}
+        strokeOpacity={0.65}
       />
 
-      {/* Curved text path along the center of the banner */}
+      {/* Curved text path optically centered inside the banner */}
       <defs>
-        <path id={`${idPrefix}-motto-arc`} d="M 104 520 Q 250 535 396 520" />
+        <path id={`${idPrefix}-motto-arc`} d="M 104 508 Q 250 545 396 508" />
       </defs>
 
       <text
@@ -482,7 +698,7 @@ export function MottoRibbon({
         fontSize={fontSize}
         fontWeight={600}
         letterSpacing={letterSpacing}
-        fontFamily="var(--font-display), 'Cinzel', 'Cormorant Garamond', Georgia, 'Times New Roman', serif"
+        fontFamily="var(--font-serif), 'Newsreader', Georgia, 'Times New Roman', serif"
       >
         <textPath
           href={`#${idPrefix}-motto-arc`}

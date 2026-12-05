@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { EXAMPLE_CRESTS } from '@/data/examples';
 import type { CoatOfArmsConfig } from '@/types/heraldry';
 import { generateBlazon, generateShortBlazon } from '../blazon';
-import { generateCrestReferenceId, generateSymbolismStory } from '../story';
+import {
+  generateCrestReferenceId,
+  generateDossier,
+  generateSymbolismStory,
+} from '../story';
 
 const baseConfig: CoatOfArmsConfig = {
   familyName: 'De Vries',
@@ -15,12 +20,14 @@ const baseConfig: CoatOfArmsConfig = {
   chargeLayout: 'single',
   ornaments: 'full',
   crestCharge: 'lion',
-  motto: 'Standvastig in Trouw',
-  mottoTranslation: 'Standvastig in Trouw',
+  motto: 'Koersvast door elke stroming',
+  mottoLatin: 'Per Undas Constantes',
+  useLatinMotto: false,
+  mottoTranslation: 'Per Undas Constantes',
   showMotto: true,
 };
 
-describe('Dutch Blazon & Symbolism Story engine', () => {
+describe('Dutch Blazon, Dossier & Symbolism Story engine', () => {
   it('generates an authentic Dutch blazon for a plain field with full ornaments', () => {
     const blazon = generateBlazon(baseConfig);
     expect(blazon).toContain('In azuur een klimmende leeuw van goud.');
@@ -28,10 +35,32 @@ describe('Dutch Blazon & Symbolism Story engine', () => {
       'Op het schild een gesloten steekhelm van staal, met wrong en dekkleden van azuur, gevoerd van goud.'
     );
     expect(blazon).toContain('Helmteken: een uitkomende leeuw van goud.');
-    expect(blazon).toContain('Wapenspreuk: "STANDVASTIG IN TROUW"');
+    expect(blazon).toContain('Wapenspreuk: "KOERSVAST DOOR ELKE STROMING"');
   });
 
-  it('respects chargeColor without hardcoding zilver or Eggermont phrasing', () => {
+  it('generates crisp Flemish-Dutch blazon for chief-triad with silver peonies and gold star', () => {
+    const eggermont = EXAMPLE_CRESTS[0].config;
+    const shortBlazon = generateShortBlazon(eggermont);
+    expect(shortBlazon).toBe(
+      'In azuur, een drieberg van zilver; vergezeld in het schildhoofd van twee pioenen van zilver, geknopt van goud, ter weerszijden van een achtpuntige ster van goud.'
+    );
+
+    const fullBlazon = generateBlazon(eggermont);
+    expect(fullBlazon).toContain(shortBlazon);
+    expect(fullBlazon).toContain('Helmteken: een achtpuntige ster van goud.');
+    expect(fullBlazon).toContain(
+      'Wapenspreuk: "DOOR ANDEREN OP TE TILLEN, STIJGEN WIJ"'
+    );
+
+    // Optional Latin motto on ribbon
+    const latinBlazon = generateBlazon({
+      ...eggermont,
+      useLatinMotto: true,
+    });
+    expect(latinBlazon).toContain('Wapenspreuk: "LEVANDO ALIOS ASCENDIMUS"');
+  });
+
+  it('respects chargeColor without hardcoding zilver or geknopt phrasing on non-peony charges', () => {
     const config: CoatOfArmsConfig = {
       ...baseConfig,
       fieldColor: 'goud',
@@ -148,6 +177,61 @@ describe('Dutch Blazon & Symbolism Story engine', () => {
     expect(id1).not.toBe(id3);
   });
 
+  it('generates the complete 7-section Eggermont-style DossierData weaving personal context', () => {
+    const eggermont = EXAMPLE_CRESTS[0];
+    const dossier = generateDossier(eggermont.config, eggermont.surveyAnswers);
+
+    expect(dossier.familyName).toBe('Eggermont');
+    expect(dossier.etymology.literalMeaning).toBe('Steile Berg');
+    expect(dossier.etymology.parts.length).toBe(2);
+    expect(dossier.elements).toHaveLength(5);
+    expect(dossier.elements.map((e) => e.number)).toEqual([1, 2, 3, 4, 5]);
+    expect(dossier.colorMeanings.map((c) => c.tincture)).toEqual([
+      'azuur',
+      'zilver',
+      'goud',
+    ]);
+    for (const color of dossier.colorMeanings) {
+      expect(color.virtues).toHaveLength(3);
+    }
+
+    expect(dossier.symbolDeepMeanings.map((s) => s.chargeId)).toEqual([
+      'triple-mount',
+      'star-8',
+      'peony',
+    ]);
+    const joinedParagraphs = dossier.symbolDeepMeanings
+      .flatMap((s) => s.paragraphs)
+      .join(' ');
+    expect(joinedParagraphs).toContain('Leuven / Gasthuisberg');
+    expect(joinedParagraphs).toContain('Geneeskunde');
+
+    expect(dossier.mottoPhilosophy.dutch).toBe(
+      'Door anderen op te tillen, stijgen wij'
+    );
+    expect(dossier.mottoPhilosophy.latin).toBe('Levando Alios Ascendimus');
+    expect(dossier.mottoPhilosophy.pillars).toHaveLength(3);
+    expect(dossier.blazon).toContain('drieberg van zilver');
+  });
+
+  it('generates 3 custom pillars even for completely user-invented Dutch mottos', () => {
+    const dossier = generateDossier(
+      {
+        ...baseConfig,
+        motto: 'Samen sterk aan de Schelde',
+        mottoLatin: undefined,
+      },
+      {
+        familyName: 'De Vries',
+        originPlace: 'Antwerpen',
+        craftOrTradition: 'Scheepvaart',
+        values: ['moed', 'vrijheid', 'verbondenheid'],
+      }
+    );
+    expect(dossier.mottoPhilosophy.dutch).toBe('Samen sterk aan de Schelde');
+    expect(dossier.mottoPhilosophy.pillars).toHaveLength(3);
+  });
+
   it('generates structured provenance items and 3 narrative Dutch paragraphs', () => {
     const story = generateSymbolismStory(
       {
@@ -158,9 +242,9 @@ describe('Dutch Blazon & Symbolism Story engine', () => {
         ordinaryColor: 'goud',
       },
       {
-        region: 'heuvels',
-        heritages: ['ambacht'],
-        values: ['standvastigheid', 'edelmoedigheid'],
+        originPlace: 'Vlaamse Ardennen',
+        craftOrTradition: 'Bouwkunst',
+        values: ['standvastigheid', 'wijsheid'],
       }
     );
 

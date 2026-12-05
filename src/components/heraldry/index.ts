@@ -4,8 +4,11 @@ export type { CoatOfArmsSvgProps } from './CoatOfArmsSvg';
 export { ChargeIcon } from './ChargeIcon';
 export type { ChargeIconProps } from './ChargeIcon';
 
-export { HeraldicChargeGlyph } from './charges';
-export type { ChargeRenderProps } from './charges';
+export { SymbolMedallion } from './SymbolMedallion';
+export type { SymbolMedallionProps } from './SymbolMedallion';
+
+export { HeraldicChargeGlyph, BaseAnchoredTripleMount } from './charges';
+export type { ChargeRenderProps, BaseAnchoredTripleMountProps } from './charges';
 
 export { SHIELD_BOX, SHIELD_GEOMETRIES, getChargePlacements } from './shieldPaths';
 export type { ShieldGeometry, ChargePlacement } from './shieldPaths';
@@ -18,6 +21,8 @@ export {
   TINCTURE_VISUALS,
   getTinctureVisual,
   isMetal,
+  resolveCrestTincture,
+  resolveDisplayMotto,
   resolveMantlingTinctures,
   resolveSurface,
 } from './palette';

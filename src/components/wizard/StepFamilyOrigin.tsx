@@ -1,77 +1,177 @@
 "use client";
 
-import { Check, MapPin, Sparkles } from "lucide-react";
-import { ChargeIcon } from "@/components/heraldry";
-import { REGIONS, getCharge, getTincture } from "@/lib/heraldry";
-import type { CantingMatch, RegionId, SurveyAnswers } from "@/types/heraldry";
+import { useMemo, type RefObject } from "react";
+import { analyzeSurnameEtymology } from "@/lib/heraldry";
+import type { SurveyAnswers } from "@/types/heraldry";
 
 interface StepFamilyOriginProps {
   answers: SurveyAnswers;
-  cantingMatch: CantingMatch | null;
   onUpdate: (patch: Partial<SurveyAnswers>) => void;
+  nameError?: string | null;
+  nameInputRef?: RefObject<HTMLInputElement | null>;
 }
 
 export function StepFamilyOrigin({
   answers,
-  cantingMatch,
   onUpdate,
+  nameError,
+  nameInputRef,
 }: StepFamilyOriginProps) {
-  const cantingCharge = cantingMatch
-    ? getCharge(cantingMatch.suggestedCharge)
-    : null;
+  const trimmedName = answers.familyName.trim();
 
-  const handleRegionSelect = (regionId: RegionId) => {
-    onUpdate({ region: regionId });
-  };
+  const etymology = useMemo(() => {
+    if (trimmedName.length < 2) return null;
+    return analyzeSurnameEtymology(trimmedName);
+  }, [trimmedName]);
 
   return (
-    <div className="space-y-7">
-      {/* Header */}
-      <div>
-        <p className="font-engraved text-[10.5px] font-semibold tracking-[0.16em] text-gold">
-          Stap 1 van 6 • Naam &amp; Herkomst
-        </p>
-        <h2 className="font-heraldic mt-1.5 text-3xl font-semibold text-ink">
-          Familienaam &amp; Oorsprong
-        </h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-          Begin met uw familienaam en de streek waar uw wortels liggen. Wij
-          controleren direct of uw naam een klassiek <em>sprekend wapen</em>{" "}
-          bevat.
-        </p>
-      </div>
+    <div className="mx-auto max-w-2xl">
+      <span className="editorial-eyebrow">Stap 1 &middot; Familie</span>
 
-      {/* Family Name & Founded Year Inputs */}
-      <div className="grid gap-4 sm:grid-cols-12">
-        <div className="sm:col-span-8">
+      <h1 className="mt-4 font-serif text-3xl font-normal text-[#111827] sm:text-4xl">
+        Uw familie &amp; oorsprong
+      </h1>
+
+      <p className="mt-3 text-base leading-relaxed text-[#4B5563]">
+        Uw familienaam, herkomst en familietraditie vormen het fundament voor de
+        heraldische symboliek van het ontwerp.
+      </p>
+
+      <div className="mt-10 space-y-7">
+        {/* Familienaam */}
+        <div className="min-w-0">
           <label
             htmlFor="wizard-family-name"
-            className="block text-sm font-medium text-ink"
+            className="block text-sm font-medium text-[#111827]"
           >
             Familienaam
           </label>
           <input
+            ref={nameInputRef}
             id="wizard-family-name"
             type="text"
             value={answers.familyName}
             onChange={(e) => onUpdate({ familyName: e.target.value })}
-            placeholder="Bijv. Van den Berg, De Vries, Vermeulen, Peeters…"
+            placeholder="Bijv. Eggermont, Vermeulen, Van Dijk"
             autoComplete="family-name"
-            className="mt-1.5 w-full rounded-lg border border-hairline bg-parchment/50 px-4 py-3 text-base text-ink placeholder:text-ink-muted/60 shadow-2xs transition-colors focus:border-gold focus:bg-ivory focus:outline-none focus:ring-2 focus:ring-gold/30"
+            aria-invalid={Boolean(nameError)}
+            aria-describedby={nameError ? "wizard-family-name-error" : undefined}
+            className={`mt-2 h-11 w-full rounded-md border bg-white px-3.5 text-base text-[#111827] placeholder:text-[#6B7280] transition-colors focus:outline-none focus:ring-2 ${
+              nameError
+                ? "border-[#A6262C] focus:border-[#A6262C] focus:ring-[#A6262C]/15"
+                : "border-[#D1D5DB] focus:border-[#264B96] focus:ring-[#264B96]/15"
+            }`}
           />
-          <p className="mt-1.5 text-xs text-ink-muted">
-            Tip: probeer ook namen met een natuur-, plaats- of beroepsstam zoals{" "}
-            <em>Berg, Bos, Dijk, Molen, Roos, Vos</em> of <em>Visser</em>.
-          </p>
+          {nameError && (
+            <p
+              id="wizard-family-name-error"
+              className="mt-2 text-xs font-medium text-[#A6262C]"
+            >
+              {nameError}
+            </p>
+          )}
+
+          {/* Smooth Etymology Analysis Card */}
+          {etymology && (
+            <div
+              aria-live="polite"
+              className="mt-4 rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-5 transition-opacity duration-200"
+            >
+              <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#264B96]">
+                Etymologie
+              </span>
+
+              <p className="mt-2 font-serif text-xl font-normal text-[#111827]">
+                {etymology.surname} &mdash; &ldquo;{etymology.literalMeaning}
+                &rdquo;
+              </p>
+
+              {etymology.parts.length > 0 && (
+                <ul className="mt-3 space-y-1.5 border-t border-[#E5E7EB] pt-3">
+                  {etymology.parts.map((part, index) => (
+                    <li
+                      key={`${part.morpheme}-${index}`}
+                      className="flex items-start gap-2.5 text-sm leading-relaxed"
+                    >
+                      <span
+                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#264B96]"
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0">
+                        <strong className="font-medium text-[#111827]">
+                          {part.morpheme}
+                        </strong>
+                        <span className="text-[#4B5563]">
+                          {" "}
+                          &mdash; {part.meaning}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <p className="mt-3 text-sm leading-relaxed text-[#4B5563]">
+                {etymology.originNote}
+              </p>
+            </div>
+          )}
         </div>
 
-        <div className="sm:col-span-4">
+        {/* Plek, streek of stad */}
+        <div className="min-w-0">
+          <label
+            htmlFor="wizard-origin-place"
+            className="block text-sm font-medium text-[#111827]"
+          >
+            Plek, streek of stad{" "}
+            <span className="font-normal text-[#6B7280]">(optioneel)</span>
+          </label>
+          <p className="mt-1 text-xs text-[#6B7280]">
+            Welke plek hoort bij jullie familie? Bv. Leuven, Gasthuisberg, de
+            Westhoek
+          </p>
+          <input
+            id="wizard-origin-place"
+            type="text"
+            value={answers.originPlace}
+            onChange={(e) => onUpdate({ originPlace: e.target.value })}
+            placeholder="Bv. Leuven, Gasthuisberg, de Westhoek"
+            className="mt-2 h-11 w-full rounded-md border border-[#D1D5DB] bg-white px-3.5 text-base text-[#111827] placeholder:text-[#6B7280] transition-colors focus:border-[#264B96] focus:outline-none focus:ring-2 focus:ring-[#264B96]/15"
+          />
+        </div>
+
+        {/* Beroep, vak of traditie */}
+        <div className="min-w-0">
+          <label
+            htmlFor="wizard-craft"
+            className="block text-sm font-medium text-[#111827]"
+          >
+            Beroep, vak of traditie{" "}
+            <span className="font-normal text-[#6B7280]">(optioneel)</span>
+          </label>
+          <p className="mt-1 text-xs text-[#6B7280]">
+            Loopt er een vak, roeping of traditie door de generaties? Bv.
+            geneeskunde, houtbewerking, onderwijs
+          </p>
+          <input
+            id="wizard-craft"
+            type="text"
+            value={answers.craftOrTradition}
+            onChange={(e) => onUpdate({ craftOrTradition: e.target.value })}
+            placeholder="Bv. geneeskunde, houtbewerking, onderwijs"
+            className="mt-2 h-11 w-full rounded-md border border-[#D1D5DB] bg-white px-3.5 text-base text-[#111827] placeholder:text-[#6B7280] transition-colors focus:border-[#264B96] focus:outline-none focus:ring-2 focus:ring-[#264B96]/15"
+          />
+        </div>
+
+        {/* Oudste bekende generatie of jaartal */}
+        <div className="min-w-0">
           <label
             htmlFor="wizard-founded-year"
-            className="block text-sm font-medium text-ink"
+            className="block text-sm font-medium text-[#111827]"
           >
-            Oudste jaartal{" "}
-            <span className="font-normal text-ink-muted">(optioneel)</span>
+            Oudste bekende generatie of jaartal{" "}
+            <span className="font-normal text-[#6B7280]">(optioneel)</span>
           </label>
           <input
             id="wizard-founded-year"
@@ -80,116 +180,9 @@ export function StepFamilyOrigin({
             maxLength={12}
             value={answers.foundedYear}
             onChange={(e) => onUpdate({ foundedYear: e.target.value })}
-            placeholder="Bijv. 1685"
-            className="mt-1.5 w-full rounded-lg border border-hairline bg-parchment/50 px-4 py-3 text-base text-ink placeholder:text-ink-muted/60 shadow-2xs transition-colors focus:border-gold focus:bg-ivory focus:outline-none focus:ring-2 focus:ring-gold/30"
+            placeholder="Bv. 1785 of 2026"
+            className="mt-2 h-11 w-full max-w-[220px] rounded-md border border-[#D1D5DB] bg-white px-3.5 text-base text-[#111827] placeholder:text-[#6B7280] transition-colors focus:border-[#264B96] focus:outline-none focus:ring-2 focus:ring-[#264B96]/15"
           />
-          <p className="mt-1.5 text-xs text-ink-muted">
-            Verschijnt stijlvol op uw Wapenbrief.
-          </p>
-        </div>
-      </div>
-
-      {/* Instant Canting Arms Callout Card */}
-      {cantingMatch && cantingCharge && (
-        <div className="rounded-xl border border-gold/55 bg-gradient-to-br from-gold/12 via-parchment to-ivory p-4 shadow-2xs sm:p-5">
-          <div className="flex items-start gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-gold/45 bg-ivory shadow-2xs">
-              <ChargeIcon
-                charge={cantingMatch.suggestedCharge}
-                tincture={cantingMatch.suggestedTincture ?? "goud"}
-                size={40}
-              />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-burgundy px-2.5 py-0.5 text-[11px] font-medium text-parchment">
-                  <Sparkles className="h-3 w-3 text-gold-light" />
-                  Sprekend wapen herkend!
-                </span>
-                <span className="font-engraved text-[10px] font-semibold tracking-[0.12em] text-gold">
-                  {cantingMatch.displayRoot} → {cantingCharge.name}
-                </span>
-              </div>
-              <p className="mt-2 text-sm leading-relaxed text-ink">
-                {cantingMatch.explanation}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Regions Grid */}
-      <div>
-        <div className="mb-3 flex items-center gap-2">
-          <MapPin className="h-4 w-4 text-gold" aria-hidden="true" />
-          <h3 className="font-heraldic text-xl font-semibold text-ink">
-            Streek van herkomst
-          </h3>
-        </div>
-        <p className="mb-4 text-xs text-ink-muted sm:text-sm">
-          De historische streek geeft richting aan het kleurpalet en subtiele
-          heraldische motieven, zoals golvende waterbanden of de drieberg.
-        </p>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          {REGIONS.map((region) => {
-            const selected = answers.region === region.id;
-            const primaryTincture = getTincture(region.defaultTincture);
-            const secondaryTincture = getTincture(region.secondaryTincture);
-
-            return (
-              <button
-                key={region.id}
-                type="button"
-                onClick={() => handleRegionSelect(region.id)}
-                aria-pressed={selected}
-                className={`group relative flex flex-col rounded-xl border p-4 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
-                  selected
-                    ? "border-burgundy bg-parchment/85 ring-1 ring-burgundy/25 shadow-xs"
-                    : "border-hairline bg-ivory hover:border-gold/65 hover:bg-parchment/40"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="font-heraldic text-lg font-semibold text-ink">
-                      {region.label}
-                    </span>
-                    <p className="mt-0.5 text-[11px] font-medium text-burgundy/85">
-                      {region.subtitle}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      title={primaryTincture.name}
-                      className="h-3.5 w-3.5 rounded-full border"
-                      style={{
-                        backgroundColor: primaryTincture.hex,
-                        borderColor: primaryTincture.strokeHex,
-                      }}
-                    />
-                    <span
-                      title={secondaryTincture.name}
-                      className="h-3.5 w-3.5 rounded-full border"
-                      style={{
-                        backgroundColor: secondaryTincture.hex,
-                        borderColor: secondaryTincture.strokeHex,
-                      }}
-                    />
-                    {selected && (
-                      <span className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-burgundy text-parchment">
-                        <Check className="h-3 w-3" aria-hidden="true" />
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-                  {region.description}
-                </p>
-              </button>
-            );
-          })}
         </div>
       </div>
     </div>

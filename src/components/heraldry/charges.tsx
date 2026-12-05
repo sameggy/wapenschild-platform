@@ -1,5 +1,6 @@
 import React from 'react';
-import type { ChargeId, RenderMode } from '@/types/heraldry';
+import type { ChargeId, RenderMode, ShieldShape, TinctureId } from '@/types/heraldry';
+import { resolveSurface } from './palette';
 
 export interface ChargeRenderProps {
   charge: ChargeId;
@@ -8,10 +9,11 @@ export interface ChargeRenderProps {
   detailStroke: string;
   highlight?: string;
   renderMode?: RenderMode;
+  tincture?: TinctureId;
 }
 
 /**
- * Renders any of the 18 master-crafted heraldic charges centered at (0, 0)
+ * Renders any of the 19 master-crafted heraldic charges centered at (0, 0)
  * inside a normalized [-50, 50] x [-50, 50] coordinate space.
  */
 export function HeraldicChargeGlyph({
@@ -21,10 +23,11 @@ export function HeraldicChargeGlyph({
   detailStroke,
   highlight = '#FFFFFF',
   renderMode = 'color',
+  tincture,
 }: ChargeRenderProps) {
   const sw = 2.0;
   const dw = 1.25;
-  const facetOpacity = renderMode === 'seal-ink' ? 0.25 : 0.22;
+  const facetOpacity = renderMode === 'seal-ink' ? 0.28 : renderMode === 'seal-gold' ? 0.3 : 0.24;
 
   switch (charge) {
     /* 1. RAMPANT HERALDIC LION (Klimmende Leeuw, facing dexter/left) */
@@ -516,6 +519,163 @@ export function HeraldicChargeGlyph({
       );
     }
 
+    /* 7b. HERALDIC PEONY (Pioen — lush layered rosette, geknopt van goud) */
+    case 'peony': {
+      const outerAngles = [0, 45, 90, 135, 180, 225, 270, 315];
+      const midAngles = [22, 76, 132, 186, 240, 296];
+      const isGoldPeony = tincture === 'goud';
+
+      const stamenBaseFill =
+        renderMode === 'seal-gold'
+          ? '#7B5712'
+          : renderMode === 'seal-ink'
+            ? detailStroke
+            : isGoldPeony
+              ? '#A67C14'
+              : '#C9971E';
+      const stamenTipFill =
+        renderMode === 'seal-gold'
+          ? '#FFF0BC'
+          : renderMode === 'seal-ink'
+            ? highlight
+            : isGoldPeony
+              ? '#FAF0BE'
+              : '#F0D066';
+      const stamenInk =
+        renderMode === 'seal-gold' ? '#3B2806' : stroke;
+
+      const stamens = [
+        { x: -10, y: -3, h: 9 },
+        { x: -7.5, y: -6, h: 11 },
+        { x: -4.5, y: -8, h: 12 },
+        { x: -1.5, y: -8.5, h: 12 },
+        { x: 1.5, y: -8.5, h: 12 },
+        { x: 4.5, y: -8, h: 12 },
+        { x: 7.5, y: -6, h: 11 },
+        { x: 10, y: -3, h: 9 },
+        { x: -5.5, y: -2, h: 7 },
+        { x: 0, y: -3, h: 8 },
+        { x: 5.5, y: -2, h: 7 },
+      ];
+
+      return (
+        <g strokeLinejoin="round" strokeLinecap="round">
+          {/* Outer ring: 8 lush ruffled peony petals */}
+          {outerAngles.map((a) => (
+            <g key={`peony-out-${a}`} transform={`rotate(${a})`}>
+              <path
+                d="M 0 -8 C -15 -12, -23 -25, -16 -36 C -11 -42, -5 -41, -1 -37 C 1 -43, 8 -43, 14 -37 C 22 -27, 16 -12, 0 -8 Z"
+                fill={fill}
+                stroke={stroke}
+                strokeWidth={1.75}
+              />
+              {/* Subtle engraved petal fold veins */}
+              <path
+                d="M -6 -22 C -7 -28, -5 -33, -2 -35 M 5 -22 C 7 -28, 6 -33, 3 -35"
+                fill="none"
+                stroke={detailStroke}
+                strokeWidth={0.95}
+                strokeOpacity={0.48}
+              />
+            </g>
+          ))}
+
+          {/* Middle cupped layer: 6 broad overlapping scalloped petals */}
+          {midAngles.map((a) => (
+            <g key={`peony-mid-${a}`} transform={`rotate(${a})`}>
+              <path
+                d="M 0 -5 C -12 -9, -18 -20, -11 -29 C -6 -33, -1 -31, 0 -28 C 2 -32, 8 -33, 12 -28 C 18 -19, 12 -9, 0 -5 Z"
+                fill={fill}
+                stroke={stroke}
+                strokeWidth={1.5}
+              />
+              <path
+                d="M -5 -19 Q 0 -14 5 -19"
+                fill="none"
+                stroke={detailStroke}
+                strokeWidth={0.9}
+                strokeOpacity={0.42}
+              />
+            </g>
+          ))}
+
+          {/* Upper cupped chalice petals behind the golden stamen cluster */}
+          <path
+            d="M -18 -2 C -21 -15, -10 -24, 0 -22 C 10 -24, 21 -15, 18 -2 C 14 -9, 7 -13, 0 -13 C -7 -13, -14 -9, -18 -2 Z"
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={1.45}
+          />
+          <path
+            d="M -13 -8 C -8 -16, 8 -16, 13 -8"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={0.9}
+            strokeOpacity={0.45}
+          />
+
+          {/* Golden Stamen Center (geknopt van goud) */}
+          <ellipse
+            cx={0}
+            cy={-1}
+            rx={13.5}
+            ry={10.5}
+            fill={stamenBaseFill}
+            stroke={stamenInk}
+            strokeWidth={1.3}
+          />
+          {stamens.map((s, idx) => (
+            <g key={`stamen-${idx}`}>
+              <line
+                x1={s.x * 0.55}
+                y1={5}
+                x2={s.x}
+                y2={s.y}
+                stroke={stamenInk}
+                strokeWidth={0.95}
+              />
+              <ellipse
+                cx={s.x}
+                cy={s.y}
+                rx={1.85}
+                ry={2.4}
+                fill={stamenTipFill}
+                stroke={stamenInk}
+                strokeWidth={0.8}
+              />
+            </g>
+          ))}
+
+          {/* Front lower embracing cupped petals (signature lush peony silhouette) */}
+          <path
+            d="M -18 2 C -20 13, -11 21, -2 18 C -4 11, -9 5, -18 2 Z"
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={1.45}
+          />
+          <path
+            d="M 18 2 C 20 13, 11 21, 2 18 C 4 11, 9 5, 18 2 Z"
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={1.45}
+          />
+          <path
+            d="M -12 7 C -10 19, 10 19, 12 7 C 6 11, -6 11, -12 7 Z"
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={1.55}
+          />
+          <path
+            d="M -5 12 Q 0 15 5 12"
+            fill="none"
+            stroke={detailStroke}
+            strokeWidth={0.9}
+            strokeOpacity={0.5}
+          />
+        </g>
+      );
+    }
+
     /* 8. CLASSIC FLEUR-DE-LIS (Franse Lelie) */
     case 'fleur-de-lis':
       return (
@@ -574,45 +734,55 @@ export function HeraldicChargeGlyph({
         </g>
       );
 
-    /* 9. HERALDIC TRIPLE MOUNT (Drietop / Drienberg) */
+    /* 9. HERALDIC TRIPLE MOUNT (Drieberg — crisp pointed Flemish triangular peaks for icons/small placements) */
     case 'triple-mount':
       return (
-        <g strokeLinejoin="round" strokeLinecap="round">
-          {/* Left flanking hill */}
-          <path
-            d="M -42 32 C -42 4, -30 -10, -21 -10 C -12 -10, -2 4, -2 32 Z"
+        <g strokeLinejoin="miter" strokeLinecap="round">
+          {/* Left flanking triangular peak */}
+          <polygon
+            points="-44,34 -24,-10 -4,34"
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Right flanking hill */}
-          <path
-            d="M 2 32 C 2 4, 12 -10, 21 -10 C 30 -10, 42 4, 42 32 Z"
+          <polygon
+            points="-24,-10 -4,34 -24,34"
+            fill={detailStroke}
+            fillOpacity={0.1}
+          />
+          {/* Right flanking triangular peak */}
+          <polygon
+            points="4,34 24,-10 44,34"
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Tall central peak in foreground */}
-          <path
-            d="M -20 32 C -20 -12, -10 -36, 0 -36 C 10 -36, 20 -12, 20 32 Z"
+          <polygon
+            points="24,-10 44,34 24,34"
+            fill={detailStroke}
+            fillOpacity={0.1}
+          />
+          {/* Tall central pointed peak overlapping cleanly in foreground */}
+          <polygon
+            points="-22,34 0,-38 22,34"
             fill={fill}
             stroke={stroke}
             strokeWidth={sw}
           />
-          {/* Clean curved heraldic mount base plinth */}
-          <path
-            d="M -43 32 Q 0 38 43 32"
-            fill="none"
-            stroke={stroke}
-            strokeWidth={sw + 0.5}
+          {/* Subtle sinister facet shading on center peak */}
+          <polygon
+            points="0,-38 22,34 0,34"
+            fill={detailStroke}
+            fillOpacity={0.11}
           />
-          {/* Archival engraving contour hachures on sinister slopes */}
-          <path
-            d="M 5 -26 C 9 -18, 13 -6, 14 26 M 10 -12 C 13 -2, 15 10, 16 26 M -20 -4 C -17 4, -15 14, -15 26 M 24 -3 C 29 5, 33 15, 35 26"
-            fill="none"
-            stroke={detailStroke}
-            strokeWidth={dw}
-            strokeOpacity={0.65}
+          {/* Crisp horizontal base edge */}
+          <line
+            x1={-44}
+            y1={34}
+            x2={44}
+            y2={34}
+            stroke={stroke}
+            strokeWidth={sw}
           />
         </g>
       );
@@ -946,51 +1116,69 @@ export function HeraldicChargeGlyph({
         </g>
       );
 
-    /* 16. FACETED 8-POINTED HERALDIC STAR (Achtpuntige Ster) */
+    /* 16. FACETED 8-POINTED HERALDIC STAR (Achtpuntige Ster — crisp Flemish faceted compass star) */
     case 'star-8': {
-      const outerR = 44;
-      const innerR = 16.5;
+      const cardinalR = 46;
+      const diagR = 37;
+      const innerR = 11.5;
       const pts: Array<[number, number]> = [];
       for (let i = 0; i < 16; i++) {
         const angle = (i * Math.PI) / 8 - Math.PI / 2;
-        const r = i % 2 === 0 ? outerR : innerR;
+        const isTip = i % 2 === 0;
+        const isCardinal = i % 4 === 0;
+        const r = isTip ? (isCardinal ? cardinalR : diagR) : innerR;
         pts.push([Math.cos(angle) * r, Math.sin(angle) * r]);
       }
       const polyPoints = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 
       return (
         <g strokeLinejoin="miter">
-          <polygon points={polyPoints} fill={fill} stroke={stroke} strokeWidth={sw} />
-          {/* Alternating engraved shadow facets for archival compass-star brilliance */}
+          {/* Base faceted star silhouette */}
+          <polygon points={polyPoints} fill={fill} stroke={stroke} strokeWidth={1.75} />
+
+          {/* Alternating bright/shaded half-ray facets (signature Flemish compass-star gleam) */}
           {Array.from({ length: 8 }).map((_, i) => {
             const tip = pts[i * 2];
             const rightValley = pts[(i * 2 + 1) % 16];
+            const leftValley = pts[(i * 2 + 15) % 16];
             return (
-              <polygon
-                key={i}
-                points={`0,0 ${tip[0].toFixed(1)},${tip[1].toFixed(1)} ${rightValley[0].toFixed(1)},${rightValley[1].toFixed(1)}`}
-                fill={detailStroke}
-                fillOpacity={facetOpacity}
-              />
+              <g key={`facet-${i}`}>
+                {/* Bright dexter facet */}
+                <polygon
+                  points={`0,0 ${leftValley[0].toFixed(1)},${leftValley[1].toFixed(1)} ${tip[0].toFixed(1)},${tip[1].toFixed(1)}`}
+                  fill={highlight}
+                  fillOpacity={renderMode === 'seal-ink' ? 0 : 0.22}
+                />
+                {/* Shaded sinister facet */}
+                <polygon
+                  points={`0,0 ${tip[0].toFixed(1)},${tip[1].toFixed(1)} ${rightValley[0].toFixed(1)},${rightValley[1].toFixed(1)}`}
+                  fill={detailStroke}
+                  fillOpacity={facetOpacity}
+                />
+              </g>
             );
           })}
-          {/* Fine engraved axial lines */}
-          {Array.from({ length: 8 }).map((_, i) => {
-            const tip = pts[i * 2];
+
+          {/* Crisp central ridge spines to every tip and valley */}
+          {Array.from({ length: 16 }).map((_, i) => {
+            const pt = pts[i];
+            const isTip = i % 2 === 0;
             return (
               <line
-                key={`ray-${i}`}
+                key={`spine-${i}`}
                 x1={0}
                 y1={0}
-                x2={tip[0]}
-                y2={tip[1]}
-                stroke={detailStroke}
-                strokeWidth={0.9}
-                strokeOpacity={0.55}
+                x2={pt[0]}
+                y2={pt[1]}
+                stroke={stroke}
+                strokeWidth={isTip ? 0.95 : 0.75}
+                strokeOpacity={isTip ? 0.72 : 0.48}
               />
             );
           })}
-          <circle cx={0} cy={0} r={3} fill={highlight} stroke={detailStroke} strokeWidth={1} />
+
+          {/* Crisp outer contour on top so miters stay razor-sharp */}
+          <polygon points={polyPoints} fill="none" stroke={stroke} strokeWidth={1.75} />
         </g>
       );
     }
@@ -1111,4 +1299,150 @@ export function HeraldicChargeGlyph({
         </g>
       );
   }
+}
+
+export interface BaseAnchoredTripleMountProps {
+  tincture: TinctureId;
+  renderMode: RenderMode;
+  idPrefix: string;
+  shieldShape: ShieldShape;
+  hasChiefAbove?: boolean;
+}
+
+/**
+ * Dramatic Flemish base-anchored Drieberg (triple mount):
+ * Three sharp, crisp triangular peaks rising cleanly from the lower shield contour
+ * (designed to be rendered inside the shield clipPath).
+ */
+export function BaseAnchoredTripleMount({
+  tincture,
+  renderMode,
+  idPrefix,
+  shieldShape,
+  hasChiefAbove = false,
+}: BaseAnchoredTripleMountProps) {
+  const surface = resolveSurface(tincture, renderMode, 'charge', idPrefix);
+  const isLozenge = shieldShape === 'lozenge';
+  const strokeW = renderMode === 'seal-ink' ? 2.1 : 1.95;
+  const shadowOpacity = renderMode === 'seal-ink' ? 0.12 : renderMode === 'seal-gold' ? 0.2 : 0.085;
+  const sheenOpacity = renderMode === 'seal-ink' ? 0 : 0.22;
+
+  // Peak geometry calibrated to SHIELD_BOX (left=125, right=375, top=200, bottom=476, cx=250)
+  let centerApexY: number;
+  let centerLeftX: number;
+  let centerRightX: number;
+  let sideApexY: number;
+  let leftApexX: number;
+  let rightApexX: number;
+  let leftOuterFootX: number;
+  let rightOuterFootX: number;
+  let baseY: number;
+
+  if (isLozenge) {
+    baseY = 486;
+    if (hasChiefAbove) {
+      centerApexY = 326;
+      centerLeftX = 196;
+      centerRightX = 304;
+      sideApexY = 368;
+      leftApexX = 196;
+      rightApexX = 304;
+      leftOuterFootX = 146;
+      rightOuterFootX = 354;
+    } else {
+      centerApexY = 276;
+      centerLeftX = 188;
+      centerRightX = 312;
+      sideApexY = 336;
+      leftApexX = 192;
+      rightApexX = 308;
+      leftOuterFootX = 140;
+      rightOuterFootX = 360;
+    }
+  } else {
+    baseY = 488;
+    if (hasChiefAbove) {
+      // Classic Eggermont proportions below the ~31% chief line (y = 286)
+      centerApexY = 304;
+      centerLeftX = 176;
+      centerRightX = 324;
+      sideApexY = 360;
+      leftApexX = 170;
+      rightApexX = 330;
+      leftOuterFootX = 114;
+      rightOuterFootX = 386;
+    } else {
+      // Sole majestic triple mount filling the shield
+      centerApexY = 252;
+      centerLeftX = 166;
+      centerRightX = 334;
+      sideApexY = 324;
+      leftApexX = 166;
+      rightApexX = 334;
+      leftOuterFootX = 110;
+      rightOuterFootX = 390;
+    }
+  }
+
+  const leftInnerFootX = 228;
+  const rightInnerFootX = 272;
+
+  return (
+    <g strokeLinejoin="miter" strokeLinecap="round">
+      {/* Left flanking peak */}
+      <polygon
+        points={`${leftOuterFootX},${baseY} ${leftApexX},${sideApexY} ${leftInnerFootX},${baseY}`}
+        fill={surface.fill}
+        stroke={surface.stroke}
+        strokeWidth={strokeW}
+      />
+      {/* Left peak subtle two-tone facet shading */}
+      <polygon
+        points={`${leftApexX},${sideApexY} ${leftInnerFootX},${baseY} ${leftApexX},${baseY}`}
+        fill={surface.detailStroke}
+        fillOpacity={shadowOpacity}
+      />
+
+      {/* Right flanking peak */}
+      <polygon
+        points={`${rightInnerFootX},${baseY} ${rightApexX},${sideApexY} ${rightOuterFootX},${baseY}`}
+        fill={surface.fill}
+        stroke={surface.stroke}
+        strokeWidth={strokeW}
+      />
+      {/* Right peak subtle two-tone facet shading */}
+      <polygon
+        points={`${rightApexX},${sideApexY} ${rightOuterFootX},${baseY} ${rightApexX},${baseY}`}
+        fill={surface.detailStroke}
+        fillOpacity={shadowOpacity}
+      />
+
+      {/* Tall central peak rising cleanly in foreground */}
+      <polygon
+        points={`${centerLeftX},${baseY} 250,${centerApexY} ${centerRightX},${baseY}`}
+        fill={surface.fill}
+        stroke={surface.stroke}
+        strokeWidth={strokeW}
+      />
+      {/* Subtle dexter silver highlight & sinister facet shading on central peak */}
+      <polygon
+        points={`${centerLeftX},${baseY} 250,${centerApexY} 250,${baseY}`}
+        fill={surface.highlight}
+        fillOpacity={sheenOpacity}
+      />
+      <polygon
+        points={`250,${centerApexY} ${centerRightX},${baseY} 250,${baseY}`}
+        fill={surface.detailStroke}
+        fillOpacity={shadowOpacity}
+      />
+
+      {/* Crisp foreground central peak ridge outline */}
+      <polyline
+        points={`${centerLeftX},${baseY} 250,${centerApexY} ${centerRightX},${baseY}`}
+        fill="none"
+        stroke={surface.stroke}
+        strokeWidth={strokeW}
+      />
+    </g>
+  );
 }

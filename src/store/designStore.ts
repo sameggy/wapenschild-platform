@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
-import { DEFAULT_SURVEY_ANSWERS } from '@/data/examples';
+import { DEFAULT_SURVEY_ANSWERS, EXAMPLE_CRESTS } from '@/data/examples';
 import {
   autoFixContrast,
   decodeCrestFromParam,
@@ -8,17 +8,80 @@ import {
   generateHarmoniousVariation,
   synthesizeFromSurvey,
 } from '@/lib/heraldry';
-import type { DesignStoreState } from '@/types/design';
+import { INTERVIEW_STEPS, type DesignStoreState } from '@/types/design';
 import type {
   CanvasTheme,
   CoatOfArmsConfig,
   RenderMode,
   SavedCrest,
   SurveyAnswers,
+  ValueId,
 } from '@/types/heraldry';
 
 const MAX_HISTORY = 30;
 const MAX_SAVED_CRESTS = 24;
+const MAX_SURVEY_STEP = INTERVIEW_STEPS.length;
+
+const VALID_VALUE_IDS = new Set<ValueId>([
+  'dienstbaarheid',
+  'standvastigheid',
+  'wijsheid',
+  'bescheidenheid',
+  'verbondenheid',
+  'moed',
+  'creativiteit',
+  'vrijheid',
+  'integriteit',
+]);
+
+const LEGACY_VALUE_MAP: Record<string, ValueId> = {
+  trouw: 'standvastigheid',
+  groei: 'vrijheid',
+  waardigheid: 'integriteit',
+  edelmoedigheid: 'wijsheid',
+  zuiverheid: 'bescheidenheid',
+  moed: 'moed',
+  standvastigheid: 'standvastigheid',
+};
+
+function sanitizeSurveyAnswers(
+  raw: Partial<SurveyAnswers> | undefined
+): SurveyAnswers {
+  if (!raw || typeof raw !== 'object') {
+    return { ...DEFAULT_SURVEY_ANSWERS };
+  }
+
+  const migratedValues: ValueId[] = [];
+  if (Array.isArray(raw.values)) {
+    for (const val of raw.values) {
+      const str = String(val);
+      const mapped = VALID_VALUE_IDS.has(str as ValueId)
+        ? (str as ValueId)
+        : LEGACY_VALUE_MAP[str];
+      if (mapped && !migratedValues.includes(mapped)) {
+        migratedValues.push(mapped);
+      }
+    }
+  }
+
+  return {
+    ...DEFAULT_SURVEY_ANSWERS,
+    ...raw,
+    familyName: typeof raw.familyName === 'string' ? raw.familyName : '',
+    originPlace: typeof raw.originPlace === 'string' ? raw.originPlace : '',
+    craftOrTradition:
+      typeof raw.craftOrTradition === 'string' ? raw.craftOrTradition : '',
+    foundedYear: typeof raw.foundedYear === 'string' ? raw.foundedYear : '',
+    values:
+      migratedValues.length > 0
+        ? migratedValues.slice(0, 3)
+        : [...DEFAULT_SURVEY_ANSWERS.values],
+    familyStory: typeof raw.familyStory === 'string' ? raw.familyStory : '',
+    motto: typeof raw.motto === 'string' ? raw.motto : '',
+    mottoLatin: typeof raw.mottoLatin === 'string' ? raw.mottoLatin : '',
+    useLatinOnRibbon: Boolean(raw.useLatinOnRibbon),
+  };
+}
 
 export interface DesignStore extends DesignStoreState {
   // Survey navigation & updates
@@ -50,7 +113,10 @@ export interface DesignStore extends DesignStoreState {
   deleteSavedCrest: (id: string) => void;
 
   // Presets & Share URL
-  loadExamplePreset: (config: CoatOfArmsConfig) => void;
+  loadExamplePreset: (
+    config: CoatOfArmsConfig,
+    surveyAnswers?: Partial<SurveyAnswers>
+  ) => void;
   loadFromShareParam: (param: string | null | undefined) => boolean;
 
   // View settings
@@ -70,7 +136,7 @@ function createInitialState(): DesignStoreState {
     surveyAnswers: initialAnswers,
     config: synthesis.primary,
     proposals: synthesis.proposals,
-    selectedProposalId: synthesis.proposals[0]?.id ?? null,
+    selectedProposalId: synthesis.proposals[0]?.id ?? 'voorstel',
     history: {
       past: [],
       future: [],
@@ -148,11 +214,11 @@ export const useDesignStore = create<DesignStore>()(
       ...createInitialState(),
 
       setSurveyStep: (step: number) =>
-        set({ surveyStep: Math.max(1, Math.min(6, step)) }),
+        set({ surveyStep: Math.max(1, Math.min(MAX_SURVEY_STEP, step)) }),
 
       nextSurveyStep: () =>
         set((state) => ({
-          surveyStep: Math.min(6, state.surveyStep + 1),
+          surveyStep: Math.min(MAX_SURVEY_STEP, state.surveyStep + 1),
         })),
 
       prevSurveyStep: () =>
@@ -161,19 +227,16 @@ export const useDesignStore = create<DesignStore>()(
         })),
 
       updateSurvey: (patch: Partial<SurveyAnswers>) => {
-        const nextAnswers: SurveyAnswers = {
+        const nextAnswers = sanitizeSurveyAnswers({
           ...get().surveyAnswers,
           ...patch,
-        };
+        });
         const synthesis = synthesizeFromSurvey(nextAnswers);
         set({
           surveyAnswers: nextAnswers,
           proposals: synthesis.proposals,
           config: synthesis.primary,
-          selectedProposalId:
-            synthesis.cantingMatch && !nextAnswers.preferredCharge
-              ? 'sprekend'
-              : 'klassiek',
+          selectedProposalId: synthesis.proposals[0]?.id ?? 'voorstel',
         });
       },
 
@@ -295,7 +358,6 @@ export const useDesignStore = create<DesignStore>()(
           surveyAnswers: { ...surveyAnswers },
         };
 
-        // Deduplicate by referenceId so saving the exact same crest updates timestamp cleanly
         const filtered = savedCrests.filter(
           (item) => item.referenceId !== referenceId
         );
@@ -313,7 +375,7 @@ export const useDesignStore = create<DesignStore>()(
         set({
           config: { ...found.config },
           surveyAnswers: found.surveyAnswers
-            ? { ...found.surveyAnswers }
+            ? sanitizeSurveyAnswers(found.surveyAnswers)
             : get().surveyAnswers,
           hasCompletedSurvey: true,
           history: {
@@ -329,24 +391,32 @@ export const useDesignStore = create<DesignStore>()(
         }));
       },
 
-      loadExamplePreset: (presetConfig: CoatOfArmsConfig) => {
+      loadExamplePreset: (
+        presetConfig: CoatOfArmsConfig,
+        explicitAnswers?: Partial<SurveyAnswers>
+      ) => {
         const { config, history } = get();
-        const nextAnswers: SurveyAnswers = {
-          ...get().surveyAnswers,
+        const matchedExample = EXAMPLE_CRESTS.find(
+          (ex) =>
+            ex.familyName.toLowerCase() ===
+            presetConfig.familyName.trim().toLowerCase()
+        );
+
+        const nextAnswers = sanitizeSurveyAnswers({
+          ...(matchedExample?.surveyAnswers ?? {}),
+          ...(explicitAnswers ?? {}),
           familyName: presetConfig.familyName,
           foundedYear: presetConfig.foundedYear ?? '',
-          preferredCharge: presetConfig.mainCharge,
-          preferredOrdinary: presetConfig.ordinary,
-          preferredShieldShape: presetConfig.shieldShape,
-          preferredOrnaments: presetConfig.ornaments,
           motto: presetConfig.motto,
-          mottoTranslation: presetConfig.mottoTranslation ?? presetConfig.motto,
-        };
+          mottoLatin: presetConfig.mottoLatin ?? matchedExample?.surveyAnswers?.mottoLatin ?? '',
+          useLatinOnRibbon: Boolean(presetConfig.useLatinMotto),
+        });
         const synthesis = synthesizeFromSurvey(nextAnswers);
 
         set({
           surveyAnswers: nextAnswers,
           proposals: synthesis.proposals,
+          selectedProposalId: synthesis.proposals[0]?.id ?? 'voorstel',
           config: { ...presetConfig },
           hasCompletedSurvey: true,
           history: {
@@ -362,6 +432,14 @@ export const useDesignStore = create<DesignStore>()(
 
         set({
           config: decoded,
+          surveyAnswers: sanitizeSurveyAnswers({
+            ...get().surveyAnswers,
+            familyName: decoded.familyName,
+            foundedYear: decoded.foundedYear ?? '',
+            motto: decoded.motto,
+            mottoLatin: decoded.mottoLatin ?? '',
+            useLatinOnRibbon: Boolean(decoded.useLatinMotto),
+          }),
           hasCompletedSurvey: true,
           history: {
             past: [],
@@ -384,8 +462,42 @@ export const useDesignStore = create<DesignStore>()(
       },
     }),
     {
-      name: 'wapenatelier-store-v2',
+      name: 'wapenatelier-store-v3',
+      version: 3,
       storage: createJSONStorage(() => safeStateStorage),
+      migrate: (persistedState: unknown) => {
+        const fresh = createInitialState();
+        if (!persistedState || typeof persistedState !== 'object') {
+          return fresh;
+        }
+        const raw = persistedState as Partial<DesignStoreState>;
+        const sanitizedAnswers = sanitizeSurveyAnswers(raw.surveyAnswers);
+        const synthesis = synthesizeFromSurvey(sanitizedAnswers);
+        const step =
+          typeof raw.surveyStep === 'number'
+            ? Math.max(1, Math.min(MAX_SURVEY_STEP, raw.surveyStep))
+            : 1;
+
+        return {
+          ...fresh,
+          ...raw,
+          surveyStep: step,
+          surveyAnswers: sanitizedAnswers,
+          config: raw.config ? { ...raw.config } : synthesis.primary,
+          proposals:
+            Array.isArray(raw.proposals) && raw.proposals.length > 0
+              ? raw.proposals
+              : synthesis.proposals,
+          savedCrests: Array.isArray(raw.savedCrests)
+            ? raw.savedCrests.map((c) => ({
+                ...c,
+                surveyAnswers: c.surveyAnswers
+                  ? sanitizeSurveyAnswers(c.surveyAnswers)
+                  : undefined,
+              }))
+            : [],
+        };
+      },
       partialize: (state) => ({
         surveyStep: state.surveyStep,
         surveyAnswers: state.surveyAnswers,

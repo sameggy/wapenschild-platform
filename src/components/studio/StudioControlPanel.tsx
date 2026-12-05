@@ -88,12 +88,12 @@ export function StudioControlPanel({
     STUDIO_TABS.find((t) => t.id === activeTab) ?? STUDIO_TABS[0];
 
   return (
-    <div className="archival-card overflow-hidden rounded-xl">
+    <div className="editorial-card overflow-hidden">
       {/* 6-Tab Navigation Header */}
       <div
         role="tablist"
         aria-label="Studio ontwerponderdelen"
-        className="grid grid-cols-3 gap-1 border-b border-hairline bg-parchment/80 p-1.5 sm:grid-cols-6 lg:grid-cols-3"
+        className="grid grid-cols-3 gap-1 border-b border-[#E5E7EB] bg-[#F8F9FB] p-1.5 sm:grid-cols-6 lg:grid-cols-3"
       >
         {STUDIO_TABS.map((tab) => {
           const Icon = tab.icon;
@@ -115,22 +115,22 @@ export function StudioControlPanel({
               aria-controls={`studio-panel-${tab.id}`}
               onClick={() => onTabChange(tab.id)}
               className={cn(
-                'relative flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-all',
+                'relative flex min-w-0 items-center justify-center gap-1.5 rounded px-2.5 py-2 text-xs font-medium transition-colors',
                 isActive
-                  ? 'bg-ivory text-burgundy shadow-xs ring-1 ring-hairline font-semibold'
-                  : 'text-ink-muted hover:bg-ivory/60 hover:text-ink'
+                  ? 'bg-white font-semibold text-[#264B96] shadow-2xs ring-1 ring-[#E5E7EB]'
+                  : 'text-[#4B5563] hover:bg-white/70 hover:text-[#111827]'
               )}
             >
               <Icon
                 className={cn(
                   'h-3.5 w-3.5 shrink-0',
-                  isActive ? 'text-burgundy' : 'text-gold'
+                  isActive ? 'text-[#264B96]' : 'text-[#6B7280]'
                 )}
               />
               <span className="truncate">{tab.label}</span>
               {showViolationDot && (
                 <span
-                  className="h-2 w-2 shrink-0 rounded-full bg-burgundy"
+                  className="h-2 w-2 shrink-0 rounded-full bg-[#A6262C]"
                   aria-label="Kleurregel geschonden"
                 />
               )}
@@ -152,12 +152,12 @@ export function StudioControlPanel({
         aria-labelledby={`studio-tab-${activeTab}`}
         className="p-4 sm:p-5"
       >
-        <div className="mb-4 flex items-center justify-between border-b border-hairline/70 pb-3">
-          <h2 className="font-heraldic text-xl font-semibold text-ink">
+        <div className="mb-5 flex items-baseline justify-between gap-2 border-b border-[#E5E7EB] pb-3">
+          <h2 className="font-serif text-xl font-medium text-[#111827]">
             {activeMeta.label}
           </h2>
-          <span className="text-[11px] text-ink-muted">
-            Wijzigingen worden direct getoond
+          <span className="text-[11px] text-[#6B7280]">
+            Directe weergave
           </span>
         </div>
 

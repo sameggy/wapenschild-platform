@@ -1,6 +1,6 @@
 import type { CoatOfArmsConfig } from '@/types/heraldry';
 
-export type ExportBackground = 'transparent' | 'parchment' | 'dark';
+export type ExportBackground = 'transparent' | 'white' | 'parchment' | 'dark';
 
 export interface ExportPngOptions {
   background: ExportBackground;
@@ -84,7 +84,7 @@ export function serializeCoatOfArmsSvg(
     if (ff && ff.includes('var(')) {
       node.setAttribute(
         'font-family',
-        "'Cinzel', 'Cormorant Garamond', Georgia, 'Times New Roman', serif"
+        "'Newsreader', Georgia, 'Times New Roman', serif"
       );
     }
   });
@@ -101,7 +101,7 @@ export function serializeCoatOfArmsSvg(
   // Embed inline archival typography fallback style
   const styleEl = document.createElementNS(svgNs, 'style');
   styleEl.textContent =
-    "text { font-family: 'Cinzel', 'Cormorant Garamond', Georgia, 'Times New Roman', serif; }";
+    "text { font-family: 'Newsreader', Georgia, 'Times New Roman', serif; }";
   descEl.after(styleEl);
 
   const serializer = new XMLSerializer();
@@ -173,18 +173,26 @@ export async function downloadCoatOfArmsPng(
     throw new Error('Canvas 2D-context is niet beschikbaar in deze browser.');
   }
 
-  // Paint optional archival background + fine frame
-  if (background === 'parchment') {
-    ctx.fillStyle = '#F7F3EB';
+  // Paint optional editorial / archival background + clean hairline frame
+  if (background === 'white') {
+    ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, width, height);
 
     const inset = Math.round(Math.min(width, height) * 0.032);
-    ctx.strokeStyle = '#C8B99B';
-    ctx.lineWidth = Math.max(2, Math.round(width * 0.002));
+    ctx.strokeStyle = '#E5E7EB';
+    ctx.lineWidth = Math.max(2, Math.round(width * 0.0014));
+    ctx.strokeRect(inset, inset, width - inset * 2, height - inset * 2);
+  } else if (background === 'parchment') {
+    ctx.fillStyle = '#FAF9F6';
+    ctx.fillRect(0, 0, width, height);
+
+    const inset = Math.round(Math.min(width, height) * 0.032);
+    ctx.strokeStyle = '#D1D5DB';
+    ctx.lineWidth = Math.max(2, Math.round(width * 0.0018));
     ctx.strokeRect(inset, inset, width - inset * 2, height - inset * 2);
 
     const innerInset = inset + Math.round(width * 0.01);
-    ctx.strokeStyle = '#DDD2BC';
+    ctx.strokeStyle = '#E5E7EB';
     ctx.lineWidth = Math.max(1, Math.round(width * 0.001));
     ctx.strokeRect(
       innerInset,
@@ -193,11 +201,11 @@ export async function downloadCoatOfArmsPng(
       height - innerInset * 2
     );
   } else if (background === 'dark') {
-    ctx.fillStyle = '#141B29';
+    ctx.fillStyle = '#151B28';
     ctx.fillRect(0, 0, width, height);
 
     const inset = Math.round(Math.min(width, height) * 0.032);
-    ctx.strokeStyle = 'rgba(212, 160, 36, 0.42)';
+    ctx.strokeStyle = 'rgba(212, 167, 44, 0.42)';
     ctx.lineWidth = Math.max(2, Math.round(width * 0.0018));
     ctx.strokeRect(inset, inset, width - inset * 2, height - inset * 2);
   }

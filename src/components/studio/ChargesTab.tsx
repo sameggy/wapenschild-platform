@@ -9,6 +9,8 @@ import {
   getCharge,
   getChargesByCategory,
   getPreferredContrastTincture,
+  getSecondaryMetal,
+  isMetal,
 } from '@/lib/heraldry';
 import { useDesignStore } from '@/store/designStore';
 import type { ChargeCategory, ChargeLayout, TinctureId } from '@/types/heraldry';
@@ -39,7 +41,9 @@ export function ChargesTab() {
       ? config.ordinaryColor
       : config.fieldColor;
 
-  const showsChiefSection =
+  const isChiefTriad = config.chargeLayout === 'chief-triad';
+  const showsChiefPairSection =
+    isChiefTriad ||
     config.chargeLayout === 'in-chief-two' ||
     (config.chargeLayout === 'with-ordinary' && config.ordinary === 'chief');
 
@@ -48,16 +52,47 @@ export function ChargesTab() {
       ? config.ordinaryColor
       : config.fieldColor;
 
+  const effectiveChiefCharge = config.chiefCharge ?? (isChiefTriad ? 'peony' : undefined);
+  const effectiveChiefColor =
+    config.chiefChargeColor ?? getPreferredContrastTincture(chiefSurface);
+
+  const effectiveCenterCharge = config.chiefCenterCharge ?? 'star-8';
+  const effectiveCenterColor =
+    config.chiefCenterChargeColor ??
+    (isMetal(effectiveChiefColor) && !isMetal(chiefSurface)
+      ? getSecondaryMetal(effectiveChiefColor)
+      : getPreferredContrastTincture(chiefSurface));
+
   const handleLayoutChange = (nextLayout: ChargeLayout) => {
+    const surface =
+      config.ordinary === 'chief' && config.ordinaryColor
+        ? config.ordinaryColor
+        : config.fieldColor;
+
+    if (nextLayout === 'chief-triad') {
+      const nextFlankColor =
+        config.chiefChargeColor ?? getPreferredContrastTincture(surface);
+      const nextCenterColor =
+        config.chiefCenterChargeColor ??
+        (isMetal(nextFlankColor) && !isMetal(surface)
+          ? getSecondaryMetal(nextFlankColor)
+          : getPreferredContrastTincture(surface));
+
+      updateConfig({
+        chargeLayout: 'chief-triad',
+        chiefCharge: config.chiefCharge ?? 'peony',
+        chiefChargeColor: nextFlankColor,
+        chiefCenterCharge: config.chiefCenterCharge ?? 'star-8',
+        chiefCenterChargeColor: nextCenterColor,
+      });
+      return;
+    }
+
     const needsChief =
       nextLayout === 'in-chief-two' ||
       (nextLayout === 'with-ordinary' && config.ordinary === 'chief');
 
     if (needsChief && !config.chiefCharge) {
-      const surface =
-        config.ordinary === 'chief' && config.ordinaryColor
-          ? config.ordinaryColor
-          : config.fieldColor;
       updateConfig({
         chargeLayout: nextLayout,
         chiefCharge: 'star-8',
@@ -70,36 +105,32 @@ export function ChargesTab() {
     updateConfig({ chargeLayout: nextLayout });
   };
 
-  const effectiveChiefColor =
-    config.chiefChargeColor ??
-    getPreferredContrastTincture(chiefSurface);
-
   return (
     <div className="space-y-6">
-      {/* Main Charge Picker */}
+      {/* Main Charge Picker (all 19 charges including Peony) */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-sans text-sm font-semibold text-ink">
+          <h3 className="font-sans text-sm font-medium text-[#111827]">
             Hoofdfiguur
           </h3>
-          <span className="text-xs text-ink-muted">
+          <span className="text-xs text-[#6B7280]">
             Gekozen:{' '}
-            <strong className="font-medium text-ink">
+            <strong className="font-medium text-[#111827]">
               {selectedMainCharge.name}
             </strong>
           </span>
         </div>
 
-        {/* Category Filter Pills */}
+        {/* Category Filter Tabs */}
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
             onClick={() => setCategoryFilter('alle')}
             className={cn(
-              'rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors',
+              'rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors',
               categoryFilter === 'alle'
-                ? 'border-burgundy bg-burgundy text-parchment'
-                : 'border-hairline bg-ivory text-ink-muted hover:border-gold hover:text-ink'
+                ? 'border-[#264B96] bg-[#264B96] text-white'
+                : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:border-[#D1D5DB] hover:text-[#111827]'
             )}
           >
             Alle ({CHARGES.length})
@@ -110,10 +141,10 @@ export function ChargesTab() {
               type="button"
               onClick={() => setCategoryFilter(cat.id)}
               className={cn(
-                'rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors',
+                'rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors',
                 categoryFilter === cat.id
-                  ? 'border-burgundy bg-burgundy text-parchment'
-                  : 'border-hairline bg-ivory text-ink-muted hover:border-gold hover:text-ink'
+                  ? 'border-[#264B96] bg-[#264B96] text-white'
+                  : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:border-[#D1D5DB] hover:text-[#111827]'
               )}
             >
               {cat.label}
@@ -133,19 +164,19 @@ export function ChargesTab() {
                 aria-pressed={active}
                 title={`${charge.name} — ${charge.shortMeaning}`}
                 className={cn(
-                  'group flex flex-col items-center gap-1 rounded-lg border px-2 py-2.5 text-center transition-all',
+                  'group flex flex-col items-center gap-1 rounded-md border px-2 py-2.5 text-center transition-colors',
                   active
-                    ? 'border-burgundy bg-burgundy/[0.06] ring-1 ring-burgundy/35'
-                    : 'border-hairline bg-ivory hover:border-gold/70 hover:bg-parchment/60'
+                    ? 'border-[#264B96] bg-[#EEF2FA]/60 ring-1 ring-[#264B96]/30'
+                    : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
                 )}
               >
                 <ChargeIcon
                   charge={charge.id}
                   tincture={config.chargeColor}
-                  size={36}
+                  size={34}
                   className="transition-transform group-hover:scale-105"
                 />
-                <span className="line-clamp-1 text-[11px] font-semibold text-ink">
+                <span className="line-clamp-1 text-[11px] font-medium text-[#111827]">
                   {charge.name}
                 </span>
               </button>
@@ -154,8 +185,8 @@ export function ChargesTab() {
         </div>
 
         {/* Symbolism blurb of selected main charge */}
-        <div className="rounded-lg border border-hairline bg-parchment/60 px-3 py-2.5 text-xs leading-relaxed text-ink-muted">
-          <strong className="font-semibold text-ink">
+        <div className="rounded-md border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2.5 text-xs leading-relaxed text-[#4B5563]">
+          <strong className="font-medium text-[#111827]">
             {selectedMainCharge.name}:
           </strong>{' '}
           {selectedMainCharge.symbolism}
@@ -182,11 +213,16 @@ export function ChargesTab() {
         onChange={(chargeColor) => updateConfig({ chargeColor })}
       />
 
-      {/* Charge Layout */}
+      {/* Charge Layout (all 5 layouts including chief-triad) */}
       <div className="space-y-2.5">
-        <h3 className="font-sans text-sm font-semibold text-ink">
-          Schikking &amp; compositie
-        </h3>
+        <div className="flex items-baseline justify-between">
+          <h3 className="font-sans text-sm font-medium text-[#111827]">
+            Schikking &amp; compositie
+          </h3>
+          <span className="text-xs text-[#6B7280]">
+            {CHARGE_LAYOUTS.length} composities
+          </span>
+        </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {CHARGE_LAYOUTS.map((layout) => {
             const active = config.chargeLayout === layout.id;
@@ -197,16 +233,16 @@ export function ChargesTab() {
                 onClick={() => handleLayoutChange(layout.id)}
                 aria-pressed={active}
                 className={cn(
-                  'rounded-lg border p-3 text-left transition-all',
+                  'rounded-md border p-3 text-left transition-colors',
                   active
-                    ? 'border-burgundy bg-burgundy/[0.06] ring-1 ring-burgundy/35'
-                    : 'border-hairline bg-ivory hover:border-gold/70 hover:bg-parchment/60'
+                    ? 'border-[#264B96] bg-[#EEF2FA]/60 ring-1 ring-[#264B96]/30'
+                    : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
                 )}
               >
-                <div className="text-xs font-semibold text-ink">
+                <div className="text-xs font-medium text-[#111827]">
                   {layout.label}
                 </div>
-                <div className="mt-0.5 text-[11px] leading-snug text-ink-muted">
+                <div className="mt-0.5 text-[11px] leading-snug text-[#6B7280]">
                   {layout.description}
                 </div>
               </button>
@@ -215,19 +251,23 @@ export function ChargesTab() {
         </div>
       </div>
 
-      {/* Optional Chief Charge & Chief Charge Color */}
-      {showsChiefSection && (
-        <div className="space-y-4 rounded-xl border border-gold/35 bg-parchment/55 p-3.5">
-          <div className="flex items-center justify-between gap-2">
+      {/* Chief Flanking Pair (for chief-triad, in-chief-two, or chief ordinary) */}
+      {showsChiefPairSection && (
+        <div className="space-y-4 rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-4">
+          <div className="flex items-start justify-between gap-2">
             <div>
-              <h4 className="font-sans text-xs font-semibold uppercase tracking-wider text-ink">
-                Begeleidende figuren in het schildhoofd
+              <h4 className="font-sans text-xs font-semibold uppercase tracking-[0.06em] text-[#111827]">
+                {isChiefTriad
+                  ? 'Flankerende figuren (links & rechts in schildhoofd)'
+                  : 'Begeleidende figuren in het schildhoofd'}
               </h4>
-              <p className="mt-0.5 text-[11px] text-ink-muted">
-                Twee kleinere symbolen bovenin het schild of in het schildhoofd.
+              <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                {isChiefTriad
+                  ? 'Twee symmetrische symbolen aan weerszijden van het centrale baken.'
+                  : 'Twee kleinere symbolen bovenin het schild of in het schildhoofd.'}
               </p>
             </div>
-            {config.chiefCharge && (
+            {!isChiefTriad && config.chiefCharge && (
               <button
                 type="button"
                 onClick={() =>
@@ -236,7 +276,7 @@ export function ChargesTab() {
                     chiefChargeColor: undefined,
                   })
                 }
-                className="text-[11px] font-medium text-burgundy underline-offset-2 hover:underline"
+                className="shrink-0 text-[11px] font-medium text-[#264B96] underline-offset-2 hover:underline"
               >
                 Verwijder
               </button>
@@ -245,7 +285,7 @@ export function ChargesTab() {
 
           <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">
             {CHARGES.map((charge) => {
-              const active = config.chiefCharge === charge.id;
+              const active = effectiveChiefCharge === charge.id;
               return (
                 <button
                   key={charge.id}
@@ -259,18 +299,18 @@ export function ChargesTab() {
                   aria-pressed={active}
                   title={charge.name}
                   className={cn(
-                    'flex flex-col items-center gap-1 rounded-md border p-1.5 transition-all',
+                    'flex flex-col items-center gap-1 rounded border p-1.5 transition-colors',
                     active
-                      ? 'border-burgundy bg-burgundy/[0.08] ring-1 ring-burgundy/35'
-                      : 'border-hairline bg-ivory hover:border-gold/70'
+                      ? 'border-[#264B96] bg-white ring-1 ring-[#264B96]/35'
+                      : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
                   )}
                 >
                   <ChargeIcon
                     charge={charge.id}
                     tincture={effectiveChiefColor}
-                    size={26}
+                    size={24}
                   />
-                  <span className="line-clamp-1 text-[10px] font-medium text-ink">
+                  <span className="line-clamp-1 text-[10px] font-medium text-[#111827]">
                     {charge.name}
                   </span>
                 </button>
@@ -278,9 +318,13 @@ export function ChargesTab() {
             })}
           </div>
 
-          {config.chiefCharge && (
+          {effectiveChiefCharge && (
             <TincturePicker
-              label="Tinctuur schildhoofdfiguren"
+              label={
+                isChiefTriad
+                  ? 'Tinctuur flankerende figuren'
+                  : 'Tinctuur schildhoofdfiguren'
+              }
               value={effectiveChiefColor}
               contrastAgainst={chiefSurface}
               onChange={(chiefChargeColor) =>
@@ -288,6 +332,64 @@ export function ChargesTab() {
               }
             />
           )}
+        </div>
+      )}
+
+      {/* Central Chief Symbol (specifically for chief-triad) */}
+      {isChiefTriad && (
+        <div className="space-y-4 rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-4">
+          <div>
+            <h4 className="font-sans text-xs font-semibold uppercase tracking-[0.06em] text-[#111827]">
+              Centraal schildhoofdsymbool (midden)
+            </h4>
+            <p className="mt-0.5 text-[11px] text-[#6B7280]">
+              Het middelste baken in het schildhoofd (bijv. een gouden achtpuntige ster tussen twee zilveren pioenen).
+            </p>
+          </div>
+
+          <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">
+            {CHARGES.map((charge) => {
+              const active = effectiveCenterCharge === charge.id;
+              return (
+                <button
+                  key={charge.id}
+                  type="button"
+                  onClick={() =>
+                    updateConfig({
+                      chiefCenterCharge: charge.id,
+                      chiefCenterChargeColor: effectiveCenterColor,
+                    })
+                  }
+                  aria-pressed={active}
+                  title={charge.name}
+                  className={cn(
+                    'flex flex-col items-center gap-1 rounded border p-1.5 transition-colors',
+                    active
+                      ? 'border-[#264B96] bg-white ring-1 ring-[#264B96]/35'
+                      : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
+                  )}
+                >
+                  <ChargeIcon
+                    charge={charge.id}
+                    tincture={effectiveCenterColor}
+                    size={24}
+                  />
+                  <span className="line-clamp-1 text-[10px] font-medium text-[#111827]">
+                    {charge.name}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <TincturePicker
+            label="Tinctuur centraal schildhoofdsymbool"
+            value={effectiveCenterColor}
+            contrastAgainst={chiefSurface}
+            onChange={(chiefCenterChargeColor) =>
+              updateConfig({ chiefCenterChargeColor })
+            }
+          />
         </div>
       )}
     </div>

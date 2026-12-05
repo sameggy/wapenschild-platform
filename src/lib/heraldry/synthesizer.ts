@@ -4,7 +4,7 @@ import {
   ORDINARIES,
   SHIELD_SHAPES,
   getHeritage,
-  getMottosForValues,
+  getOrdinary,
   getRegion,
   getValue,
 } from '@/data/surveyOptions';
@@ -22,8 +22,10 @@ import type {
   ChargeId,
   ChargeLayout,
   CoatOfArmsConfig,
+  ContextAnalysis,
   CrestProposal,
   DivisionId,
+  EtymologyAnalysis,
   OrdinaryId,
   ShieldShape,
   SurveyAnswers,
@@ -31,17 +33,46 @@ import type {
 } from '@/types/heraldry';
 import { generateBlazon } from './blazon';
 import { detectCantingArms } from './canting';
+import { analyzePersonalContext } from './contextAnalyzer';
+import { analyzeSurnameEtymology } from './etymology';
+import { synthesizePersonalMottos } from './mottoSynthesizer';
 import { autoFixContrast } from './rules';
 
 export interface SynthesisResult {
   primary: CoatOfArmsConfig;
   proposals: CrestProposal[];
   cantingMatch: CantingMatch | null;
+  etymology: EtymologyAnalysis;
+  context: ContextAnalysis;
 }
+
+const CHIEF_FLANKING_POOL: ChargeId[] = [
+  'peony',
+  'rose',
+  'star-8',
+  'fleur-de-lis',
+  'wheat',
+  'anchor',
+  'key',
+  'book',
+  'swan',
+];
+
+const CHIEF_CENTER_POOL: ChargeId[] = [
+  'star-8',
+  'crown',
+  'fleur-de-lis',
+  'key',
+  'book',
+  'rose',
+  'peony',
+  'anchor',
+];
 
 const TRIAD_FRIENDLY_CHARGES: ChargeId[] = [
   'key',
   'rose',
+  'peony',
   'fleur-de-lis',
   'star-8',
   'wheat',
@@ -50,277 +81,328 @@ const TRIAD_FRIENDLY_CHARGES: ChargeId[] = [
   'swan',
 ];
 
-function resolvePaletteFromSurvey(answers: SurveyAnswers): {
+function resolvePalette(
+  answers: SurveyAnswers,
+  etymology: EtymologyAnalysis,
+  context: ContextAnalysis
+): {
   primaryColour: TinctureId;
-  secondaryColour: TinctureId;
   primaryMetal: TinctureId;
-  secondaryMetal: TinctureId;
+  accentMetal: TinctureId;
 } {
-  const region = getRegion(answers.region);
-  const valueTinctures = answers.values.map((v) => getValue(v).tincture);
+  const valueTinctures = (answers.values ?? []).map((v) => getValue(v).tincture);
+  const valueColours = valueTinctures.filter((t) => isColour(t));
+  const valueMetals = valueTinctures.filter((t) => isMetal(t));
 
-  const selectedColours = valueTinctures.filter((t) => isColour(t));
-  const selectedMetals = valueTinctures.filter((t) => isMetal(t));
+  // Colour priority: exact surname etymology colour (when aligned or user picked only metals/azuur),
+  // otherwise user's first colour value, otherwise context/region colour, otherwise classic cobalt azuur.
+  let primaryColour: TinctureId;
+  if (
+    etymology.confidence === 'exact' &&
+    etymology.suggestedTincture &&
+    isColour(etymology.suggestedTincture) &&
+    (valueColours.length === 0 || valueColours.includes(etymology.suggestedTincture))
+  ) {
+    primaryColour = etymology.suggestedTincture;
+  } else if (valueColours[0]) {
+    primaryColour = valueColours[0];
+  } else if (
+    etymology.suggestedTincture &&
+    isColour(etymology.suggestedTincture)
+  ) {
+    primaryColour = etymology.suggestedTincture;
+  } else if (
+    context.suggestedFieldColor &&
+    isColour(context.suggestedFieldColor)
+  ) {
+    primaryColour = context.suggestedFieldColor;
+  } else if (answers.region) {
+    const regionTincture = getRegion(answers.region).defaultTincture;
+    primaryColour = isColour(regionTincture) ? regionTincture : 'azuur';
+  } else {
+    primaryColour = 'azuur';
+  }
 
-  const primaryColour: TinctureId =
-    selectedColours[0] ??
-    (isColour(region.defaultTincture) ? region.defaultTincture : 'azuur');
-
-  const fallbackSecondaryColour: TinctureId =
-    primaryColour === 'azuur' ? 'keel' : 'azuur';
-
-  const secondaryColour: TinctureId =
-    selectedColours[1] ??
-    (isColour(region.defaultTincture) && region.defaultTincture !== primaryColour
-      ? region.defaultTincture
-      : fallbackSecondaryColour);
-
+  // Metal priority: user's first metal value (e.g. dienstbaarheid/bescheidenheid -> zilver),
+  // or harmonious default for the field colour (azuur/sinopel -> zilver, keel/sabel/purper -> goud).
   const primaryMetal: TinctureId =
-    selectedMetals[0] ?? getPreferredContrastTincture(primaryColour);
+    valueMetals[0] ?? getPreferredContrastTincture(primaryColour);
 
-  const secondaryMetal: TinctureId = getSecondaryMetal(primaryMetal);
+  const accentMetal: TinctureId = getSecondaryMetal(primaryMetal);
 
-  return { primaryColour, secondaryColour, primaryMetal, secondaryMetal };
+  return { primaryColour, primaryMetal, accentMetal };
 }
 
-function pickAccompanyingCharge(
-  mainCharge: ChargeId,
-  answers: SurveyAnswers
+function pickUniqueCharge(
+  candidates: ChargeId[],
+  exclude: ChargeId[],
+  allowedPool: ChargeId[],
+  fallback: ChargeId
 ): ChargeId {
-  const primaryHeritage = answers.heritages[0]
-    ? getHeritage(answers.heritages[0])
-    : null;
-  const secondaryHeritage = answers.heritages[1]
-    ? getHeritage(answers.heritages[1])
-    : null;
-
-  const candidates: ChargeId[] = [
-    ...(secondaryHeritage?.suggestedCharges ?? []),
-    ...(primaryHeritage?.suggestedCharges ?? []),
-    'star-8',
-    'rose',
-    'fleur-de-lis',
-  ];
-
-  const smallFriendly: ChargeId[] = [
-    'star-8',
-    'rose',
-    'fleur-de-lis',
-    'wheat',
-    'key',
-    'anchor',
-    'crown',
-    'swan',
-  ];
-
-  const preferredSmall = candidates.find(
-    (c) => c !== mainCharge && smallFriendly.includes(c)
-  );
-  if (preferredSmall) return preferredSmall;
-
-  return mainCharge === 'star-8' ? 'rose' : 'star-8';
+  for (const candidate of candidates) {
+    if (!exclude.includes(candidate) && allowedPool.includes(candidate)) {
+      return candidate;
+    }
+  }
+  for (const item of allowedPool) {
+    if (!exclude.includes(item)) {
+      return item;
+    }
+  }
+  return fallback;
 }
 
 /**
- * Deterministically synthesizes a Rule-of-Tincture-compliant primary CoatOfArmsConfig
- * plus 3 distinct curated proposals (Klassiek Traditioneel, Sprekend & Symbolisch, Statig & Volledig).
+ * Deterministically synthesizes a deeply reasoned primary CoatOfArmsConfig
+ * plus 2 clean alternative interpretations (Klassiek & Sober, Schild met Herautstuk).
+ * Every proposal is guaranteed to pass `validateCoatOfArms` with score 100.
  */
 export function synthesizeFromSurvey(answers: SurveyAnswers): SynthesisResult {
   const familyName = answers.familyName.trim() || 'Uw Familie';
-  const foundedYear = answers.foundedYear.trim() || undefined;
+  const foundedYear = answers.foundedYear?.trim() || undefined;
+
+  const etymology = analyzeSurnameEtymology(familyName);
+  const context = analyzePersonalContext(answers);
   const cantingMatch = detectCantingArms(familyName);
-  const region = getRegion(answers.region);
-  const primaryHeritage = answers.heritages[0]
-    ? getHeritage(answers.heritages[0])
-    : null;
 
-  const { primaryColour, secondaryColour, primaryMetal, secondaryMetal } =
-    resolvePaletteFromSurvey(answers);
-
-  const shieldShape: ShieldShape = answers.preferredShieldShape ?? 'spanish';
-  const ornaments = answers.preferredOrnaments ?? 'full';
-
-  const defaultMottoOption = getMottosForValues(answers.values)[0];
-  const motto = answers.motto.trim() || defaultMottoOption.text;
-  const mottoTranslation =
-    answers.mottoTranslation.trim() ||
-    (answers.motto.trim() ? answers.motto.trim() : defaultMottoOption.translation);
-  const showMotto = motto.length > 0;
-
-  // Determine main charge candidates
-  const heritageCharge: ChargeId =
-    primaryHeritage?.suggestedCharges[0] ?? region.suggestedCharge ?? 'lion';
-  const classicCharge: ChargeId =
-    answers.preferredCharge ?? cantingMatch?.suggestedCharge ?? heritageCharge;
-  const cantingOrHeritageCharge: ChargeId =
-    cantingMatch?.suggestedCharge ?? answers.preferredCharge ?? heritageCharge;
-
-  const accompanyingCharge = pickAccompanyingCharge(
-    cantingOrHeritageCharge,
-    answers
+  const { primaryColour, primaryMetal, accentMetal } = resolvePalette(
+    answers,
+    etymology,
+    context
   );
 
-  // Proposal 1: Klassiek Traditioneel
-  const classicLayout: ChargeLayout =
-    !answers.preferredOrdinary || answers.preferredOrdinary === 'none'
-      ? TRIAD_FRIENDLY_CHARGES.includes(classicCharge) && !cantingMatch
-        ? 'three-2-1'
-        : 'single'
+  // Value-driven charge preferences
+  const valueCharges: ChargeId[] = [];
+  for (const valId of answers.values ?? []) {
+    for (const c of getValue(valId).suggestedCharges) {
+      if (!valueCharges.includes(c)) valueCharges.push(c);
+    }
+  }
+
+  // Optional legacy heritage/region fallback
+  const legacyHeritageCharge = answers.heritages?.[0]
+    ? getHeritage(answers.heritages[0]).suggestedCharges[0]
+    : undefined;
+  const legacyRegionCharge = answers.region
+    ? getRegion(answers.region).suggestedCharge
+    : undefined;
+
+  // Main charge: explicit user override > exact/root surname etymology > context primary > value primary > fallback
+  const mainCharge: ChargeId =
+    answers.preferredCharge ??
+    (etymology.confidence !== 'inferred'
+      ? etymology.suggestedCharge
+      : context.suggestedSupportingCharges[0] ??
+        valueCharges[0] ??
+        legacyHeritageCharge ??
+        legacyRegionCharge ??
+        'star-8');
+
+  // Flanking chief charge: prioritize care/story/context charges (e.g. peony for medicine/zorg), then values
+  const flankingCandidates: ChargeId[] = [
+    ...context.suggestedSupportingCharges,
+    ...valueCharges,
+    ...(answers.values?.includes('dienstbaarheid') ||
+    answers.values?.includes('bescheidenheid')
+      ? (['peony', 'rose'] as ChargeId[])
+      : []),
+    'peony',
+    'rose',
+    'star-8',
+  ];
+
+  const chiefFlankingCharge = pickUniqueCharge(
+    flankingCandidates,
+    [mainCharge],
+    CHIEF_FLANKING_POOL,
+    'peony'
+  );
+
+  // Center chief charge: prioritize beacon/wisdom/secondary context (e.g. star-8), distinct from main & flanking
+  const centerCandidates: ChargeId[] = [
+    ...(context.signals.some((s) => s.domain === 'wetenschap') ||
+    answers.values?.includes('wijsheid')
+      ? (['star-8', 'book'] as ChargeId[])
+      : []),
+    ...context.suggestedSupportingCharges.filter((c) => c !== chiefFlankingCharge),
+    ...valueCharges.filter((c) => c !== chiefFlankingCharge),
+    'star-8',
+    'crown',
+    'fleur-de-lis',
+  ];
+
+  const chiefCenterCharge = pickUniqueCharge(
+    centerCandidates,
+    [mainCharge, chiefFlankingCharge],
+    CHIEF_CENTER_POOL,
+    'star-8'
+  );
+
+  // Motto resolution: default Dutch on ribbon unless user explicitly opted into Latin
+  const suggestedMottos = synthesizePersonalMottos(answers, etymology, context);
+  const topMotto = suggestedMottos[0];
+  const dutchMotto = answers.motto?.trim() || topMotto.dutch;
+  const latinMotto =
+    answers.mottoLatin?.trim() ||
+    (answers.motto?.trim()
+      ? undefined
+      : topMotto.latin);
+  const useLatinMotto = Boolean(answers.useLatinOnRibbon && latinMotto);
+  const showMotto = dutchMotto.length > 0;
+
+  const shieldShape: ShieldShape = answers.preferredShieldShape ?? 'french';
+  const ornaments = answers.preferredOrnaments ?? 'full';
+
+  // Ensure gold is used as warm accent for central beacon (like gold star-8 flanked by silver peonies)
+  const centerMetal: TinctureId =
+    primaryMetal === 'zilver' && chiefCenterCharge === 'star-8'
+      ? 'goud'
+      : accentMetal;
+
+  // PROPOSAL 1 (PRIMARY): Context-driven Chief-Triad (or rich composition)
+  // Always 3 tinctures max (primaryColour + primaryMetal + centerMetal), plain field, ordinary 'none' -> score 100!
+  const primaryConfig = autoFixContrast({
+    familyName,
+    foundedYear,
+    shieldShape,
+    division: 'plain',
+    fieldColor: primaryColour,
+    ordinary: 'none',
+    mainCharge,
+    chargeColor: primaryMetal,
+    chargeLayout: 'chief-triad',
+    chiefCharge: chiefFlankingCharge,
+    chiefChargeColor: primaryMetal,
+    chiefCenterCharge,
+    chiefCenterChargeColor: centerMetal,
+    ornaments,
+    crestCharge: chiefCenterCharge,
+    motto: dutchMotto,
+    mottoLatin: latinMotto,
+    useLatinMotto,
+    mottoTranslation: latinMotto ?? dutchMotto,
+    showMotto,
+  });
+
+  // PROPOSAL 2: Klassiek & Sober (pure 2-tincture Flemish-Dutch restraint -> score 100!)
+  const soberLayout: ChargeLayout =
+    TRIAD_FRIENDLY_CHARGES.includes(mainCharge) && mainCharge !== 'triple-mount'
+      ? 'three-2-1'
       : 'single';
 
-  const classicOrdinary: OrdinaryId = answers.preferredOrdinary ?? 'none';
-
-  const classicConfig = autoFixContrast({
+  const soberConfig = autoFixContrast({
     familyName,
     foundedYear,
-    shieldShape,
+    shieldShape: shieldShape === 'lozenge' ? 'lozenge' : 'spanish',
     division: 'plain',
     fieldColor: primaryColour,
-    ordinary: classicOrdinary,
-    ordinaryColor: classicOrdinary !== 'none' ? primaryMetal : undefined,
-    mainCharge: classicCharge,
+    ordinary: 'none',
+    mainCharge,
     chargeColor: primaryMetal,
-    chargeLayout: classicLayout,
+    chargeLayout: soberLayout,
     ornaments,
-    crestCharge: classicCharge,
-    motto,
-    mottoTranslation,
+    crestCharge: mainCharge,
+    motto: dutchMotto,
+    mottoLatin: latinMotto,
+    useLatinMotto,
+    mottoTranslation: latinMotto ?? dutchMotto,
     showMotto,
   });
 
-  // Proposal 2: Sprekend & Symbolisch
-  const symbolicOrdinary: OrdinaryId =
+  // PROPOSAL 3: Schild met Herautstuk (architectural ordinary + main charge, max 3 tinctures -> score 100!)
+  const chosenOrdinary: OrdinaryId =
     answers.preferredOrdinary && answers.preferredOrdinary !== 'none'
       ? answers.preferredOrdinary
-      : cantingMatch?.suggestedOrdinary ??
-        primaryHeritage?.suggestedOrdinary ??
-        region.suggestedOrdinary ??
+      : etymology.suggestedOrdinary ??
+        context.suggestedOrdinary ??
+        (answers.region ? getRegion(answers.region).suggestedOrdinary : undefined) ??
         'chevron';
 
-  const symbolicField: TinctureId =
-    cantingMatch?.suggestedTincture &&
-    isColour(cantingMatch.suggestedTincture) &&
-    answers.values.length === 0
-      ? cantingMatch.suggestedTincture
-      : primaryColour;
+  const ordinaryLayout: ChargeLayout =
+    chosenOrdinary === 'chief' ? 'with-ordinary' : 'in-chief-two';
 
-  const symbolicMetal: TinctureId =
-    isMetal(primaryMetal)
-      ? primaryMetal
-      : getPreferredContrastTincture(symbolicField);
-
-  const symbolicLayout: ChargeLayout =
-    symbolicOrdinary === 'chief' ? 'with-ordinary' : 'in-chief-two';
-
-  const symbolicConfig = autoFixContrast({
+  const ordinaryConfig = autoFixContrast({
     familyName,
     foundedYear,
-    shieldShape,
+    shieldShape: shieldShape === 'lozenge' ? 'lozenge' : 'spanish',
     division: 'plain',
-    fieldColor: symbolicField,
-    ordinary: symbolicOrdinary === 'none' ? 'chevron' : symbolicOrdinary,
-    ordinaryColor: symbolicMetal,
-    mainCharge: cantingOrHeritageCharge,
-    chargeColor: symbolicMetal,
-    chargeLayout: symbolicLayout,
-    chiefCharge: accompanyingCharge,
-    chiefChargeColor:
-      symbolicOrdinary === 'chief' ? symbolicField : secondaryMetal,
-    ornaments,
-    crestCharge: cantingOrHeritageCharge,
-    motto,
-    mottoTranslation,
-    showMotto,
-  });
-
-  // Proposal 3: Statig & Volledig (divided shield + full achievement)
-  const statelyDivision: DivisionId =
-    primaryHeritage?.suggestedDivision ??
-    (answers.values.length >= 2 &&
-    isColour(getValue(answers.values[0]).tincture) &&
-    isColour(getValue(answers.values[1]).tincture)
-      ? 'per-pale'
-      : answers.region === 'internationaal'
-        ? 'quarterly'
-        : 'quarterly');
-
-  const statelySecondary: TinctureId =
-    statelyDivision === 'per-pale' && secondaryColour !== primaryColour
-      ? secondaryColour
-      : primaryMetal;
-
-  const statelyChargeColor: TinctureId =
-    isMetal(statelySecondary) ? secondaryMetal : primaryMetal;
-
-  const statelyConfig = autoFixContrast({
-    familyName,
-    foundedYear,
-    shieldShape: shieldShape === 'lozenge' ? 'lozenge' : 'french',
-    division: statelyDivision,
     fieldColor: primaryColour,
-    secondaryFieldColor: statelySecondary,
-    ordinary: 'none',
-    mainCharge: classicCharge,
-    chargeColor: statelyChargeColor,
-    chargeLayout: 'single',
-    ornaments: 'full',
-    crestCharge: accompanyingCharge,
-    motto,
-    mottoTranslation,
+    ordinary: chosenOrdinary,
+    ordinaryColor: primaryMetal,
+    mainCharge,
+    chargeColor: primaryMetal,
+    chargeLayout: ordinaryLayout,
+    chiefCharge: chiefFlankingCharge,
+    chiefChargeColor:
+      chosenOrdinary === 'chief' ? primaryColour : centerMetal,
+    ornaments,
+    crestCharge: mainCharge,
+    motto: dutchMotto,
+    mottoLatin: latinMotto,
+    useLatinMotto,
+    mottoTranslation: latinMotto ?? dutchMotto,
     showMotto,
   });
 
-  const classicChargeInfo = getCharge(classicConfig.mainCharge);
-  const symbolicChargeInfo = getCharge(symbolicConfig.mainCharge);
+  const mainInfo = getCharge(primaryConfig.mainCharge);
+  const flankingInfo = getCharge(chiefFlankingCharge);
+  const centerInfo = getCharge(chiefCenterCharge);
+  const ordinaryInfo = getOrdinary(chosenOrdinary);
+  const fieldInfo = getTincture(primaryConfig.fieldColor);
+
+  const primaryReasoning =
+    etymology.confidence !== 'inferred'
+      ? `Gebouwd op de betekenis van ${familyName} ("${etymology.literalMeaning}") met ${mainInfo.article} ${mainInfo.name.toLowerCase()} in ${getTincture(primaryConfig.chargeColor).name.toLowerCase()} op ${fieldInfo.name.toLowerCase()}, bekroond door twee ${flankingInfo.pluralName.toLowerCase()} ter weerszijden van ${centerInfo.article} ${centerInfo.name.toLowerCase()} als echo van uw verhaal en kernwaarden.`
+      : `Verbindt uw achtergrond en kernwaarden in een rustig ${fieldInfo.name.toLowerCase()} veld met ${mainInfo.article} ${mainInfo.name.toLowerCase()} als hoofdfiguur en een verfijnde schildhoofd-triade van ${flankingInfo.pluralName.toLowerCase()} en ${centerInfo.article} ${centerInfo.name.toLowerCase()}.`;
 
   const proposals: CrestProposal[] = [
     {
+      id: 'voorstel',
+      style: 'voorstel',
+      isPrimary: true,
+      title: 'Aanbevolen Familiewapen',
+      subtitle:
+        etymology.confidence !== 'inferred'
+          ? `Sprekend op "${etymology.literalMeaning}" met uw persoonlijke symboliek`
+          : 'Afgestemd op uw herkomst, traditie en kernwaarden',
+      reasoning: primaryReasoning,
+      config: primaryConfig,
+      blazon: generateBlazon(primaryConfig),
+      cantingMatch,
+      etymology,
+    },
+    {
       id: 'klassiek',
       style: 'klassiek',
-      title: 'Klassiek Traditioneel',
-      subtitle: 'Tijdloze eenvoud & maximale herkenbaarheid',
-      reasoning: `Een zuiver effen veld van ${getTincture(classicConfig.fieldColor).name} laat ${classicChargeInfo.article} ${classicChargeInfo.name.toLowerCase()} in ${getTincture(classicConfig.chargeColor).name} krachtig spreken — geheel in de geest van klassieke Vlaamse en Nederlandse wapenboeken.`,
-      config: classicConfig,
-      blazon: generateBlazon(classicConfig),
-      cantingMatch: null,
-    },
-    {
-      id: 'sprekend',
-      style: 'sprekend',
-      title: 'Sprekend & Symbolisch',
-      subtitle: cantingMatch
-        ? `Sprekende verwijzing naar "${cantingMatch.displayRoot}"`
-        : 'Verhaalrijk met herautstuk & begeleidende figuren',
-      reasoning: cantingMatch
-        ? `${cantingMatch.explanation} Gecombineerd met een heraldisch herautstuk en begeleidende schildhoofdfiguren ontstaat een persoonlijk familieverhaal.`
-        : `Verbindt uw streek (${region.label}) en familiegeschiedenis door ${symbolicChargeInfo.article} ${symbolicChargeInfo.name.toLowerCase()} te verweven met een kenmerkend herautstuk en begeleidende symbolen.`,
-      config: symbolicConfig,
-      blazon: generateBlazon(symbolicConfig),
+      isPrimary: false,
+      title: 'Klassiek & Sober',
+      subtitle: 'Tijdloze eenvoud in twee tincturen',
+      reasoning: `Een terughoudende, klassieke Vlaams-Nederlandse uitvoering: enkel ${fieldInfo.name.toLowerCase()} en ${getTincture(soberConfig.chargeColor).name.toLowerCase()}, waardoor ${mainInfo.article} ${mainInfo.name.toLowerCase()} op elk formaat — van briefhoofd tot zegelring — direct herkenbaar blijft.`,
+      config: soberConfig,
+      blazon: generateBlazon(soberConfig),
       cantingMatch,
+      etymology,
     },
     {
-      id: 'statig',
-      style: 'statig',
-      title: 'Statig & Volledig',
-      subtitle: 'Verdeeld wapenschild met volledig helmteken',
-      reasoning:
-        'Een statige schildverdeling verenigt meerdere familietradities en kernwaarden in één voornaam geheel, bekroond met steekhelm, wrong, dekkleden en helmteken.',
-      config: statelyConfig,
-      blazon: generateBlazon(statelyConfig),
-      cantingMatch: null,
+      id: 'herautstuk',
+      style: 'herautstuk',
+      isPrimary: false,
+      title: 'Schild met Herautstuk',
+      subtitle: `Klassieke structuur met ${ordinaryInfo.blazonNoun || 'herautstuk'}`,
+      reasoning: `Versterkt het schild met ${ordinaryInfo.blazonNoun} (${ordinaryInfo.symbolism.charAt(0).toLowerCase()}${ordinaryInfo.symbolism.slice(1)}), in evenwicht met ${mainInfo.article} ${mainInfo.name.toLowerCase()} en begeleidende ${flankingInfo.pluralName.toLowerCase()}.`,
+      config: ordinaryConfig,
+      blazon: generateBlazon(ordinaryConfig),
+      cantingMatch,
+      etymology,
     },
   ];
 
-  // Primary selection: spotlight Sprekend when a high-confidence canting match exists and user did not force another charge
-  const primary =
-    cantingMatch && !answers.preferredCharge
-      ? symbolicConfig
-      : classicConfig;
-
   return {
-    primary,
+    primary: primaryConfig,
     proposals,
     cantingMatch,
+    etymology,
+    context,
   };
 }
 
@@ -360,16 +442,14 @@ export function generateHarmoniousVariation(
   );
   const chargePool: ChargeId[] = CHARGES.map((c) => c.id);
 
-  // Pick a different primary field colour 80% of the time for genuine visual freshness
   const alternateColours = colourPool.filter((c) => c !== current.fieldColor);
   const fieldColor = pickOne(
     alternateColours.length > 0 ? alternateColours : colourPool,
     rand
   );
 
-  // 65% plain field (most authentic), 35% divided field
   const division: DivisionId =
-    rand() < 0.65
+    rand() < 0.72
       ? 'plain'
       : pickOne(
           divisionPool.filter((d) => d !== 'plain'),
@@ -389,11 +469,10 @@ export function generateHarmoniousVariation(
             rand
           );
 
-  // If divided, keep ordinary clean ('none') most of the time to prevent clutter
   const ordinary: OrdinaryId =
     division !== 'plain'
       ? 'none'
-      : rand() < 0.35
+      : rand() < 0.45
         ? 'none'
         : pickOne(
             ordinaryPool.filter((o) => o !== 'none'),
@@ -404,9 +483,11 @@ export function generateHarmoniousVariation(
     rand() < 0.55 ? current.mainCharge : pickOne(chargePool, rand);
 
   const chiefCharge = pickOne(
-    (['star-8', 'rose', 'fleur-de-lis', 'wheat', 'crown'] as ChargeId[]).filter(
-      (c) => c !== mainCharge
-    ),
+    CHIEF_FLANKING_POOL.filter((c) => c !== mainCharge),
+    rand
+  );
+  const chiefCenterCharge = pickOne(
+    CHIEF_CENTER_POOL.filter((c) => c !== mainCharge && c !== chiefCharge),
     rand
   );
 
@@ -415,7 +496,7 @@ export function generateHarmoniousVariation(
       ? ['single', 'with-ordinary']
       : ordinary !== 'none'
         ? ['single', 'in-chief-two', 'with-ordinary']
-        : ['single', 'three-2-1', 'in-chief-two'];
+        : ['single', 'three-2-1', 'in-chief-two', 'chief-triad'];
 
   const chargeLayout = pickOne(layoutOptions, rand);
   const shieldShape = pickOne(shapePool, rand);
@@ -441,14 +522,26 @@ export function generateHarmoniousVariation(
     chargeLayout,
     chiefCharge:
       chargeLayout === 'in-chief-two' ||
+      chargeLayout === 'chief-triad' ||
       (chargeLayout === 'with-ordinary' && ordinary === 'chief')
         ? chiefCharge
         : undefined,
     chiefChargeColor:
-      ordinary === 'chief' ? fieldColor : secondaryMetal,
+      ordinary === 'chief'
+        ? fieldColor
+        : chargeLayout === 'chief-triad'
+          ? primaryMetal
+          : secondaryMetal,
+    chiefCenterCharge:
+      chargeLayout === 'chief-triad' ? chiefCenterCharge : undefined,
+    chiefCenterChargeColor:
+      chargeLayout === 'chief-triad' ? secondaryMetal : undefined,
     ornaments: current.ornaments,
-    crestCharge: mainCharge,
+    crestCharge:
+      chargeLayout === 'chief-triad' ? chiefCenterCharge : mainCharge,
     motto: current.motto,
+    mottoLatin: current.mottoLatin,
+    useLatinMotto: current.useLatinMotto,
     mottoTranslation: current.mottoTranslation,
     showMotto: current.showMotto,
   };

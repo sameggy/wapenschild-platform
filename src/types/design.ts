@@ -7,13 +7,8 @@ import type {
   SurveyAnswers,
 } from './heraldry';
 
-export type SurveyStepId =
-  | 'familie'
-  | 'herkomst'
-  | 'waarden'
-  | 'symbolen'
-  | 'stijl'
-  | 'spreuk';
+export type SurveyStepId = 'familie' | 'waarden' | 'spreuk' | 'voorstel';
+export type InterviewStepId = SurveyStepId;
 
 export interface SurveyStepMeta {
   id: SurveyStepId;
@@ -23,50 +18,42 @@ export interface SurveyStepMeta {
   description: string;
 }
 
-export const SURVEY_STEPS: SurveyStepMeta[] = [
+export const INTERVIEW_STEPS: SurveyStepMeta[] = [
   {
     id: 'familie',
     number: 1,
-    title: 'Familienaam & Streek',
+    title: 'Familienaam & Achtergrond',
     shortTitle: 'Familie',
-    description: 'Uw naam, streek van herkomst en eventueel oudste generatie.',
-  },
-  {
-    id: 'herkomst',
-    number: 2,
-    title: 'Geschiedenis & Ambachten',
-    shortTitle: 'Ambachten',
-    description: 'Welke beroepen, tradities of roepingen kenmerken uw familie?',
+    description:
+      'Uw familienaam, streek of plaats van herkomst en het vakgebied of de traditie die bij uw familie past.',
   },
   {
     id: 'waarden',
-    number: 3,
-    title: 'Kernwaarden & Tincturen',
+    number: 2,
+    title: 'Kernwaarden & Verhaal',
     shortTitle: 'Waarden',
-    description: 'Kies twee kernwaarden; zij bepalen de authentieke wapenkleuren.',
-  },
-  {
-    id: 'symbolen',
-    number: 4,
-    title: 'Hoofdsymbool & Compositie',
-    shortTitle: 'Symbolen',
-    description: 'Kies uw centrale wapenfiguur en eventueel herautstuk.',
-  },
-  {
-    id: 'stijl',
-    number: 5,
-    title: 'Schildvorm, Versierselen & Spreuk',
-    shortTitle: 'Stijl & Spreuk',
-    description: 'Bepaal schildvorm, uiterlijke heraldische pronkstukken en uw wapenspreuk.',
+    description:
+      'Kies twee tot drie waarden die uw familie dragen en deel desgewenst een korte anekdote of herinnering.',
   },
   {
     id: 'spreuk',
-    number: 6,
-    title: 'Uw 3 Voorstellen',
-    shortTitle: 'Voorstellen',
-    description: 'Vergelijk drie heraldisch correcte ontwerpen op basis van uw familieverhaal.',
+    number: 3,
+    title: 'Persoonlijke Wapenspreuk',
+    shortTitle: 'Spreuk',
+    description:
+      'Kies een persoonlijke Nederlandse wapenspreuk uit onze voorstellen of formuleer uw eigen devies, met optioneel Latijn.',
+  },
+  {
+    id: 'voorstel',
+    number: 4,
+    title: 'Uw Wapenvoorstel',
+    shortTitle: 'Voorstel',
+    description:
+      'Een volledig onderbouwd familiewapen op maat van uw naam en verhaal, met twee subtiele alternatieven.',
   },
 ];
+
+export const SURVEY_STEPS: SurveyStepMeta[] = INTERVIEW_STEPS;
 
 export interface HistoryState {
   past: CoatOfArmsConfig[];

@@ -1,248 +1,199 @@
 "use client";
 
-import { useMemo, useRef, useSyncExternalStore } from "react";
-import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
-import {
-  DEFAULT_SURVEY_ANSWERS,
-  synthesizeFromSurvey,
-} from "@/lib/heraldry";
+import { useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useDesignStore } from "@/store/designStore";
-import { SURVEY_STEPS } from "@/types/design";
+import { INTERVIEW_STEPS } from "@/types/design";
 import { StepFamilyOrigin } from "./StepFamilyOrigin";
-import { StepHeritage } from "./StepHeritage";
+import { StepMotto } from "./StepMotto";
 import { StepProposals } from "./StepProposals";
-import { StepStyleMotto } from "./StepStyleMotto";
-import { StepSymbolComposition } from "./StepSymbolComposition";
 import { StepValues } from "./StepValues";
-import {
-  DesktopWizardPreview,
-  MobileWizardPreviewBar,
-} from "./WizardPreviewPanel";
 import { WizardProgress } from "./WizardProgress";
 
 const emptySubscribe = () => () => {};
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
+
+const NEXT_LABELS: Record<number, string> = {
+  1: "Volgende: Waarden",
+  2: "Volgende: Wapenspreuk",
+  3: "Toon uw voorstel",
+};
 
 export function WizardShell() {
-  const isClient = useSyncExternalStore(
+  const mounted = useSyncExternalStore(
     emptySubscribe,
-    getClientSnapshot,
-    getServerSnapshot
+    () => true,
+    () => false
   );
 
-  const topAnchorRef = useRef<HTMLDivElement>(null);
-
-  const storeStep = useDesignStore((s) => s.surveyStep);
-  const storeAnswers = useDesignStore((s) => s.surveyAnswers);
-  const storeSelectedProposalId = useDesignStore((s) => s.selectedProposalId);
+  const surveyStep = useDesignStore((s) => s.surveyStep);
+  const surveyAnswers = useDesignStore((s) => s.surveyAnswers);
   const setSurveyStep = useDesignStore((s) => s.setSurveyStep);
+  const nextSurveyStep = useDesignStore((s) => s.nextSurveyStep);
+  const prevSurveyStep = useDesignStore((s) => s.prevSurveyStep);
   const updateSurvey = useDesignStore((s) => s.updateSurvey);
-  const applyProposal = useDesignStore((s) => s.applyProposal);
-  const resetAll = useDesignStore((s) => s.resetAll);
 
-  const currentStep = isClient ? storeStep : 1;
-  const answers = isClient ? storeAnswers : DEFAULT_SURVEY_ANSWERS;
-  const selectedProposalId = isClient ? storeSelectedProposalId : null;
+  const [nameError, setNameError] = useState<string | null>(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
 
-  const synthesis = useMemo(() => synthesizeFromSurvey(answers), [answers]);
+  const currentStep = Math.max(
+    1,
+    Math.min(INTERVIEW_STEPS.length, surveyStep)
+  );
+  const hasSurname = surveyAnswers.familyName.trim().length >= 2;
 
-  const livePreviewConfig = useMemo(() => {
-    if (currentStep === 6 && selectedProposalId) {
-      const matched = synthesis.proposals.find(
-        (p) => p.id === selectedProposalId
-      );
-      if (matched) return matched.config;
-    }
-    return synthesis.primary;
-  }, [currentStep, selectedProposalId, synthesis]);
-
-  const scrollToTop = () => {
+  function scrollTop() {
     if (typeof window !== "undefined") {
-      topAnchorRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
-  };
+  }
 
-  const goToStep = (step: number) => {
-    setSurveyStep(step);
-    scrollToTop();
-  };
-
-  const handleNext = () => {
-    if (currentStep < SURVEY_STEPS.length) {
-      goToStep(currentStep + 1);
+  function handleUpdateAnswers(patch: Parameters<typeof updateSurvey>[0]) {
+    if (
+      patch.familyName !== undefined &&
+      patch.familyName.trim().length >= 2 &&
+      nameError
+    ) {
+      setNameError(null);
     }
-  };
+    updateSurvey(patch);
+  }
 
-  const handleBack = () => {
-    if (currentStep > 1) {
-      goToStep(currentStep - 1);
+  function handleGoToStep(stepNumber: number) {
+    if (stepNumber > 1 && !hasSurname) {
+      setNameError("Vul eerst uw familienaam in (minstens 2 tekens).");
+      nameInputRef.current?.focus();
+      return;
     }
-  };
+    setNameError(null);
+    setSurveyStep(stepNumber);
+    scrollTop();
+  }
 
-  const handleReset = () => {
-    resetAll({ clearSaved: false });
-    scrollToTop();
-  };
+  function handleNext() {
+    if (currentStep === 1 && !hasSurname) {
+      setNameError("Vul eerst uw familienaam in (minstens 2 tekens).");
+      nameInputRef.current?.focus();
+      return;
+    }
+    setNameError(null);
+    nextSurveyStep();
+    scrollTop();
+  }
 
-  const isFinalStep = currentStep === SURVEY_STEPS.length;
-  const nextStepMeta = SURVEY_STEPS[currentStep];
+  function handlePrev() {
+    setNameError(null);
+    prevSurveyStep();
+    scrollTop();
+  }
+
+  function canNavigateToStep(stepNumber: number): boolean {
+    if (stepNumber <= currentStep) return true;
+    return hasSurname;
+  }
+
+  if (!mounted) {
+    return (
+      <div className="min-h-[calc(100vh-4rem)] bg-white">
+        <div className="border-b border-[#E5E7EB] bg-white">
+          <div className="mx-auto max-w-5xl px-4 py-4 sm:px-6 lg:px-8">
+            <div className="h-4 w-24 rounded bg-[#F8F9FB]" />
+            <div className="mt-3 h-[2px] w-full bg-[#E5E7EB]" />
+          </div>
+        </div>
+        <div className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
+          <div className="h-5 w-32 rounded bg-[#F8F9FB]" />
+          <div className="mt-4 h-10 w-3/4 rounded bg-[#F8F9FB]" />
+          <div className="mt-4 h-5 w-full rounded bg-[#F8F9FB]" />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div ref={topAnchorRef} className="min-h-[calc(100vh-4rem)] bg-paper-grain">
-      {/* Mobile Sticky Collapsible Shield Preview (Steps 1–5) */}
-      {!isFinalStep && (
-        <MobileWizardPreviewBar
-          config={livePreviewConfig}
-          surveyAnswers={answers}
-          cantingMatch={synthesis.cantingMatch}
-        />
-      )}
+    <div className="min-h-[calc(100vh-4rem)] bg-white">
+      <WizardProgress
+        currentStep={currentStep}
+        canNavigateToStep={canNavigateToStep}
+        onSelectStep={handleGoToStep}
+      />
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-        {/* Top Title + Reset Bar */}
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="font-engraved text-[10.5px] font-semibold tracking-[0.18em] text-gold">
-              Heraldische Vragenlijst
-            </p>
-            <h1 className="font-heraldic mt-1 text-3xl font-semibold text-ink sm:text-4xl">
-              Stel uw familiewapen samen
-            </h1>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-ivory px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:border-gold/70 hover:text-ink"
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        {currentStep < 4 ? (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleNext();
+            }}
+            noValidate
           >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Opnieuw beginnen</span>
-          </button>
-        </div>
-
-        {/* 6-Step Progress Bar */}
-        <div className="mb-8">
-          <WizardProgress
-            currentStep={currentStep}
-            onSelectStep={goToStep}
-          />
-        </div>
-
-        {/* Main Content: 2-Column Split on Steps 1–5, Full Showcase on Step 6 */}
-        {isFinalStep ? (
-          <div className="space-y-6">
-            <div className="archival-card rounded-2xl p-6 sm:p-8">
-              <StepProposals
-                familyName={answers.familyName}
-                proposals={synthesis.proposals}
-                selectedProposalId={selectedProposalId}
-                onSelectProposal={applyProposal}
+            {currentStep === 1 && (
+              <StepFamilyOrigin
+                answers={surveyAnswers}
+                onUpdate={handleUpdateAnswers}
+                nameError={nameError}
+                nameInputRef={nameInputRef}
               />
-            </div>
+            )}
 
-            <div className="flex items-center justify-between">
+            {currentStep === 2 && (
+              <StepValues
+                answers={surveyAnswers}
+                onUpdate={handleUpdateAnswers}
+              />
+            )}
+
+            {currentStep === 3 && (
+              <StepMotto
+                answers={surveyAnswers}
+                onUpdate={handleUpdateAnswers}
+              />
+            )}
+
+            {/* Calm Bottom Navigation for Steps 1–3 */}
+            <div className="mx-auto mt-12 flex max-w-2xl items-center justify-between gap-4 border-t border-[#E5E7EB] pt-6">
+              {currentStep === 1 ? (
+                <Link
+                  href="/"
+                  className="inline-flex items-center gap-1.5 text-sm text-[#4B5563] transition-colors hover:text-[#111827]"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>Terug</span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#D1D5DB] bg-white px-4 py-2.5 text-sm font-medium text-[#111827] transition-colors hover:bg-[#F8F9FB]"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>Vorige</span>
+                </button>
+              )}
+
+              <button
+                type="submit"
+                className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#264B96] px-6 text-sm font-medium text-white transition-colors hover:bg-[#1D3B78] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-2"
+              >
+                <span>{NEXT_LABELS[currentStep]}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </form>
+        ) : (
+          <>
+            <div className="mx-auto mb-8 max-w-5xl">
               <button
                 type="button"
-                onClick={handleBack}
-                className="inline-flex items-center gap-2 rounded-md border border-hairline bg-ivory px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-gold/70 hover:bg-linen"
+                onClick={handlePrev}
+                className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-[#4B5563] transition-colors hover:text-[#111827]"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Terug naar Stijl &amp; Spreuk</span>
+                <span>Antwoorden aanpassen</span>
               </button>
-
-              <p className="text-xs text-ink-muted">
-                U kunt via de stappenbalk bovenaan elk antwoord nog aanpassen.
-              </p>
             </div>
-          </div>
-        ) : (
-          <div className="grid items-start gap-8 lg:grid-cols-12">
-            {/* Left Column: Active Step Card + Navigation */}
-            <div className="lg:col-span-7">
-              <div className="archival-card rounded-2xl p-5 sm:p-8">
-                {currentStep === 1 && (
-                  <StepFamilyOrigin
-                    answers={answers}
-                    cantingMatch={synthesis.cantingMatch}
-                    onUpdate={updateSurvey}
-                  />
-                )}
-
-                {currentStep === 2 && (
-                  <StepHeritage
-                    answers={answers}
-                    onUpdate={updateSurvey}
-                  />
-                )}
-
-                {currentStep === 3 && (
-                  <StepValues
-                    answers={answers}
-                    onUpdate={updateSurvey}
-                  />
-                )}
-
-                {currentStep === 4 && (
-                  <StepSymbolComposition
-                    answers={answers}
-                    cantingMatch={synthesis.cantingMatch}
-                    activeChargeTincture={livePreviewConfig.chargeColor}
-                    onUpdate={updateSurvey}
-                  />
-                )}
-
-                {currentStep === 5 && (
-                  <StepStyleMotto
-                    answers={answers}
-                    onUpdate={updateSurvey}
-                  />
-                )}
-
-                {/* Step Navigation Footer */}
-                <div className="mt-8 flex items-center justify-between gap-3 border-t border-hairline pt-6">
-                  <button
-                    type="button"
-                    onClick={handleBack}
-                    disabled={currentStep === 1}
-                    className={`inline-flex items-center gap-2 rounded-md border px-4 py-2.5 text-sm font-medium transition-colors ${
-                      currentStep === 1
-                        ? "cursor-not-allowed border-hairline/60 bg-parchment/40 text-ink-muted/50"
-                        : "border-hairline bg-ivory text-ink hover:border-gold/70 hover:bg-linen"
-                    }`}
-                  >
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                    <span>Vorige</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleNext}
-                    className="inline-flex items-center gap-2 rounded-md border border-burgundy bg-burgundy px-5 py-2.5 text-sm font-medium text-parchment shadow-sm transition-colors hover:border-burgundy-hover hover:bg-burgundy-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
-                  >
-                    <span>
-                      {currentStep === 5
-                        ? "Bekijk uw 3 voorstellen"
-                        : `Volgende: ${nextStepMeta?.shortTitle ?? ""}`}
-                    </span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: Sticky Archival Shield Preview */}
-            <div className="lg:col-span-5">
-              <DesktopWizardPreview
-                config={livePreviewConfig}
-                surveyAnswers={answers}
-                cantingMatch={synthesis.cantingMatch}
-              />
-            </div>
-          </div>
+            <StepProposals />
+          </>
         )}
       </div>
     </div>

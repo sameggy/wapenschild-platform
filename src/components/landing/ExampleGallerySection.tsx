@@ -1,7 +1,6 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Compass, FileText } from "lucide-react";
 import { CoatOfArmsSvg } from "@/components/heraldry";
 import { EXAMPLE_CRESTS, generateShortBlazon } from "@/lib/heraldry";
 import { useDesignStore } from "@/store/designStore";
@@ -11,106 +10,73 @@ export function ExampleGallerySection() {
   const router = useRouter();
   const loadExamplePreset = useDesignStore((s) => s.loadExamplePreset);
 
-  const handleOpenInStudio = (example: ExampleCrest) => {
-    loadExamplePreset(example.config);
-    router.push("/configurator");
-  };
-
-  const handleViewWapenbrief = (example: ExampleCrest) => {
-    loadExamplePreset(example.config);
+  function handleInspectExample(example: ExampleCrest) {
+    loadExamplePreset(example.config, example.surveyAnswers);
     router.push("/result");
-  };
+  }
 
   return (
     <section
       id="voorbeelden"
-      className="scroll-mt-20 border-b border-hairline bg-ivory py-16 sm:py-20"
+      className="border-t border-[#E5E7EB] bg-[#F8F9FB] py-20 sm:py-24"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <div className="ornamental-divider mx-auto max-w-xs">
-            <span className="font-engraved text-[10.5px] font-semibold tracking-[0.18em] text-gold">
-              Voorbeeldgalerij
-            </span>
-          </div>
-          <h2 className="font-heraldic mt-3 text-3xl font-semibold text-ink sm:text-4xl">
-            Zes Vlaams-Nederlandse familiewapens uit het wapenboek
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl">
+          <span className="editorial-eyebrow">Uitgewerkte voorbeelden</span>
+          <h2 className="mt-4 font-serif text-3xl font-normal text-[#111827] sm:text-4xl">
+            Vier families, vier eigen verhalen
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
-            Elk voorbeeld is live opgebouwd met onze vector-heraldiek en voldoet
-            volledig aan de kleurenregel. Open een ontwerp als startpunt in de
-            Studio of bekijk de bijbehorende Wapenbrief.
+          <p className="mt-3 text-base leading-relaxed text-[#4B5563]">
+            Bekijk hoe naamherkomst, traditie en wapenspreuk samenkomen in een
+            volledig gedocumenteerd wapendossier.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {EXAMPLE_CRESTS.map((example) => {
             const shortBlazon = generateShortBlazon(example.config);
+
             return (
               <article
                 key={example.id}
-                className="archival-card group flex flex-col overflow-hidden rounded-xl transition-shadow hover:shadow-md"
+                className="editorial-card flex min-w-0 flex-col justify-between p-6 transition-colors hover:border-[#D1D5DB]"
               >
-                {/* Live Vector Shield Showcase */}
-                <div className="relative flex flex-col items-center border-b border-hairline bg-parchment/85 px-6 pb-5 pt-6">
-                  <span className="font-engraved text-[9.5px] font-medium tracking-[0.15em] text-ink-muted">
-                    {example.regionLabel}
-                  </span>
-                  <CoatOfArmsSvg
-                    config={example.config}
-                    blazonText={example.blazon}
-                    className="mt-2 h-52 w-auto max-w-full transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </div>
+                <div className="min-w-0">
+                  <div className="mx-auto w-full max-w-[176px]">
+                    <CoatOfArmsSvg
+                      config={example.config}
+                      renderMode="color"
+                      className="h-auto w-full"
+                    />
+                  </div>
 
-                {/* Details */}
-                <div className="flex flex-1 flex-col p-5 sm:p-6">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-heraldic text-2xl font-semibold text-ink">
+                  <div className="mt-5 border-t border-[#E5E7EB] pt-5">
+                    <h3 className="font-serif text-xl font-medium text-[#111827]">
                       {example.familyName}
                     </h3>
-                    {example.config.foundedYear && (
-                      <span className="font-engraved text-[10px] text-gold">
-                        Est. {example.config.foundedYear}
-                      </span>
-                    )}
+                    <p className="mt-0.5 text-xs text-[#6B7280]">
+                      {example.regionLabel}
+                    </p>
+
+                    <p className="mt-3 font-serif text-sm italic leading-snug text-[#111827]">
+                      &ldquo;{example.config.motto}&rdquo;
+                    </p>
+
+                    <p className="mt-2.5 text-xs leading-relaxed text-[#4B5563]">
+                      {shortBlazon}
+                    </p>
                   </div>
+                </div>
 
-                  <p className="mt-1 text-xs font-medium text-burgundy">
-                    {example.tagline}
-                  </p>
-
-                  <p className="blazon-quote mt-3 text-sm leading-snug text-ink-muted">
-                    “{shortBlazon}”
-                  </p>
-
-                  <p className="mt-3 flex-1 text-xs leading-relaxed text-ink-muted sm:text-[13px]">
-                    {example.story}
-                  </p>
-
-                  {/* Actions */}
-                  <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-hairline/80 pt-4">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenInStudio(example)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-md border border-hairline bg-parchment px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-gold/70 hover:bg-linen"
-                    >
-                      <Compass
-                        className="h-3.5 w-3.5 text-gold"
-                        aria-hidden="true"
-                      />
-                      <span>Open in Studio</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleViewWapenbrief(example)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-md border border-burgundy/85 bg-burgundy px-3 py-2 text-xs font-medium text-parchment transition-colors hover:bg-burgundy-hover"
-                    >
-                      <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Bekijk Wapenbrief</span>
-                    </button>
-                  </div>
+                <div className="mt-6 border-t border-[#E5E7EB] pt-4">
+                  <button
+                    type="button"
+                    onClick={() => handleInspectExample(example)}
+                    className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#264B96] transition-colors hover:text-[#1D3B78] focus:outline-none focus-visible:underline"
+                  >
+                    <span>Bekijk wapendossier</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </button>
                 </div>
               </article>
             );

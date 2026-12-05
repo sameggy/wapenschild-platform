@@ -10,6 +10,7 @@ import type {
  * Left = 125, Right = 375 (width = 250)
  * Top  = 200, Bottom = 476 (height = 276)
  * Center X = 250
+ * Chief triad line at ~31% height = 286
  */
 export const SHIELD_BOX = {
   left: 125,
@@ -21,6 +22,7 @@ export const SHIELD_BOX = {
   cx: 250,
   cy: 332,
   chiefBottom: 276,
+  chiefTriadY: 286,
 } as const;
 
 export interface ShieldGeometry {
@@ -50,11 +52,11 @@ export const SHIELD_GEOMETRIES: Record<ShieldShape, ShieldGeometry> = {
       'Z',
     ].join(' '),
     innerRimPath: [
-      'M 132 208',
-      'L 368 208',
-      'L 368 347',
-      'C 368 418 318 466 250 466',
-      'C 182 466 132 418 132 347',
+      'M 131 207',
+      'L 369 207',
+      'L 369 347',
+      'C 369 419 318 467 250 467',
+      'C 182 467 131 419 131 347',
       'Z',
     ].join(' '),
     centerX: 250,
@@ -63,30 +65,31 @@ export const SHIELD_GEOMETRIES: Record<ShieldShape, ShieldGeometry> = {
   },
 
   /**
-   * Frans schild: classic 17th-century Dutch & Flemish shield with graceful accolade base point.
+   * Frans schild: classic 17th-century Flemish & Dutch shield with crisp square top
+   * and graceful accolade base point.
    */
   french: {
     id: 'french',
     path: [
-      'M 125 204',
-      'Q 125 200 129 200',
-      'L 371 200',
-      'Q 375 200 375 204',
-      'L 375 372',
+      'M 125 202',
+      'Q 125 200 127 200',
+      'L 373 200',
+      'Q 375 200 375 202',
+      'L 375 376',
       'C 375 436 334 452 288 456',
       'C 268 458 256 466 250 476',
       'C 244 466 232 458 212 456',
-      'C 166 452 125 436 125 372',
+      'C 166 452 125 436 125 376',
       'Z',
     ].join(' '),
     innerRimPath: [
-      'M 132 208',
-      'L 368 208',
-      'L 368 370',
-      'C 368 429 330 445 286 449',
-      'C 266 451 255 458 250 467',
-      'C 245 458 234 451 214 449',
-      'C 170 445 132 429 132 370',
+      'M 131 206',
+      'L 369 206',
+      'L 369 374',
+      'C 369 430 330 446 286 450',
+      'C 266 452 255 459 250 468',
+      'C 245 459 234 452 214 450',
+      'C 170 446 131 430 131 374',
       'Z',
     ].join(' '),
     centerX: 250,
@@ -110,11 +113,11 @@ export const SHIELD_GEOMETRIES: Record<ShieldShape, ShieldGeometry> = {
       'Z',
     ].join(' '),
     innerRimPath: [
-      'M 132 208',
-      'L 368 208',
-      'L 368 282',
-      'C 368 370 314 433 250 466',
-      'C 186 433 132 370 132 282',
+      'M 131 207',
+      'L 369 207',
+      'L 369 282',
+      'C 369 370 314 434 250 467',
+      'C 186 434 131 370 131 282',
       'Z',
     ].join(' '),
     centerX: 250,
@@ -128,7 +131,7 @@ export const SHIELD_GEOMETRIES: Record<ShieldShape, ShieldGeometry> = {
   lozenge: {
     id: 'lozenge',
     path: 'M 250 198 L 372 338 L 250 478 L 128 338 Z',
-    innerRimPath: 'M 250 209 L 362 338 L 250 467 L 138 338 Z',
+    innerRimPath: 'M 250 208 L 363 338 L 250 468 L 137 338 Z',
     centerX: 250,
     centerY: 338,
     chargeScaleFactor: 0.78,
@@ -142,6 +145,10 @@ export interface ChargePlacement {
   y: number;
   scale: number;
   rotation?: number;
+  /** When true and charge is 'triple-mount', CoatOfArmsSvg renders dramatic base-anchored peaks */
+  baseAnchored?: boolean;
+  /** Hints whether a chief occupies the top ~31% of the shield (for base-anchored peak height) */
+  hasChiefAbove?: boolean;
 }
 
 /**
@@ -157,8 +164,51 @@ export function getChargePlacements(config: CoatOfArmsConfig): ChargePlacement[]
   const chief = config.chiefCharge ?? main;
   const chiefColor = config.chiefChargeColor ?? mainColor;
   const ord = config.ordinary;
+  const isMount = main === 'triple-mount';
 
   switch (config.chargeLayout) {
+    case 'chief-triad': {
+      // Classic Flemish chief-triad: subtle chief at ~31% height holding 2 flanking chiefCharges
+      // and 1 central chiefCenterCharge (defaulting to star-8 in goud), above the main base charge.
+      const flankCharge: ChargeId = config.chiefCharge ?? 'peony';
+      const flankColor: TinctureId = config.chiefChargeColor ?? mainColor;
+      const centerCharge: ChargeId = config.chiefCenterCharge ?? 'star-8';
+      const centerColor: TinctureId = config.chiefCenterChargeColor ?? 'goud';
+
+      if (isLozenge) {
+        return [
+          { charge: flankCharge, tincture: flankColor, x: 204, y: 294, scale: 0.42 },
+          { charge: centerCharge, tincture: centerColor, x: 250, y: 274, scale: 0.48 },
+          { charge: flankCharge, tincture: flankColor, x: 296, y: 294, scale: 0.42 },
+          {
+            charge: main,
+            tincture: mainColor,
+            x: 250,
+            y: 376,
+            scale: 0.88,
+            baseAnchored: isMount,
+            hasChiefAbove: true,
+          },
+        ];
+      }
+
+      const chiefY = 243;
+      return [
+        {
+          charge: main,
+          tincture: mainColor,
+          x: 250,
+          y: 378,
+          scale: 1.26 * sf,
+          baseAnchored: isMount && (ord === 'none' || ord === 'chief'),
+          hasChiefAbove: true,
+        },
+        { charge: flankCharge, tincture: flankColor, x: 173, y: chiefY, scale: 0.61 * sf },
+        { charge: centerCharge, tincture: centerColor, x: 250, y: chiefY, scale: 0.72 * sf },
+        { charge: flankCharge, tincture: flankColor, x: 327, y: chiefY, scale: 0.61 * sf },
+      ];
+    }
+
     case 'single': {
       if (ord === 'chief') {
         return [
@@ -166,8 +216,10 @@ export function getChargePlacements(config: CoatOfArmsConfig): ChargePlacement[]
             charge: main,
             tincture: mainColor,
             x: 250,
-            y: isLozenge ? 356 : 362,
+            y: isLozenge ? 356 : 368,
             scale: 1.24 * sf,
+            baseAnchored: isMount,
+            hasChiefAbove: true,
           },
         ];
       }
@@ -200,6 +252,8 @@ export function getChargePlacements(config: CoatOfArmsConfig): ChargePlacement[]
           x: geom.centerX,
           y: geom.centerY,
           scale: 1.52 * sf,
+          baseAnchored: isMount && ord === 'none',
+          hasChiefAbove: false,
         },
       ];
     }
@@ -214,9 +268,9 @@ export function getChargePlacements(config: CoatOfArmsConfig): ChargePlacement[]
       }
       if (ord === 'chief') {
         return [
-          { charge: main, tincture: mainColor, x: 196, y: 320, scale: 0.72 * sf },
-          { charge: main, tincture: mainColor, x: 304, y: 320, scale: 0.72 * sf },
-          { charge: main, tincture: mainColor, x: 250, y: 406, scale: 0.72 * sf },
+          { charge: main, tincture: mainColor, x: 196, y: 324, scale: 0.72 * sf },
+          { charge: main, tincture: mainColor, x: 304, y: 324, scale: 0.72 * sf },
+          { charge: main, tincture: mainColor, x: 250, y: 408, scale: 0.72 * sf },
         ];
       }
       if (ord === 'chevron') {
@@ -247,15 +301,31 @@ export function getChargePlacements(config: CoatOfArmsConfig): ChargePlacement[]
         return [
           { charge: chief, tincture: chiefColor, x: 214, y: 296, scale: 0.48 },
           { charge: chief, tincture: chiefColor, x: 286, y: 296, scale: 0.48 },
-          { charge: main, tincture: mainColor, x: 250, y: 374, scale: 0.86 },
+          {
+            charge: main,
+            tincture: mainColor,
+            x: 250,
+            y: 374,
+            scale: 0.86,
+            baseAnchored: isMount,
+            hasChiefAbove: true,
+          },
         ];
       }
-      const chiefY = ord === 'chief' ? 238 : 248;
-      const mainY = ord === 'chief' ? 368 : 364;
+      const chiefY = ord === 'chief' ? 242 : 246;
+      const mainY = ord === 'chief' ? 372 : 368;
       return [
+        {
+          charge: main,
+          tincture: mainColor,
+          x: 250,
+          y: mainY,
+          scale: 1.2 * sf,
+          baseAnchored: isMount && (ord === 'none' || ord === 'chief'),
+          hasChiefAbove: true,
+        },
         { charge: chief, tincture: chiefColor, x: 184, y: chiefY, scale: 0.56 * sf },
         { charge: chief, tincture: chiefColor, x: 316, y: chiefY, scale: 0.56 * sf },
-        { charge: main, tincture: mainColor, x: 250, y: mainY, scale: 1.2 * sf },
       ];
     }
 
@@ -266,14 +336,30 @@ export function getChargePlacements(config: CoatOfArmsConfig): ChargePlacement[]
           if (isLozenge) {
             return [
               { charge: chief, tincture: chiefColor, x: 250, y: 250, scale: 0.48 },
-              { charge: main, tincture: mainColor, x: 250, y: 362, scale: 0.96 },
+              {
+                charge: main,
+                tincture: mainColor,
+                x: 250,
+                y: 362,
+                scale: 0.96,
+                baseAnchored: isMount,
+                hasChiefAbove: true,
+              },
             ];
           }
           return [
-            { charge: chief, tincture: chiefColor, x: 176, y: 238, scale: 0.48 * sf },
-            { charge: chief, tincture: chiefColor, x: 250, y: 238, scale: 0.48 * sf },
-            { charge: chief, tincture: chiefColor, x: 324, y: 238, scale: 0.48 * sf },
-            { charge: main, tincture: mainColor, x: 250, y: 368, scale: 1.18 * sf },
+            {
+              charge: main,
+              tincture: mainColor,
+              x: 250,
+              y: 374,
+              scale: 1.2 * sf,
+              baseAnchored: isMount,
+              hasChiefAbove: true,
+            },
+            { charge: chief, tincture: chiefColor, x: 175, y: 242, scale: 0.52 * sf },
+            { charge: chief, tincture: chiefColor, x: 250, y: 242, scale: 0.52 * sf },
+            { charge: chief, tincture: chiefColor, x: 325, y: 242, scale: 0.52 * sf },
           ];
 
         case 'fess':
@@ -330,6 +416,8 @@ export function getChargePlacements(config: CoatOfArmsConfig): ChargePlacement[]
               x: geom.centerX,
               y: geom.centerY,
               scale: 1.52 * sf,
+              baseAnchored: isMount,
+              hasChiefAbove: false,
             },
           ];
       }

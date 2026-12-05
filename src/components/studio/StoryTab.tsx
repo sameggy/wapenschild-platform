@@ -34,36 +34,36 @@ export function StoryTab() {
       {/* Formal Dutch Blazon Box */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="flex items-center gap-1.5 font-sans text-sm font-semibold text-ink">
-            <ScrollText className="h-4 w-4 text-gold" />
-            Officiële Nederlandse Blazoenering
+          <h3 className="flex items-center gap-1.5 font-sans text-sm font-medium text-[#111827]">
+            <ScrollText className="h-4 w-4 text-[#264B96]" />
+            Nederlandse Blazoenering
           </h3>
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={handleCopyBlazon}
-            className="h-7 border-hairline bg-ivory px-2.5 text-[11px] font-medium text-ink hover:border-gold"
+            className="h-7 border-[#E5E7EB] bg-white px-2.5 text-[11px] font-medium text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]"
           >
             {copied ? (
               <>
-                <Check className="h-3 w-3 text-emerald-700" />
+                <Check className="h-3 w-3 text-[#1F6341]" />
                 Gekopieerd
               </>
             ) : (
               <>
-                <Copy className="h-3 w-3 text-ink-muted" />
+                <Copy className="h-3 w-3 text-[#6B7280]" />
                 Kopieer
               </>
             )}
           </Button>
         </div>
 
-        <div className="rounded-xl border border-gold/35 bg-parchment/70 p-4">
-          <blockquote className="blazon-quote text-base leading-relaxed sm:text-lg">
+        <div className="rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-4">
+          <blockquote className="editorial-quote font-serif text-base italic leading-relaxed text-[#111827]">
             &ldquo;{blazon}&rdquo;
           </blockquote>
-          <p className="mt-2.5 text-[11px] text-ink-muted">
+          <p className="mt-2.5 text-[11px] text-[#6B7280]">
             Opgesteld in klassieke Vlaams-Nederlandse wapenkundige terminologie — wordt automatisch bijgewerkt bij iedere aanpassing.
           </p>
         </div>
@@ -72,11 +72,11 @@ export function StoryTab() {
       {/* Structured Symbolism Provenance List */}
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="flex items-center gap-1.5 font-sans text-sm font-semibold text-ink">
-            <BookOpen className="h-4 w-4 text-gold" />
+          <h3 className="flex items-center gap-1.5 font-sans text-sm font-medium text-[#111827]">
+            <BookOpen className="h-4 w-4 text-[#264B96]" />
             Symboliek per onderdeel
           </h3>
-          <span className="font-mono text-[10px] text-ink-muted">
+          <span className="font-mono text-[10px] text-[#6B7280]">
             {story.referenceId}
           </span>
         </div>
@@ -89,21 +89,21 @@ export function StoryTab() {
             return (
               <div
                 key={`${item.element}-${idx}`}
-                className="rounded-lg border border-hairline bg-ivory p-3"
+                className="rounded-md border border-[#E5E7EB] bg-white p-3"
               >
                 <div className="flex items-center gap-2">
                   {tinctureInfo && (
                     <span
-                      className="h-3.5 w-3.5 shrink-0 rounded-sm border border-black/20"
+                      className="h-3.5 w-3.5 shrink-0 rounded-xs border border-black/15"
                       style={{ backgroundColor: tinctureInfo.hex }}
                       title={tinctureInfo.name}
                     />
                   )}
-                  <span className="text-xs font-semibold text-ink">
+                  <span className="text-xs font-medium text-[#111827]">
                     {item.label}
                   </span>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">
                   {item.meaning}
                 </p>
               </div>
@@ -113,11 +113,11 @@ export function StoryTab() {
       </div>
 
       {/* Full Narrative Preview */}
-      <div className="space-y-2.5 border-t border-hairline pt-4">
-        <h4 className="font-sans text-xs font-semibold uppercase tracking-wider text-ink-muted">
-          Familieverhaal op uw Wapenbrief
+      <div className="space-y-2.5 border-t border-[#E5E7EB] pt-4">
+        <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280]">
+          Samenvatting voor uw Wapenbrief
         </h4>
-        <div className="space-y-2.5 rounded-xl border border-hairline bg-parchment/55 p-3.5 text-xs leading-relaxed text-ink">
+        <div className="space-y-2.5 rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-3.5 text-xs leading-relaxed text-[#4B5563]">
           {story.paragraphs.map((paragraph, index) => (
             <p key={index}>{paragraph}</p>
           ))}

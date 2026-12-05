@@ -33,14 +33,15 @@ function ShieldShapeMiniature({ shape }: { shape: ShieldShape }) {
     >
       <path
         d={pathByShape[shape]}
-        fill="#EFE9DC"
-        stroke="#7C1D26"
-        strokeWidth="1.8"
+        fill="#EEF2FA"
+        stroke="#264B96"
+        strokeWidth="1.6"
       />
       <path
         d={pathByShape[shape]}
         fill="none"
-        stroke="#B88A3B"
+        stroke="#264B96"
+        strokeOpacity="0.35"
         strokeWidth="0.7"
         transform="translate(20 24) scale(0.84) translate(-20 -24)"
       />
@@ -89,8 +90,8 @@ function DivisionMiniature({
       <path
         d="M 6 4 H 34 V 24 C 34 34 27 40 20 42 C 13 40 6 34 6 24 Z"
         fill="none"
-        stroke="#1C1917"
-        strokeWidth="1.3"
+        stroke="#1C1E21"
+        strokeWidth="1.25"
       />
     </svg>
   );
@@ -131,23 +132,32 @@ export function ShieldTab() {
       <div className="space-y-3">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="studio-family-name" className="text-xs font-semibold text-ink">
+            <Label
+              htmlFor="studio-family-name"
+              className="text-xs font-medium text-[#111827]"
+            >
               Familienaam
             </Label>
             <Input
               id="studio-family-name"
               value={config.familyName}
               onChange={(e) =>
-                updateConfig({ familyName: e.target.value }, { recordHistory: false })
+                updateConfig(
+                  { familyName: e.target.value },
+                  { recordHistory: false }
+                )
               }
-              placeholder="Bijv. Van den Berg"
+              placeholder="Bijv. Eggermont"
               maxLength={80}
-              className="border-hairline bg-ivory text-ink focus-visible:ring-gold"
+              className="border-[#E5E7EB] bg-white text-[#111827] focus-visible:border-[#264B96] focus-visible:ring-[#264B96]/25"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="studio-founded-year" className="text-xs font-semibold text-ink">
+            <Label
+              htmlFor="studio-founded-year"
+              className="text-xs font-medium text-[#111827]"
+            >
               Sinds (optioneel)
             </Label>
             <Input
@@ -161,17 +171,17 @@ export function ShieldTab() {
               }
               placeholder="Bijv. 1894"
               maxLength={12}
-              className="border-hairline bg-ivory text-ink focus-visible:ring-gold"
+              className="border-[#E5E7EB] bg-white text-[#111827] focus-visible:border-[#264B96] focus-visible:ring-[#264B96]/25"
             />
           </div>
         </div>
 
-        {/* Live Canting Arms discovery pill */}
+        {/* Live Canting Arms discovery callout */}
         {cantingMatch && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gold/45 bg-gold/[0.08] px-3 py-2 text-xs">
-            <div className="flex items-start gap-2">
-              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" />
-              <p className="leading-snug text-ink">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#264B96]/20 bg-[#EEF2FA] px-3 py-2.5 text-xs">
+            <div className="flex min-w-0 items-start gap-2">
+              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#264B96]" />
+              <p className="leading-snug text-[#111827]">
                 <strong className="font-semibold">Sprekend wapen herkend:</strong>{' '}
                 &ldquo;{cantingMatch.displayRoot}&rdquo; verwijst heraldisch naar{' '}
                 <strong className="font-semibold">
@@ -196,7 +206,7 @@ export function ShieldTab() {
                       : {}),
                   })
                 }
-                className="shrink-0 rounded-md bg-burgundy px-2.5 py-1 text-[11px] font-semibold text-parchment transition-colors hover:bg-burgundy-hover"
+                className="shrink-0 rounded bg-[#264B96] px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-[#1D3B78]"
               >
                 Pas toe
               </button>
@@ -208,10 +218,10 @@ export function ShieldTab() {
       {/* 4 Shield Shapes */}
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between">
-          <h3 className="font-sans text-sm font-semibold text-ink">
+          <h3 className="font-sans text-sm font-medium text-[#111827]">
             Schildvorm
           </h3>
-          <span className="text-xs text-ink-muted">4 klassieke vormen</span>
+          <span className="text-xs text-[#6B7280]">4 klassieke vormen</span>
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {SHIELD_SHAPES.map((shape) => {
@@ -223,18 +233,18 @@ export function ShieldTab() {
                 onClick={() => updateConfig({ shieldShape: shape.id })}
                 aria-pressed={active}
                 className={cn(
-                  'flex items-center gap-3 rounded-lg border p-2.5 text-left transition-all',
+                  'flex min-w-0 items-center gap-3 rounded-md border p-2.5 text-left transition-colors',
                   active
-                    ? 'border-burgundy bg-burgundy/[0.06] ring-1 ring-burgundy/35'
-                    : 'border-hairline bg-ivory hover:border-gold/70 hover:bg-parchment/60'
+                    ? 'border-[#264B96] bg-[#EEF2FA]/60 ring-1 ring-[#264B96]/30'
+                    : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
                 )}
               >
                 <ShieldShapeMiniature shape={shape.id} />
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-ink">
+                  <div className="text-xs font-medium text-[#111827]">
                     {shape.label}
                   </div>
-                  <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-ink-muted">
+                  <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#6B7280]">
                     {shape.subtitle}
                   </div>
                 </div>
@@ -247,10 +257,10 @@ export function ShieldTab() {
       {/* 6 Divisions */}
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between">
-          <h3 className="font-sans text-sm font-semibold text-ink">
+          <h3 className="font-sans text-sm font-medium text-[#111827]">
             Schildverdeling
           </h3>
-          <span className="text-xs text-ink-muted">6 verdelingen</span>
+          <span className="text-xs text-[#6B7280]">6 verdelingen</span>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {DIVISIONS.map((div) => {
@@ -262,10 +272,10 @@ export function ShieldTab() {
                 onClick={() => handleDivisionChange(div.id)}
                 aria-pressed={active}
                 className={cn(
-                  'flex flex-col items-center gap-1.5 rounded-lg border px-2.5 py-2.5 text-center transition-all',
+                  'flex flex-col items-center gap-1.5 rounded-md border px-2.5 py-2.5 text-center transition-colors',
                   active
-                    ? 'border-burgundy bg-burgundy/[0.06] ring-1 ring-burgundy/35'
-                    : 'border-hairline bg-ivory hover:border-gold/70 hover:bg-parchment/60'
+                    ? 'border-[#264B96] bg-[#EEF2FA]/60 ring-1 ring-[#264B96]/30'
+                    : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
                 )}
               >
                 <DivisionMiniature
@@ -273,7 +283,7 @@ export function ShieldTab() {
                   primaryHex={primaryTincture.hex}
                   secondaryHex={secondaryTincture.hex}
                 />
-                <span className="text-xs font-semibold leading-tight text-ink">
+                <span className="text-xs font-medium leading-tight text-[#111827]">
                   {div.label}
                 </span>
               </button>

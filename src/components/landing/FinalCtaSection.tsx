@@ -1,51 +1,39 @@
-import Link from "next/link";
-import { ArrowRight, Compass } from "lucide-react";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { ArrowRight } from "lucide-react";
+import { useDesignStore } from "@/store/designStore";
 
 export function FinalCtaSection() {
+  const router = useRouter();
+  const setSurveyStep = useDesignStore((s) => s.setSurveyStep);
+
+  function handleStartWizard() {
+    setSurveyStep(1);
+    router.push("/wizard");
+  }
+
   return (
-    <section className="relative overflow-hidden bg-navy py-16 text-parchment sm:py-20">
-      {/* Subtle ornamental frame accent */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-4 rounded-xl border border-gold/20 sm:inset-6"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-gold/10 blur-3xl"
-      />
-
-      <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-        <p className="font-engraved text-[11px] font-semibold tracking-[0.2em] text-gold-light">
-          Begin uw familiewapen
-        </p>
-
-        <h2 className="font-heraldic mt-3 text-3xl font-semibold text-parchment sm:text-4xl lg:text-5xl">
-          Geef het verhaal van uw familie een blijvend heraldisch gezicht
-        </h2>
-
-        <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-parchment/80 sm:text-base">
-          Ontdek in zes heldere stappen welke tincturen, herautstukken en
-          wapenfiguren bij uw familienaam en herkomst passen — volledig gratis,
-          direct in uw browser en zonder verplichte account.
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-          <Link
-            href="/wizard"
-            className="inline-flex items-center justify-center gap-2.5 rounded-md border border-gold bg-gold px-6 py-3.5 text-sm font-semibold text-navy shadow-sm transition-colors hover:bg-gold-light focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:text-base"
-          >
-            <span>Start de vragenlijst (2 min)</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-
-          <Link
-            href="/configurator"
-            className="inline-flex items-center justify-center gap-2 rounded-md border border-parchment/30 bg-parchment/5 px-6 py-3.5 text-sm font-medium text-parchment transition-colors hover:border-gold/70 hover:bg-parchment/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light sm:text-base"
-          >
-            <Compass className="h-4 w-4 text-gold-light" aria-hidden="true" />
-            <span>Direct naar de Studio</span>
-          </Link>
+    <section className="border-t border-[#E5E7EB] bg-white py-16 sm:py-20">
+      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <div className="min-w-0 max-w-xl">
+          <h2 className="font-serif text-2xl font-normal text-[#111827] sm:text-3xl">
+            Breng het verhaal van uw familie in beeld.
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-[#4B5563] sm:text-base">
+            In vier rustige stappen ontstaat een heraldisch onderbouwd voorstel
+            en een volledig wapendossier.
+          </p>
         </div>
+
+        <button
+          type="button"
+          onClick={handleStartWizard}
+          className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md bg-[#264B96] px-6 text-sm font-medium text-white transition-colors hover:bg-[#1D3B78] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-2"
+        >
+          <span>Start de vragenlijst</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </button>
       </div>
     </section>
   );

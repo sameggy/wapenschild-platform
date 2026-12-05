@@ -1,3 +1,7 @@
 export { WapenbriefView } from './WapenbriefView';
-export { WapenbriefActionBar } from './WapenbriefActionBar';
+export {
+  WapenbriefActionBar,
+  type ResultViewTab,
+} from './WapenbriefActionBar';
+export { WapendossierView } from './WapendossierView';
 export { WapenbriefSheet } from './WapenbriefSheet';

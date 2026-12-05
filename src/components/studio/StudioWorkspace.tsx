@@ -39,7 +39,7 @@ export function StudioWorkspace() {
     loadFromShareParam(wParam);
   }, [wParam, loadFromShareParam]);
 
-  // Keyboard shortcuts for Undo / Redo (Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z)
+  // Keyboard shortcuts for Undo / Redo (Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z, Cmd/Ctrl+Y)
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -79,7 +79,6 @@ export function StudioWorkspace() {
       setLinkCopied(true);
       window.setTimeout(() => setLinkCopied(false), 2400);
     } catch {
-      // Fallback via temporary input if clipboard API is restricted
       const input = document.createElement('input');
       input.value = url;
       document.body.appendChild(input);
@@ -92,18 +91,16 @@ export function StudioWorkspace() {
   };
 
   return (
-    <div className="bg-paper-grain min-h-[calc(100vh-4rem)] pb-14 pt-6 sm:pt-8">
+    <div className="min-h-[calc(100vh-4rem)] bg-white pb-16 pt-6 sm:pt-8">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Studio Header Strip */}
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-hairline pb-4">
-          <div>
-            <p className="font-engraved text-[11px] tracking-[0.18em] text-gold">
-              Heraldische Werkplaats
-            </p>
-            <h1 className="font-heraldic mt-0.5 text-2xl font-bold text-ink sm:text-3xl">
+        {/* Minimal Editorial Studio Header */}
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#E5E7EB] pb-5">
+          <div className="min-w-0">
+            <span className="editorial-eyebrow">Heraldische Werkplaats</span>
+            <h1 className="mt-2 font-serif text-2xl font-medium tracking-tight text-[#111827] sm:text-3xl">
               Wapenstudio
             </h1>
-            <p className="mt-0.5 text-xs text-ink-muted sm:text-sm">
+            <p className="mt-1 text-xs text-[#4B5563] sm:text-sm">
               Verfijn schildvorm, tincturen, herautstuk, wapenfiguren en versierselen met directe kleurregel-controle.
             </p>
           </div>
@@ -114,16 +111,16 @@ export function StudioWorkspace() {
               variant="outline"
               size="sm"
               onClick={handleCopyStudioLink}
-              className="h-9 border-hairline bg-ivory text-xs font-medium text-ink hover:border-gold hover:bg-parchment"
+              className="h-9 border-[#E5E7EB] bg-white text-xs font-medium text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]"
             >
               {linkCopied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-700" />
-                  Studiolink gekopieerd!
+                  <Check className="h-3.5 w-3.5 text-[#1F6341]" />
+                  Link gekopieerd
                 </>
               ) : (
                 <>
-                  <Share2 className="h-3.5 w-3.5 text-gold" />
+                  <Share2 className="h-3.5 w-3.5 text-[#6B7280]" />
                   Deel ontwerp
                 </>
               )}
@@ -133,11 +130,11 @@ export function StudioWorkspace() {
               asChild
               variant="outline"
               size="sm"
-              className="h-9 border-hairline bg-ivory text-xs font-medium text-ink hover:border-gold hover:bg-parchment"
+              className="h-9 border-[#E5E7EB] bg-white text-xs font-medium text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]"
             >
               <Link href="/wizard">
-                <Compass className="h-3.5 w-3.5 text-gold" />
-                Vragenlijst openen
+                <Compass className="h-3.5 w-3.5 text-[#6B7280]" />
+                Vragenlijst
               </Link>
             </Button>
           </div>
@@ -145,22 +142,22 @@ export function StudioWorkspace() {
 
         {/* Shared URL restoration confirmation banner */}
         {sharedLoadedBanner && (
-          <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-gold/45 bg-ivory px-4 py-2.5 text-xs text-ink shadow-xs">
-            <div className="flex items-center gap-2">
-              <Link2 className="h-4 w-4 shrink-0 text-gold" />
-              <span>
+          <div className="mb-6 flex items-center justify-between gap-3 rounded-md border border-[#264B96]/25 bg-[#EEF2FA] px-4 py-2.5 text-xs text-[#111827]">
+            <div className="flex min-w-0 items-center gap-2">
+              <Link2 className="h-4 w-4 shrink-0 text-[#264B96]" />
+              <span className="leading-relaxed">
                 Gedeeld familiewapen van{' '}
                 <strong className="font-semibold">
                   {config.familyName.trim() || 'Uw Familie'}
                 </strong>{' '}
-                geladen in de Studio. U kunt elk detail direct aanpassen of de Wapenbrief openen.
+                geladen. Pas elk detail direct aan of open het Wapendossier.
               </span>
             </div>
             <button
               type="button"
               onClick={() => setBannerDismissed(true)}
               aria-label="Sluit melding"
-              className="rounded-md p-1 text-ink-muted hover:bg-parchment hover:text-ink"
+              className="shrink-0 rounded p-1 text-[#4B5563] transition-colors hover:bg-white/70 hover:text-[#111827]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -169,17 +166,19 @@ export function StudioWorkspace() {
 
         {/* Split Workspace Layout */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(420px,500px)] xl:grid-cols-[minmax(0,1.12fr)_minmax(460px,540px)]">
-          {/* Left/Center Sticky Archival Canvas */}
-          <StudioCanvas
-            svgRef={svgRef}
-            onOpenCoachTab={() => setActiveTab('coach')}
-          />
+          <div className="min-w-0 lg:sticky lg:top-20">
+            <StudioCanvas
+              svgRef={svgRef}
+              onOpenCoachTab={() => setActiveTab('coach')}
+            />
+          </div>
 
-          {/* Right 6-Tab Control Panel */}
-          <StudioControlPanel
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-          />
+          <div className="min-w-0">
+            <StudioControlPanel
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+            />
+          </div>
         </div>
       </div>
     </div>

@@ -1,12 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  Bookmark,
-  BookmarkCheck,
   Check,
-  Compass,
+  ChevronDown,
   Download,
   ImageDown,
   Loader2,
@@ -22,39 +20,66 @@ import {
 } from '@/lib/export';
 import { buildShareUrl, generateBlazon } from '@/lib/heraldry';
 import { useDesignStore } from '@/store/designStore';
-import type { RenderMode } from '@/types/heraldry';
 import { cn } from '@/lib/utils';
+
+export type ResultViewTab = 'dossier' | 'wapenbrief';
 
 export interface WapenbriefActionBarProps {
   svgRef: React.RefObject<SVGSVGElement | null>;
+  activeView: ResultViewTab;
+  onViewChange: (view: ResultViewTab) => void;
 }
 
-const PNG_BACKGROUNDS: { id: ExportBackground; label: string }[] = [
-  { id: 'parchment', label: 'Perkament' },
-  { id: 'transparent', label: 'Transparant' },
-  { id: 'dark', label: 'Donker archief' },
+const PNG_MENU_OPTIONS: {
+  id: ExportBackground;
+  label: string;
+  hint: string;
+}[] = [
+  { id: 'white', label: 'Witte achtergrond', hint: 'Voor documenten & druk' },
+  { id: 'transparent', label: 'Transparant', hint: 'Zonder achtergrond' },
+  { id: 'dark', label: 'Donkere achtergrond', hint: 'Nachtblauw archief' },
 ];
 
-const RENDER_MODES: { id: RenderMode; label: string }[] = [
-  { id: 'color', label: 'Kleur' },
-  { id: 'seal-gold', label: 'Gouden zegelring' },
-  { id: 'seal-ink', label: 'Kopergravure' },
-];
-
-export function WapenbriefActionBar({ svgRef }: WapenbriefActionBarProps) {
+export function WapenbriefActionBar({
+  svgRef,
+  activeView,
+  onViewChange,
+}: WapenbriefActionBarProps) {
   const config = useDesignStore((s) => s.config);
-  const renderMode = useDesignStore((s) => s.renderMode);
-  const setRenderMode = useDesignStore((s) => s.setRenderMode);
-  const saveCurrentCrest = useDesignStore((s) => s.saveCurrentCrest);
 
-  const [pngBackground, setPngBackground] =
-    useState<ExportBackground>('parchment');
+  const [pngMenuOpen, setPngMenuOpen] = useState(false);
   const [isExportingPng, setIsExportingPng] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
-  const [savedToast, setSavedToast] = useState(false);
 
+  const pngMenuRef = useRef<HTMLDivElement | null>(null);
   const blazon = generateBlazon(config);
+
+  useEffect(() => {
+    if (!pngMenuOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        pngMenuRef.current &&
+        !pngMenuRef.current.contains(event.target as Node)
+      ) {
+        setPngMenuOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPngMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [pngMenuOpen]);
 
   const handleDownloadSvg = () => {
     if (!svgRef.current) return;
@@ -66,20 +91,21 @@ export function WapenbriefActionBar({ svgRef }: WapenbriefActionBarProps) {
     }
   };
 
-  const handleDownloadPng = async () => {
+  const handleDownloadPng = async (background: ExportBackground) => {
     if (!svgRef.current || isExportingPng) return;
+    setPngMenuOpen(false);
     setIsExportingPng(true);
     setExportError(null);
     try {
       await downloadCoatOfArmsPng(svgRef.current, config, {
-        background: pngBackground,
+        background,
         width: 2048,
         height: 2400,
         blazon,
       });
     } catch {
       setExportError(
-        'Kon de hoge-resolutie PNG niet aanmaken. Probeer eventueel een andere achtergrond of download de SVG.'
+        'Kon de hoge-resolutie PNG niet aanmaken. Probeer een andere achtergrond of download de SVG.'
       );
     } finally {
       setIsExportingPng(false);
@@ -108,197 +134,157 @@ export function WapenbriefActionBar({ svgRef }: WapenbriefActionBarProps) {
     }
   };
 
-  const handleSaveCrest = () => {
-    saveCurrentCrest();
-    setSavedToast(true);
-    window.setTimeout(() => setSavedToast(false), 2500);
-  };
-
   return (
-    <div className="no-print archival-card mb-8 rounded-xl p-4 sm:p-5">
-      {/* Top Row: Primary Export & Certificate Actions */}
+    <div className="no-print mb-8 rounded-md border border-[#E5E7EB] bg-white px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* Left: Calm 2-Tab Segmented Switcher */}
+        <div
+          role="tablist"
+          aria-label="Documentweergave"
+          className="inline-flex rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-0.5"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeView === 'dossier'}
+            onClick={() => onViewChange('dossier')}
+            className={cn(
+              'rounded px-3.5 py-1.5 text-xs font-medium transition-colors sm:text-sm',
+              activeView === 'dossier'
+                ? 'bg-white text-[#264B96] shadow-2xs ring-1 ring-[#E5E7EB]'
+                : 'text-[#4B5563] hover:text-[#111827]'
+            )}
+          >
+            Wapendossier
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeView === 'wapenbrief'}
+            onClick={() => onViewChange('wapenbrief')}
+            className={cn(
+              'rounded px-3.5 py-1.5 text-xs font-medium transition-colors sm:text-sm',
+              activeView === 'wapenbrief'
+                ? 'bg-white text-[#264B96] shadow-2xs ring-1 ring-[#E5E7EB]'
+                : 'text-[#4B5563] hover:text-[#111827]'
+            )}
+          >
+            Wapenbrief (A4)
+          </button>
+        </div>
+
+        {/* Right: Quiet Uncluttered Controls */}
         <div className="flex flex-wrap items-center gap-2">
-          {/* Vector SVG Download */}
           <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={handleDownloadSvg}
-            className="h-10 bg-burgundy text-xs font-semibold text-parchment shadow-xs hover:bg-burgundy-hover sm:text-sm"
+            className="h-9 border-[#E5E7EB] bg-white text-xs font-medium text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]"
           >
-            <Download className="h-4 w-4" />
-            Download Vector SVG
+            <Download className="h-3.5 w-3.5 text-[#6B7280]" />
+            Download SVG
           </Button>
 
-          {/* High-Res PNG Download + Background Choice */}
-          <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-hairline bg-parchment/75 p-1">
+          {/* PNG Dropdown */}
+          <div ref={pngMenuRef} className="relative">
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={isExportingPng}
-              onClick={handleDownloadPng}
-              className="h-8 border-hairline bg-ivory text-xs font-semibold text-ink hover:border-gold hover:bg-parchment"
+              aria-haspopup="menu"
+              aria-expanded={pngMenuOpen}
+              onClick={() => setPngMenuOpen((prev) => !prev)}
+              className="h-9 border-[#E5E7EB] bg-white text-xs font-medium text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]"
             >
               {isExportingPng ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-burgundy" />
-                  Bezig (2048px)…
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#264B96]" />
+                  Bezig…
                 </>
               ) : (
                 <>
-                  <ImageDown className="h-3.5 w-3.5 text-gold" />
+                  <ImageDown className="h-3.5 w-3.5 text-[#6B7280]" />
                   Download PNG
+                  <ChevronDown className="h-3.5 w-3.5 text-[#6B7280]" />
                 </>
               )}
             </Button>
 
-            <div
-              role="group"
-              aria-label="PNG achtergrond"
-              className="inline-flex items-center gap-0.5 px-0.5"
-            >
-              {PNG_BACKGROUNDS.map((bg) => (
-                <button
-                  key={bg.id}
-                  type="button"
-                  onClick={() => setPngBackground(bg.id)}
-                  className={cn(
-                    'rounded-md px-2 py-1 text-[11px] font-medium transition-colors',
-                    pngBackground === bg.id
-                      ? 'bg-navy text-parchment'
-                      : 'text-ink-muted hover:bg-ivory hover:text-ink'
-                  )}
-                >
-                  {bg.label}
-                </button>
-              ))}
-            </div>
+            {pngMenuOpen && (
+              <div
+                role="menu"
+                aria-label="Kies PNG-achtergrond"
+                className="absolute right-0 z-30 mt-1.5 w-56 rounded-md border border-[#E5E7EB] bg-white p-1 shadow-md"
+              >
+                {PNG_MENU_OPTIONS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => handleDownloadPng(option.id)}
+                    className="flex w-full flex-col rounded px-2.5 py-2 text-left transition-colors hover:bg-[#F8F9FB]"
+                  >
+                    <span className="text-xs font-medium text-[#111827]">
+                      {option.label}
+                    </span>
+                    <span className="text-[11px] text-[#6B7280]">
+                      {option.hint} · 2048px
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Print / Save as PDF */}
           <Button
             type="button"
-            variant="outline"
+            size="sm"
             onClick={handlePrint}
-            className="h-10 border-gold/60 bg-ivory text-xs font-semibold text-ink hover:border-gold hover:bg-parchment sm:text-sm"
+            className="h-9 bg-[#264B96] text-xs font-medium text-white hover:bg-[#1D3B78]"
           >
-            <Printer className="h-4 w-4 text-gold" />
-            Druk Wapenbrief af / PDF
+            <Printer className="h-3.5 w-3.5" />
+            Afdrukken / PDF
           </Button>
-        </div>
 
-        {/* Share & Bookmark */}
-        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={handleCopyShareLink}
             className={cn(
-              'h-9 border-hairline text-xs font-medium transition-colors',
+              'h-9 border-[#E5E7EB] text-xs font-medium transition-colors',
               linkCopied
-                ? 'border-emerald-600/40 bg-emerald-50 text-emerald-800'
-                : 'bg-ivory text-ink hover:border-gold hover:bg-parchment'
+                ? 'border-[#1F6341]/35 bg-[#1F6341]/10 text-[#1F6341]'
+                : 'bg-white text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
             )}
           >
             {linkCopied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-700" />
-                Link gekopieerd!
+                <Check className="h-3.5 w-3.5 text-[#1F6341]" />
+                Gekopieerd
               </>
             ) : (
               <>
-                <Share2 className="h-3.5 w-3.5 text-gold" />
-                Kopieer deellink
+                <Share2 className="h-3.5 w-3.5 text-[#6B7280]" />
+                Deel link
               </>
             )}
           </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleSaveCrest}
-            className={cn(
-              'h-9 border-hairline text-xs font-medium transition-colors',
-              savedToast
-                ? 'border-emerald-600/40 bg-emerald-50 text-emerald-800'
-                : 'bg-ivory text-ink hover:border-gold hover:bg-parchment'
-            )}
+          <Link
+            href="/configurator"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-[#4B5563] transition-colors hover:bg-[#F8F9FB] hover:text-[#111827]"
           >
-            {savedToast ? (
-              <>
-                <BookmarkCheck className="h-3.5 w-3.5 text-emerald-700" />
-                Bewaard!
-              </>
-            ) : (
-              <>
-                <Bookmark className="h-3.5 w-3.5 text-ink-muted" />
-                Bewaar
-              </>
-            )}
-          </Button>
-        </div>
-      </div>
-
-      {/* Bottom Row: Render Mode Switcher & Secondary Navigation */}
-      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-hairline/80 pt-3.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-            Uitvoering voor afdruk &amp; export
-          </span>
-          <div
-            role="group"
-            aria-label="Weergavemodus voor Wapenbrief en export"
-            className="inline-flex rounded-lg border border-hairline bg-parchment/80 p-0.5"
-          >
-            {RENDER_MODES.map((mode) => (
-              <button
-                key={mode.id}
-                type="button"
-                onClick={() => setRenderMode(mode.id)}
-                className={cn(
-                  'rounded-md px-2.5 py-1 text-xs font-medium transition-all',
-                  renderMode === mode.id
-                    ? 'bg-ivory text-ink shadow-xs ring-1 ring-hairline'
-                    : 'text-ink-muted hover:text-ink'
-                )}
-              >
-                {mode.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-8 border-hairline bg-ivory text-xs font-medium text-ink hover:border-gold hover:bg-parchment"
-          >
-            <Link href="/configurator">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-gold" />
-              Verder verfijnen in Studio
-            </Link>
-          </Button>
-
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-8 border-hairline bg-ivory text-xs font-medium text-ink hover:border-gold hover:bg-parchment"
-          >
-            <Link href="/wizard">
-              <Compass className="h-3.5 w-3.5 text-gold" />
-              Nieuwe vragenlijst
-            </Link>
-          </Button>
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            Studio
+          </Link>
         </div>
       </div>
 
       {exportError && (
-        <p className="mt-3 rounded-md border border-burgundy/30 bg-red-50 px-3 py-2 text-xs text-burgundy">
+        <p className="mt-3 rounded border border-[#A6262C]/30 bg-red-50 px-3 py-2 text-xs text-[#A6262C]">
           {exportError}
         </p>
       )}

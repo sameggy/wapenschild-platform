@@ -7,7 +7,7 @@ import {
   isColour,
   isMetal,
 } from '@/data/tinctures';
-import type { CoatOfArmsConfig, TinctureId } from '@/types/heraldry';
+import type { ChargeId, CoatOfArmsConfig, TinctureId } from '@/types/heraldry';
 
 function resolveMantlingTinctures(config: CoatOfArmsConfig): {
   colour: TinctureId;
@@ -30,6 +30,23 @@ function resolveMantlingTinctures(config: CoatOfArmsConfig): {
   return { colour, metal };
 }
 
+function formatChargeWithTincture(
+  chargeId: ChargeId,
+  tinctureId: TinctureId,
+  plural: boolean
+): string {
+  const info = getCharge(chargeId);
+  const tinctureName = getTincture(tinctureId).heraldicName;
+  const noun = plural ? info.blazonPlural : info.blazonSingular;
+
+  // Classic Flemish-Dutch blazon detail: silver/coloured peonies have golden stamen centers
+  if (chargeId === 'peony' && tinctureId !== 'goud') {
+    return `${noun} van ${tinctureName}, geknopt van goud`;
+  }
+
+  return `${noun} van ${tinctureName}`;
+}
+
 function buildFieldPhrase(config: CoatOfArmsConfig): string {
   const primary = getTincture(config.fieldColor).heraldicName;
   if (config.division === 'plain' || !config.secondaryFieldColor) {
@@ -41,12 +58,19 @@ function buildFieldPhrase(config: CoatOfArmsConfig): string {
 }
 
 function buildChargesPhrase(config: CoatOfArmsConfig): string {
-  const main = getCharge(config.mainCharge);
-  const chargeTincture = getTincture(config.chargeColor).heraldicName;
-  const chief = config.chiefCharge ? getCharge(config.chiefCharge) : null;
-  const chiefTincture = getTincture(
-    config.chiefChargeColor ?? config.chargeColor
-  ).heraldicName;
+  const mainSingular = formatChargeWithTincture(
+    config.mainCharge,
+    config.chargeColor,
+    false
+  );
+  const mainPlural = formatChargeWithTincture(
+    config.mainCharge,
+    config.chargeColor,
+    true
+  );
+
+  const chiefChargeId = config.chiefCharge;
+  const chiefTinctureId = config.chiefChargeColor ?? config.chargeColor;
 
   const hasOrdinary = config.ordinary !== 'none';
   const ordinary = hasOrdinary ? getOrdinary(config.ordinary) : null;
@@ -54,17 +78,44 @@ function buildChargesPhrase(config: CoatOfArmsConfig): string {
     ? getTincture(config.ordinaryColor).heraldicName
     : getTincture(getPreferredContrastTincture(config.fieldColor)).heraldicName;
 
-  // Case A: Shield with Chief (Schildhoofd)
-  if (config.ordinary === 'chief' && ordinary) {
-    let mainPart = '';
-    if (config.chargeLayout === 'three-2-1') {
-      mainPart = `drie ${main.blazonPlural} van ${chargeTincture}, geplaatst twee en een`;
-    } else {
-      mainPart = `${main.blazonSingular} van ${chargeTincture}`;
+  // Case 0: Chief-triad composition (dramatic main charge + chief with 2 flanking charges around 1 central charge)
+  if (config.chargeLayout === 'chief-triad') {
+    const flankingId = chiefChargeId ?? 'peony';
+    const centerId = config.chiefCenterCharge ?? 'star-8';
+    const centerTinctureId = config.chiefCenterChargeColor ?? 'goud';
+
+    const flankingPhrase = formatChargeWithTincture(
+      flankingId,
+      chiefTinctureId,
+      true
+    );
+    const centerPhrase = formatChargeWithTincture(
+      centerId,
+      centerTinctureId,
+      false
+    );
+
+    if (config.ordinary === 'chief' && ordinary) {
+      return `${mainSingular}, en een schildhoofd van ${ordinaryTincture} beladen met twee ${flankingPhrase}, ter weerszijden van ${centerPhrase}`;
     }
 
+    if (hasOrdinary && ordinary) {
+      const ordPhrase = `${ordinary.blazonNoun} van ${ordinaryTincture}`;
+      return `${ordPhrase}, vergezeld van ${mainSingular}; in het schildhoofd twee ${flankingPhrase}, ter weerszijden van ${centerPhrase}`;
+    }
+
+    return `${mainSingular}; vergezeld in het schildhoofd van twee ${flankingPhrase}, ter weerszijden van ${centerPhrase}`;
+  }
+
+  // Case A: Shield with Chief (Schildhoofd)
+  if (config.ordinary === 'chief' && ordinary) {
+    const mainPart =
+      config.chargeLayout === 'three-2-1'
+        ? `drie ${mainPlural}, geplaatst twee en een`
+        : mainSingular;
+
     if (
-      chief &&
+      chiefChargeId &&
       (config.chargeLayout === 'with-ordinary' ||
         config.chargeLayout === 'in-chief-two')
     ) {
@@ -73,7 +124,12 @@ function buildChargesPhrase(config: CoatOfArmsConfig): string {
         config.shieldShape !== 'lozenge'
           ? 'drie'
           : 'twee';
-      return `${mainPart}, en een schildhoofd van ${ordinaryTincture} beladen met ${chiefCount} ${chief.blazonPlural} van ${chiefTincture}`;
+      const chiefPhrase = formatChargeWithTincture(
+        chiefChargeId,
+        chiefTinctureId,
+        true
+      );
+      return `${mainPart}, en een schildhoofd van ${ordinaryTincture} beladen met ${chiefCount} ${chiefPhrase}`;
     }
 
     return `${mainPart}, en een schildhoofd van ${ordinaryTincture}`;
@@ -84,34 +140,43 @@ function buildChargesPhrase(config: CoatOfArmsConfig): string {
     const ordPhrase = `${ordinary.blazonNoun} van ${ordinaryTincture}`;
 
     if (config.chargeLayout === 'with-ordinary') {
-      return `${ordPhrase}, beladen met drie ${main.blazonPlural} van ${chargeTincture}`;
+      return `${ordPhrase}, beladen met drie ${mainPlural}`;
     }
 
     if (config.chargeLayout === 'three-2-1') {
-      return `${ordPhrase}, vergezeld van drie ${main.blazonPlural} van ${chargeTincture}, twee boven en een onder`;
+      return `${ordPhrase}, vergezeld van drie ${mainPlural}, twee boven en een onder`;
     }
 
     if (config.chargeLayout === 'in-chief-two') {
-      const topCharge = chief ?? main;
-      const topTincture = chief ? chiefTincture : chargeTincture;
-      return `${ordPhrase}, vergezeld van ${main.blazonSingular} van ${chargeTincture} in de schildvoet en twee ${topCharge.blazonPlural} van ${topTincture} in het schildhoofd`;
+      const topId = chiefChargeId ?? config.mainCharge;
+      const topTinctureId = chiefChargeId ? chiefTinctureId : config.chargeColor;
+      const topPhrase = formatChargeWithTincture(topId, topTinctureId, true);
+      return `${ordPhrase}, vergezeld van ${mainSingular} in de schildvoet en twee ${topPhrase} in het schildhoofd`;
     }
 
-    return `${ordPhrase}, vergezeld van ${main.blazonSingular} van ${chargeTincture}`;
+    return `${ordPhrase}, vergezeld van ${mainSingular}`;
   }
 
   // Case C: No ordinary
   if (config.chargeLayout === 'three-2-1') {
-    return `drie ${main.blazonPlural} van ${chargeTincture}, geplaatst twee en een`;
+    return `drie ${mainPlural}, geplaatst twee en een`;
   }
 
   if (config.chargeLayout === 'in-chief-two') {
-    const topCharge = chief ?? main;
-    const topTincture = chief ? chiefTincture : chargeTincture;
-    return `${main.blazonSingular} van ${chargeTincture}, in het schildhoofd vergezeld van twee ${topCharge.blazonPlural} van ${topTincture}`;
+    const topId = chiefChargeId ?? config.mainCharge;
+    const topTinctureId = chiefChargeId ? chiefTinctureId : config.chargeColor;
+    const topPhrase = formatChargeWithTincture(topId, topTinctureId, true);
+    return `${mainSingular}, in het schildhoofd vergezeld van twee ${topPhrase}`;
   }
 
-  return `${main.blazonSingular} van ${chargeTincture}`;
+  return mainSingular;
+}
+
+export function resolveRibbonMotto(config: CoatOfArmsConfig): string {
+  if (config.useLatinMotto && config.mottoLatin?.trim()) {
+    return config.mottoLatin.trim();
+  }
+  return config.motto.trim();
 }
 
 /**
@@ -124,7 +189,9 @@ export function generateBlazon(config: CoatOfArmsConfig): string {
 
   const shieldSentence =
     config.division === 'plain'
-      ? `${fieldPhrase} ${chargesPhrase}.`
+      ? config.chargeLayout === 'chief-triad' && config.ordinary === 'none'
+        ? `${fieldPhrase}, ${chargesPhrase}.`
+        : `${fieldPhrase} ${chargesPhrase}.`
       : `${fieldPhrase}, over alles heen ${chargesPhrase}.`;
 
   const sentences: string[] = [shieldSentence];
@@ -139,15 +206,24 @@ export function generateBlazon(config: CoatOfArmsConfig): string {
   }
 
   if (config.ornaments === 'full') {
-    const crestCharge = getCharge(config.crestCharge ?? config.mainCharge);
-    const crestTincture = getTincture(config.chargeColor).heraldicName;
+    const crestChargeId = config.crestCharge ?? config.mainCharge;
+    const crestCharge = getCharge(crestChargeId);
+    const crestTinctureId =
+      config.chargeLayout === 'chief-triad' &&
+      config.chiefCenterCharge &&
+      crestChargeId === config.chiefCenterCharge &&
+      config.chiefCenterChargeColor
+        ? config.chiefCenterChargeColor
+        : config.chargeColor;
+    const crestTincture = getTincture(crestTinctureId).heraldicName;
     sentences.push(
       `Helmteken: ${crestCharge.blazonCrest} van ${crestTincture}.`
     );
   }
 
-  if (config.showMotto && config.motto.trim().length > 0) {
-    const cleanMotto = config.motto.trim().toUpperCase();
+  const ribbonMotto = resolveRibbonMotto(config);
+  if (config.showMotto && ribbonMotto.length > 0) {
+    const cleanMotto = ribbonMotto.toUpperCase();
     const letterAdj = getTinctureAdjective(metal);
     sentences.push(
       `Wapenspreuk: "${cleanMotto}" in ${letterAdj} letters op een lint van ${colourName}.`
@@ -163,7 +239,10 @@ export function generateBlazon(config: CoatOfArmsConfig): string {
 export function generateShortBlazon(config: CoatOfArmsConfig): string {
   const fieldPhrase = buildFieldPhrase(config);
   const chargesPhrase = buildChargesPhrase(config);
-  return config.division === 'plain'
-    ? `${fieldPhrase} ${chargesPhrase}.`
-    : `${fieldPhrase}, over alles heen ${chargesPhrase}.`;
+  if (config.division === 'plain') {
+    return config.chargeLayout === 'chief-triad' && config.ordinary === 'none'
+      ? `${fieldPhrase}, ${chargesPhrase}.`
+      : `${fieldPhrase} ${chargesPhrase}.`;
+  }
+  return `${fieldPhrase}, over alles heen ${chargesPhrase}.`;
 }

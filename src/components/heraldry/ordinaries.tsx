@@ -240,8 +240,8 @@ export function ShieldOrdinary({
     }
 
     case 'chief': {
-      // Top band (~28% of shield height: y=200..278)
-      const chiefH = 80;
+      // Top band (~31% of shield height: y=200..286, matching classic Flemish chief-triad)
+      const chiefH = 86;
       return (
         <g>
           <rect

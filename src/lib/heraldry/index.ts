@@ -50,12 +50,27 @@ export {
   getExampleCrestById,
 } from '@/data/examples';
 
-// Canting Arms (Sprekend Wapen)
+// Deep Etymology & Canting Arms (Sprekend Wapen)
+export {
+  analyzeSurnameEtymology,
+  extractSurnameMorphemes,
+  normalizeSurname,
+  ETYMOLOGY_EXACT_COUNT,
+  ETYMOLOGY_MORPHEME_COUNT,
+} from './etymology';
+
 export {
   detectCantingArms,
   detectAllCantingMatches,
   CANTING_RULE_COUNT,
 } from './canting';
+
+// Personal Context Analyzer & Personal Motto Synthesizer
+export { analyzePersonalContext } from './contextAnalyzer';
+export {
+  synthesizePersonalMottos,
+  resolveMottoPillars,
+} from './mottoSynthesizer';
 
 // Rule of Tincture & Heraldic Coach
 export {
@@ -72,9 +87,15 @@ export {
   type SynthesisResult,
 } from './synthesizer';
 
-// Dutch Blazon & Symbolism Narrative
-export { generateBlazon, generateShortBlazon } from './blazon';
+// Dutch Blazon, Editorial Dossier & Symbolism Narrative
 export {
+  generateBlazon,
+  generateShortBlazon,
+  resolveRibbonMotto,
+} from './blazon';
+
+export {
+  generateDossier,
   generateSymbolismStory,
   generateCrestReferenceId,
 } from './story';

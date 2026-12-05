@@ -1,17 +1,15 @@
 import {
   ExampleGallerySection,
   FinalCtaSection,
-  HeraldryGuideSection,
   HeroSection,
   HowItWorksSection,
 } from "@/components/landing";
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col bg-white">
       <HeroSection />
       <HowItWorksSection />
-      <HeraldryGuideSection />
       <ExampleGallerySection />
       <FinalCtaSection />
     </div>

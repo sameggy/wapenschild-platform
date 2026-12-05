@@ -56,6 +56,7 @@ const VALID_CHARGES = new Set<ChargeId>([
   'oak',
   'wheat',
   'rose',
+  'peony',
   'fleur-de-lis',
   'ship',
   'anchor',
@@ -74,6 +75,7 @@ const VALID_LAYOUTS = new Set<ChargeLayout>([
   'three-2-1',
   'in-chief-two',
   'with-ordinary',
+  'chief-triad',
 ]);
 
 const VALID_ORNAMENTS = new Set<OrnamentStyle>(['none', 'helmet', 'full']);
@@ -93,9 +95,13 @@ interface CompactPayloadV1 {
   cl: ChargeLayout;
   ch?: ChargeId;
   hc?: TinctureId;
+  cm?: ChargeId;
+  mc2?: TinctureId;
   on: OrnamentStyle;
   cr?: ChargeId;
   mo: string;
+  ml?: string;
+  ul?: 0 | 1;
   mt?: string;
   sm: 0 | 1;
 }
@@ -140,6 +146,7 @@ function isCharge(value: unknown): value is ChargeId {
 
 /**
  * Encodes a CoatOfArmsConfig into a compact, UTF-8 safe URL-safe base64 parameter (`?w=...`).
+ * Fully backward-compatible with v1 links while preserving chief-triad and Latin motto fields.
  */
 export function encodeCrestToParam(config: CoatOfArmsConfig): string {
   const payload: CompactPayloadV1 = {
@@ -153,7 +160,7 @@ export function encodeCrestToParam(config: CoatOfArmsConfig): string {
     cc: config.chargeColor,
     cl: config.chargeLayout,
     on: config.ornaments,
-    mo: config.motto.slice(0, 100),
+    mo: config.motto.slice(0, 120),
     sm: config.showMotto ? 1 : 0,
   };
 
@@ -162,7 +169,11 @@ export function encodeCrestToParam(config: CoatOfArmsConfig): string {
   if (config.ordinaryColor) payload.oc = config.ordinaryColor;
   if (config.chiefCharge) payload.ch = config.chiefCharge;
   if (config.chiefChargeColor) payload.hc = config.chiefChargeColor;
+  if (config.chiefCenterCharge) payload.cm = config.chiefCenterCharge;
+  if (config.chiefCenterChargeColor) payload.mc2 = config.chiefCenterChargeColor;
   if (config.crestCharge) payload.cr = config.crestCharge;
+  if (config.mottoLatin) payload.ml = config.mottoLatin.slice(0, 120);
+  if (config.useLatinMotto !== undefined) payload.ul = config.useLatinMotto ? 1 : 0;
   if (config.mottoTranslation) payload.mt = config.mottoTranslation.slice(0, 120);
 
   const json = JSON.stringify(payload);
@@ -224,9 +235,13 @@ export function decodeCrestFromParam(
       chargeLayout: raw.cl as ChargeLayout,
       chiefCharge: isCharge(raw.ch) ? raw.ch : undefined,
       chiefChargeColor: isTincture(raw.hc) ? raw.hc : undefined,
+      chiefCenterCharge: isCharge(raw.cm) ? raw.cm : undefined,
+      chiefCenterChargeColor: isTincture(raw.mc2) ? raw.mc2 : undefined,
       ornaments: raw.on as OrnamentStyle,
       crestCharge: isCharge(raw.cr) ? raw.cr : undefined,
-      motto: raw.mo.slice(0, 100),
+      motto: raw.mo.slice(0, 120),
+      mottoLatin: typeof raw.ml === 'string' ? raw.ml.slice(0, 120) : undefined,
+      useLatinMotto: raw.ul !== undefined ? raw.ul === 1 : undefined,
       mottoTranslation:
         typeof raw.mt === 'string' ? raw.mt.slice(0, 120) : undefined,
       showMotto: raw.sm === 1,

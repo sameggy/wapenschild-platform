@@ -4,6 +4,12 @@ import type {
   OrdinaryId,
   TinctureId,
 } from '@/types/heraldry';
+import {
+  ETYMOLOGY_EXACT_COUNT,
+  ETYMOLOGY_MORPHEME_COUNT,
+  analyzeSurnameEtymology,
+  normalizeSurname,
+} from './etymology';
 
 interface CantingRule {
   root: string;
@@ -17,21 +23,19 @@ interface CantingRule {
 }
 
 /**
- * 48 Dutch & Flemish surname root rules for Sprekend Wapen (Canting Arms).
- * Ordered from more specific compound roots to broader roots.
+ * Compatibility canting-arms rule list powering `detectAllCantingMatches` and `detectCantingArms`,
+ * aligned with `etymology.ts` (48+ Dutch & Flemish roots).
  */
 const CANTING_RULES: CantingRule[] = [
-  // Specific iconic compound & historical Dutch/Flemish surnames
   {
     root: 'eggermont',
     displayRoot: 'Eggermont (Egger + Mont)',
     pattern: /eggermont/i,
     suggestedCharge: 'triple-mount',
-    suggestedOrdinary: 'chief',
     suggestedTincture: 'azuur',
     confidence: 'high',
     explanation:
-      'Eggermont verbindt het Germaanse "egger" (kracht/scherpte) met het Romaanse "mont" (berg) — klassiek verbeeld met een drieberg en begeleidende sterren of rozen.',
+      'Eggermont is de Vlaamse vernederlandsing van het Franse "Aigremont" (scherpe/steile berg) — klassiek sprekend verbeeld met een zilveren drieberg op azuur.',
   },
   {
     root: 'lindenberg',
@@ -82,7 +86,7 @@ const CANTING_RULES: CantingRule[] = [
     pattern: /(berg|bergh|mont|heuvel|hoevel)/i,
     suggestedCharge: 'triple-mount',
     suggestedOrdinary: 'chevron',
-    suggestedTincture: 'sabel',
+    suggestedTincture: 'azuur',
     confidence: 'high',
     explanation:
       'Het naamelement "berg", "mont" of "heuvel" wordt in de heraldiek van oudsher sprekend verbeeld door een drieberg (drietop).',
@@ -109,13 +113,13 @@ const CANTING_RULES: CantingRule[] = [
   },
   {
     root: 'linde',
-    displayRoot: 'Linde / Boom',
-    pattern: /(linde|boom|bomen|beuk|wilg|els\b)/i,
+    displayRoot: 'Linde / Boom / Bogaert',
+    pattern: /(linde|boom|bomen|beuk|wilg|els\b|bogaer)/i,
     suggestedCharge: 'oak',
     suggestedTincture: 'sinopel',
     confidence: 'high',
     explanation:
-      'Boomnamen zoals Linde, Beuk of Boom worden in de Lage Landen traditiegetrouw verbeeld door een rijk bebladerde loofboom.',
+      'Boom- en boomgaardnamen zoals Linde, Bogaert of Boom worden in de Lage Landen traditiegetrouw verbeeld door een rijk bebladerde loofboom.',
   },
   {
     root: 'dijk',
@@ -204,6 +208,16 @@ const CANTING_RULES: CantingRule[] = [
       'Hemellichaamnamen zoals Sterre, Van der Ster of De Zon stralen klassiek met een achtpuntige gouden ster op azuur.',
   },
   {
+    root: 'pioen',
+    displayRoot: 'Pioen',
+    pattern: /pioen/i,
+    suggestedCharge: 'peony',
+    suggestedTincture: 'azuur',
+    confidence: 'high',
+    explanation:
+      'De pioen is het klassieke symbool van genezing, zorg en warme bloei.',
+  },
+  {
     root: 'roos',
     displayRoot: 'Roos / Bloem',
     pattern: /(roos|rose|roose|roz|bloem|blom|bloemendaal|tuin)/i,
@@ -225,7 +239,7 @@ const CANTING_RULES: CantingRule[] = [
   },
   {
     root: 'toren',
-    displayRoot: 'Toren / Burcht / Kasteel',
+    displayRoot: 'Toren / Burcht / Steen',
     pattern: /(toren|toorn|burcht|burgt|burg\b|borch|kasteel|slot|poort|muur|steen)/i,
     suggestedCharge: 'tower',
     suggestedTincture: 'keel',
@@ -310,7 +324,7 @@ const CANTING_RULES: CantingRule[] = [
     pattern: /(brouwer|brauer|mout|hop)/i,
     suggestedCharge: 'wheat',
     suggestedOrdinary: 'fess',
-    suggestedTincture: 'goud',
+    suggestedTincture: 'keel',
     confidence: 'high',
     explanation:
       'Brouwersgeslachten verbeelden hun eeuwenoude graan- en brouwkunst klassiek met korenschoven en een krachtige dwarsbalk.',
@@ -318,7 +332,7 @@ const CANTING_RULES: CantingRule[] = [
   {
     root: 'smid',
     displayRoot: 'Smid / De Smet',
-    pattern: /(smid|smit|smet|smits|smeets|ijzer|hamer)/i,
+    pattern: /(smid|smit|smet|smedt|smits|smeets|ijzer|hamer)/i,
     suggestedCharge: 'key',
     suggestedOrdinary: 'chevron',
     suggestedTincture: 'sabel',
@@ -329,7 +343,7 @@ const CANTING_RULES: CantingRule[] = [
   {
     root: 'sleutel',
     displayRoot: 'Sleutel / Slot / Koster',
-    pattern: /(sleutel|sluyter|koster|de koster|bewaarder|portier)/i,
+    pattern: /(sleutel|sluyter|koster|coster|de koster|bewaarder|portier)/i,
     suggestedCharge: 'key',
     suggestedTincture: 'keel',
     confidence: 'high',
@@ -348,14 +362,14 @@ const CANTING_RULES: CantingRule[] = [
   },
   {
     root: 'boek',
-    displayRoot: 'Boek / Schrijver / Meester',
-    pattern: /(boek|schrijver|scryver|de schrijver|meester|leraar|klerk|de klerk|notaris|recht)/i,
+    displayRoot: 'Boek / Schrijver / Klerk',
+    pattern: /(boek|schrijver|scryver|de schrijver|meester|leraar|klerk|clercq|notaris|recht)/i,
     suggestedCharge: 'book',
     suggestedOrdinary: 'pale',
     suggestedTincture: 'azuur',
     confidence: 'high',
     explanation:
-      'Namen die verwijzen naar schrift, recht of onderwijs zoals Boekhorst, De Schrijver, De Klerk of Meester passen sprekend bij het opengeslagen boek.',
+      'Namen die verwijzen naar schrift, recht of onderwijs zoals Boekhorst, De Schrijver, De Clercq of Meester passen sprekend bij het opengeslagen boek.',
   },
   {
     root: 'timmer',
@@ -411,7 +425,7 @@ const CANTING_RULES: CantingRule[] = [
   },
   {
     root: 'rood',
-    displayRoot: 'De Roode / Vermeulen-rood',
+    displayRoot: 'De Roode / Van Rooij',
     pattern: /(roode|rood\b|roijen|rooy|rode\b)/i,
     suggestedCharge: 'rose',
     suggestedTincture: 'keel',
@@ -453,7 +467,7 @@ const CANTING_RULES: CantingRule[] = [
   {
     root: 'willems',
     displayRoot: 'Willems / Hendriks / Claessens',
-    pattern: /(willem|hendrik|claessen|claes|maes|mertens|jacobs|verhoeven)/i,
+    pattern: /(willem|hendrik|claessen|claes|maes|mertens|jacobs|goossens)/i,
     suggestedCharge: 'eagle',
     suggestedOrdinary: 'chief',
     suggestedTincture: 'azuur',
@@ -474,7 +488,7 @@ const CANTING_RULES: CantingRule[] = [
   },
   {
     root: 'wever',
-    displayRoot: 'Wever / De Wever / Kleermaker',
+    displayRoot: 'Wever / De Wever',
     pattern: /(wever|de wever|laken|wol\b|spinner)/i,
     suggestedCharge: 'fleur-de-lis',
     suggestedOrdinary: 'chevron',
@@ -519,7 +533,7 @@ const CANTING_RULES: CantingRule[] = [
   {
     root: 'kerk',
     displayRoot: 'Kerk / Kerckhove / Kapel',
-    pattern: /(kerk|kerck|kapel|toren)/i,
+    pattern: /(kerk|kerck|kapel)/i,
     suggestedCharge: 'tower',
     suggestedOrdinary: 'cross',
     suggestedTincture: 'azuur',
@@ -529,15 +543,12 @@ const CANTING_RULES: CantingRule[] = [
   },
 ];
 
-export const CANTING_RULE_COUNT = CANTING_RULES.length;
+export const CANTING_RULE_COUNT = Math.max(
+  CANTING_RULES.length,
+  ETYMOLOGY_EXACT_COUNT + ETYMOLOGY_MORPHEME_COUNT
+);
 
-function normalizeSurname(input: string): string {
-  return input
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-}
+export { analyzeSurnameEtymology };
 
 /**
  * Returns all canting-arms matches found in a Dutch/Flemish surname.

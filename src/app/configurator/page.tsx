@@ -3,14 +3,14 @@ import { StudioWorkspace } from '@/components/studio';
 
 function StudioLoadingFallback() {
   return (
-    <div className="bg-paper-grain min-h-[calc(100vh-4rem)] py-12">
+    <div className="min-h-[calc(100vh-4rem)] bg-white py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="archival-card flex flex-col items-center justify-center rounded-xl py-24 text-center">
-          <div className="h-9 w-9 animate-spin rounded-full border-2 border-gold/30 border-t-burgundy" />
-          <p className="font-heraldic mt-4 text-xl font-semibold text-ink">
+        <div className="editorial-card flex flex-col items-center justify-center py-24 text-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#E5E7EB] border-t-[#264B96]" />
+          <p className="mt-4 font-serif text-xl font-medium text-[#111827]">
             Wapenstudio wordt geopend…
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
+          <p className="mt-1 text-xs text-[#6B7280]">
             Uw familiewapen en heraldische kleurenregel worden klaargezet.
           </p>
         </div>

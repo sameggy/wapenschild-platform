@@ -66,8 +66,8 @@ function OrdinaryMiniature({
       <path
         d="M 6 4 H 34 V 24 C 34 34 27 40 20 42 C 13 40 6 34 6 24 Z"
         fill="none"
-        stroke="#1C1917"
-        strokeWidth="1.3"
+        stroke="#1C1E21"
+        strokeWidth="1.25"
       />
     </svg>
   );
@@ -105,10 +105,10 @@ export function OrdinaryTab() {
     <div className="space-y-6">
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between">
-          <h3 className="font-sans text-sm font-semibold text-ink">
+          <h3 className="font-sans text-sm font-medium text-[#111827]">
             Herautstuk (erebalk)
           </h3>
-          <span className="text-xs text-ink-muted">8 opties</span>
+          <span className="text-xs text-[#6B7280]">8 opties</span>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
@@ -121,10 +121,10 @@ export function OrdinaryTab() {
                 onClick={() => handleOrdinaryChange(ord.id)}
                 aria-pressed={active}
                 className={cn(
-                  'flex items-center gap-2.5 rounded-lg border p-2.5 text-left transition-all',
+                  'flex min-w-0 items-center gap-2.5 rounded-md border p-2.5 text-left transition-colors',
                   active
-                    ? 'border-burgundy bg-burgundy/[0.06] ring-1 ring-burgundy/35'
-                    : 'border-hairline bg-ivory hover:border-gold/70 hover:bg-parchment/60'
+                    ? 'border-[#264B96] bg-[#EEF2FA]/60 ring-1 ring-[#264B96]/30'
+                    : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
                 )}
               >
                 <OrdinaryMiniature
@@ -133,10 +133,10 @@ export function OrdinaryTab() {
                   ordinaryHex={ordinaryTincture.hex}
                 />
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold leading-tight text-ink">
+                  <div className="text-xs font-medium leading-tight text-[#111827]">
                     {ord.label}
                   </div>
-                  <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-ink-muted">
+                  <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#6B7280]">
                     {ord.subtitle}
                   </div>
                 </div>
@@ -146,8 +146,8 @@ export function OrdinaryTab() {
         </div>
 
         {/* Active ordinary explanation */}
-        <div className="rounded-lg border border-hairline bg-parchment/60 px-3 py-2.5 text-xs leading-relaxed text-ink-muted">
-          <strong className="font-semibold text-ink">
+        <div className="rounded-md border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2.5 text-xs leading-relaxed text-[#4B5563]">
+          <strong className="font-medium text-[#111827]">
             {activeOrdinary.label}:
           </strong>{' '}
           {activeOrdinary.description}
