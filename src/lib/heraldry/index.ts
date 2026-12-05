@@ -1,48 +1,87 @@
-// Colors
+// Domain data re-exports
 export {
-  COLORS,
-  METALS,
   TINCTURES,
-  getColorById,
-  getColorByHeraldic,
+  TINCTURE_MAP,
+  METALS,
+  COLOURS,
+  getTincture,
+  getTinctureKind,
   isMetal,
-  isColor,
-  getMetals,
-  getNonMetals,
-} from './colors';
+  isColour,
+  getContrastingTinctures,
+  getPreferredContrastTincture,
+  getSecondaryMetal,
+  getTinctureAdjective,
+} from '@/data/tinctures';
 
-// Elements
 export {
-  ELEMENTS,
-  getElementById,
-  getElementsByCategory,
-  suggestElementsForEtymology,
-  getElementCategories,
-} from './elements';
+  CHARGES,
+  CHARGE_MAP,
+  CHARGE_CATEGORIES,
+  getCharge,
+  getChargesByCategory,
+} from '@/data/charges';
 
-// Rules
 export {
-  validateTinctureRule,
+  REGIONS,
+  HERITAGES,
+  VALUES,
+  SHIELD_SHAPES,
+  DIVISIONS,
+  ORDINARIES,
+  CHARGE_LAYOUTS,
+  ORNAMENT_STYLES,
+  CURATED_MOTTOS,
+  getRegion,
+  getHeritage,
+  getValue,
+  getShieldShape,
+  getDivision,
+  getOrdinary,
+  getMottoById,
+  getMottosForValues,
+} from '@/data/surveyOptions';
+
+export {
+  DEFAULT_SURVEY_ANSWERS,
+  DEFAULT_CREST_CONFIG,
+  EXAMPLE_CRESTS,
+  HERO_PRESETS,
+  getExampleCrestById,
+} from '@/data/examples';
+
+// Canting Arms (Sprekend Wapen)
+export {
+  detectCantingArms,
+  detectAllCantingMatches,
+  CANTING_RULE_COUNT,
+} from './canting';
+
+// Rule of Tincture & Heraldic Coach
+export {
+  checkTinctureContrast,
+  pickContrastingTincture,
   validateCoatOfArms,
-  getValidChargeColors,
-  getSuggestedFieldColors,
-  type ValidationResult,
+  autoFixContrast,
 } from './rules';
 
-// Blazon
+// Survey-to-Heraldry Synthesis & Variations
 export {
-  generateBlazon,
-  formatBlazonForDisplay,
-} from './blazon';
+  synthesizeFromSurvey,
+  generateHarmoniousVariation,
+  type SynthesisResult,
+} from './synthesizer';
 
-// Suggestions
+// Dutch Blazon & Symbolism Narrative
+export { generateBlazon, generateShortBlazon } from './blazon';
 export {
-  generateSuggestions,
-  generateIntegratedRecommendations,
-  generateShieldProposals,
-  getMottoById,
-  getValueById,
-  getAllValues,
-  getAllMottos,
-  type SuggestionInput,
-} from './suggestions';
+  generateSymbolismStory,
+  generateCrestReferenceId,
+} from './story';
+
+// URL State Codec
+export {
+  encodeCrestToParam,
+  decodeCrestFromParam,
+  buildShareUrl,
+} from './shareUrl';

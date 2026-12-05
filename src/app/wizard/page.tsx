@@ -1,21 +1,12 @@
-'use client';
+import type { Metadata } from "next";
+import { WizardShell } from "@/components/wizard";
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useDesignStore } from '@/store/designStore';
+export const metadata: Metadata = {
+  title: "Vragenlijst — Wapenatelier",
+  description:
+    "Ontwerp uw authentiek familiewapen in zes stappen met live voorvertoning, sprekend wapen herkenning en drie heraldische voorstellen.",
+};
 
 export default function WizardPage() {
-  const router = useRouter();
-  const currentStep = useDesignStore((state) => state.currentStep);
-
-  useEffect(() => {
-    // Redirect to the current step
-    router.replace(`/wizard/step-${currentStep}`);
-  }, [currentStep, router]);
-
-  return (
-    <div className="flex items-center justify-center min-h-[50vh]">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
-    </div>
-  );
+  return <WizardShell />;
 }

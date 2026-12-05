@@ -1,136 +1,169 @@
-import type { Blazon, CoatOfArmsConfig } from '@/types/heraldry';
-import { getColorById } from './colors';
-import { getElementById } from './elements';
+import { getCharge } from '@/data/charges';
+import { getDivision, getOrdinary } from '@/data/surveyOptions';
+import {
+  getPreferredContrastTincture,
+  getTincture,
+  getTinctureAdjective,
+  isColour,
+  isMetal,
+} from '@/data/tinctures';
+import type { CoatOfArmsConfig, TinctureId } from '@/types/heraldry';
 
-type Language = 'nl' | 'en' | 'fr';
+function resolveMantlingTinctures(config: CoatOfArmsConfig): {
+  colour: TinctureId;
+  metal: TinctureId;
+} {
+  const candidates: TinctureId[] = [
+    config.fieldColor,
+    config.chargeColor,
+    ...(config.secondaryFieldColor ? [config.secondaryFieldColor] : []),
+    ...(config.ordinaryColor ? [config.ordinaryColor] : []),
+  ];
 
-/**
- * Generates a heraldic blazon (formal description) in multiple languages
- */
-export function generateBlazon(config: CoatOfArmsConfig): Blazon {
-  return {
-    nl: generateBlazonNL(config),
-    en: generateBlazonEN(config),
-    fr: generateBlazonFR(config),
-  };
+  const colour =
+    candidates.find((t) => isColour(t)) ??
+    getPreferredContrastTincture(config.fieldColor);
+  const metal =
+    candidates.find((t) => isMetal(t)) ??
+    getPreferredContrastTincture(colour);
+
+  return { colour, metal };
 }
 
-function generateBlazonNL(config: CoatOfArmsConfig): string {
-  const parts: string[] = [];
-
-  // Field color
-  const fieldColor = getColorById(config.fieldColor);
-  if (fieldColor) {
-    parts.push(`In ${fieldColor.name.nl.toLowerCase()}`);
+function buildFieldPhrase(config: CoatOfArmsConfig): string {
+  const primary = getTincture(config.fieldColor).heraldicName;
+  if (config.division === 'plain' || !config.secondaryFieldColor) {
+    return `In ${primary}`;
   }
+  const secondary = getTincture(config.secondaryFieldColor).heraldicName;
+  const divisionInfo = getDivision(config.division);
+  return `${divisionInfo.blazonPrefix} ${primary} en ${secondary}`;
+}
 
-  // Main charge
-  const mainCharge = getElementById(config.mainCharge);
-  if (mainCharge) {
-    parts.push(`een ${mainCharge.name.nl.toLowerCase()} van zilver`);
-  }
+function buildChargesPhrase(config: CoatOfArmsConfig): string {
+  const main = getCharge(config.mainCharge);
+  const chargeTincture = getTincture(config.chargeColor).heraldicName;
+  const chief = config.chiefCharge ? getCharge(config.chiefCharge) : null;
+  const chiefTincture = getTincture(
+    config.chiefChargeColor ?? config.chargeColor
+  ).heraldicName;
 
-  // Chief elements (top of shield)
-  if (config.chiefElements && config.chiefElements.length > 0) {
-    const chiefParts = config.chiefElements.map(id => {
-      const element = getElementById(id);
-      return element ? element.name.nl.toLowerCase() : id;
-    });
+  const hasOrdinary = config.ordinary !== 'none';
+  const ordinary = hasOrdinary ? getOrdinary(config.ordinary) : null;
+  const ordinaryTincture = config.ordinaryColor
+    ? getTincture(config.ordinaryColor).heraldicName
+    : getTincture(getPreferredContrastTincture(config.fieldColor)).heraldicName;
 
-    if (chiefParts.length === 1) {
-      parts.push(`vergezeld in het schildhoofd van een ${chiefParts[0]} van goud`);
-    } else if (chiefParts.length === 2) {
-      parts.push(`vergezeld in het schildhoofd van twee ${chiefParts[0]}en van zilver, geknopt van goud, ter weerszijden van een ${chiefParts[1]} van goud`);
+  // Case A: Shield with Chief (Schildhoofd)
+  if (config.ordinary === 'chief' && ordinary) {
+    let mainPart = '';
+    if (config.chargeLayout === 'three-2-1') {
+      mainPart = `drie ${main.blazonPlural} van ${chargeTincture}, geplaatst twee en een`;
     } else {
-      parts.push(`vergezeld in het schildhoofd van ${chiefParts.join(', ')}`);
+      mainPart = `${main.blazonSingular} van ${chargeTincture}`;
     }
-  }
 
-  // Motto
-  if (config.motto) {
-    parts.push(`Wapenspreuk: "${config.motto}"`);
-  }
-
-  return parts.join('; ') + '.';
-}
-
-function generateBlazonEN(config: CoatOfArmsConfig): string {
-  const parts: string[] = [];
-
-  // Field color
-  const fieldColor = getColorById(config.fieldColor);
-  if (fieldColor) {
-    parts.push(fieldColor.name.en);
-  }
-
-  // Main charge
-  const mainCharge = getElementById(config.mainCharge);
-  if (mainCharge) {
-    parts.push(`a ${mainCharge.name.en.toLowerCase()} Argent`);
-  }
-
-  // Chief elements
-  if (config.chiefElements && config.chiefElements.length > 0) {
-    const chiefParts = config.chiefElements.map(id => {
-      const element = getElementById(id);
-      return element ? element.name.en.toLowerCase() : id;
-    });
-
-    if (chiefParts.length === 1) {
-      parts.push(`in chief a ${chiefParts[0]} Or`);
-    } else if (chiefParts.length === 2) {
-      parts.push(`in chief two ${chiefParts[0]}s Argent seeded Or, between them a ${chiefParts[1]} Or`);
+    if (
+      chief &&
+      (config.chargeLayout === 'with-ordinary' ||
+        config.chargeLayout === 'in-chief-two')
+    ) {
+      const chiefCount =
+        config.chargeLayout === 'with-ordinary' &&
+        config.shieldShape !== 'lozenge'
+          ? 'drie'
+          : 'twee';
+      return `${mainPart}, en een schildhoofd van ${ordinaryTincture} beladen met ${chiefCount} ${chief.blazonPlural} van ${chiefTincture}`;
     }
+
+    return `${mainPart}, en een schildhoofd van ${ordinaryTincture}`;
   }
 
-  // Motto
-  if (config.motto) {
-    parts.push(`Motto: "${config.motto}"`);
-  }
+  // Case B: Other ordinaries (fess, fess-wavy, pale, chevron, bend, cross)
+  if (hasOrdinary && ordinary) {
+    const ordPhrase = `${ordinary.blazonNoun} van ${ordinaryTincture}`;
 
-  return parts.join(', ') + '.';
-}
-
-function generateBlazonFR(config: CoatOfArmsConfig): string {
-  const parts: string[] = [];
-
-  // Field color
-  const fieldColor = getColorById(config.fieldColor);
-  if (fieldColor) {
-    parts.push(`D'${fieldColor.name.fr.toLowerCase()}`);
-  }
-
-  // Main charge
-  const mainCharge = getElementById(config.mainCharge);
-  if (mainCharge) {
-    parts.push(`à ${mainCharge.name.fr.toLowerCase()} d'argent`);
-  }
-
-  // Chief elements
-  if (config.chiefElements && config.chiefElements.length > 0) {
-    const chiefParts = config.chiefElements.map(id => {
-      const element = getElementById(id);
-      return element ? element.name.fr.toLowerCase() : id;
-    });
-
-    if (chiefParts.length === 1) {
-      parts.push(`accompagnée en chef d'une ${chiefParts[0]} d'or`);
-    } else if (chiefParts.length === 2) {
-      parts.push(`accompagnée en chef de deux ${chiefParts[0]}s d'argent, boutonnées d'or, accostant une ${chiefParts[1]} d'or`);
+    if (config.chargeLayout === 'with-ordinary') {
+      return `${ordPhrase}, beladen met drie ${main.blazonPlural} van ${chargeTincture}`;
     }
+
+    if (config.chargeLayout === 'three-2-1') {
+      return `${ordPhrase}, vergezeld van drie ${main.blazonPlural} van ${chargeTincture}, twee boven en een onder`;
+    }
+
+    if (config.chargeLayout === 'in-chief-two') {
+      const topCharge = chief ?? main;
+      const topTincture = chief ? chiefTincture : chargeTincture;
+      return `${ordPhrase}, vergezeld van ${main.blazonSingular} van ${chargeTincture} in de schildvoet en twee ${topCharge.blazonPlural} van ${topTincture} in het schildhoofd`;
+    }
+
+    return `${ordPhrase}, vergezeld van ${main.blazonSingular} van ${chargeTincture}`;
   }
 
-  // Motto
-  if (config.motto) {
-    parts.push(`Devise: "${config.motto}"`);
+  // Case C: No ordinary
+  if (config.chargeLayout === 'three-2-1') {
+    return `drie ${main.blazonPlural} van ${chargeTincture}, geplaatst twee en een`;
   }
 
-  return parts.join('; ') + '.';
+  if (config.chargeLayout === 'in-chief-two') {
+    const topCharge = chief ?? main;
+    const topTincture = chief ? chiefTincture : chargeTincture;
+    return `${main.blazonSingular} van ${chargeTincture}, in het schildhoofd vergezeld van twee ${topCharge.blazonPlural} van ${topTincture}`;
+  }
+
+  return `${main.blazonSingular} van ${chargeTincture}`;
 }
 
 /**
- * Formats a blazon for display with proper capitalization
+ * Generates an authentic, grammatically natural Dutch heraldic blazon (blazoenering)
+ * describing the shield field/division, ordinary, charges, helmet, mantling, crest, and motto.
  */
-export function formatBlazonForDisplay(blazon: string): string {
-  return blazon.charAt(0).toUpperCase() + blazon.slice(1);
+export function generateBlazon(config: CoatOfArmsConfig): string {
+  const fieldPhrase = buildFieldPhrase(config);
+  const chargesPhrase = buildChargesPhrase(config);
+
+  const shieldSentence =
+    config.division === 'plain'
+      ? `${fieldPhrase} ${chargesPhrase}.`
+      : `${fieldPhrase}, over alles heen ${chargesPhrase}.`;
+
+  const sentences: string[] = [shieldSentence];
+  const { colour, metal } = resolveMantlingTinctures(config);
+  const colourName = getTincture(colour).heraldicName;
+  const metalName = getTincture(metal).heraldicName;
+
+  if (config.ornaments === 'helmet' || config.ornaments === 'full') {
+    sentences.push(
+      `Op het schild een gesloten steekhelm van staal, met wrong en dekkleden van ${colourName}, gevoerd van ${metalName}.`
+    );
+  }
+
+  if (config.ornaments === 'full') {
+    const crestCharge = getCharge(config.crestCharge ?? config.mainCharge);
+    const crestTincture = getTincture(config.chargeColor).heraldicName;
+    sentences.push(
+      `Helmteken: ${crestCharge.blazonCrest} van ${crestTincture}.`
+    );
+  }
+
+  if (config.showMotto && config.motto.trim().length > 0) {
+    const cleanMotto = config.motto.trim().toUpperCase();
+    const letterAdj = getTinctureAdjective(metal);
+    sentences.push(
+      `Wapenspreuk: "${cleanMotto}" in ${letterAdj} letters op een lint van ${colourName}.`
+    );
+  }
+
+  return sentences.join(' ');
+}
+
+/**
+ * Generates a short 1-sentence shield-only blazon ideal for preview strips and gallery cards.
+ */
+export function generateShortBlazon(config: CoatOfArmsConfig): string {
+  const fieldPhrase = buildFieldPhrase(config);
+  const chargesPhrase = buildChargesPhrase(config);
+  return config.division === 'plain'
+    ? `${fieldPhrase} ${chargesPhrase}.`
+    : `${fieldPhrase}, over alles heen ${chargesPhrase}.`;
 }

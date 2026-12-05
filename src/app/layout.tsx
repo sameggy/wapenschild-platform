@@ -1,17 +1,46 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Cormorant_Garamond, Cinzel, Inter } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/shared/Header";
-import { Footer } from "@/components/shared/Footer";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+
+const cormorantGaramond = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 const inter = Inter({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Wapenschild - Ontwerp uw familiewapen",
-  description: "Creëer uw eigen familiewapen volgens de traditionele regels van de heraldiek. Ontdek de betekenis van uw familienaam en kies symbolen die uw waarden vertegenwoordigen.",
-  keywords: ["wapenschild", "familiewapen", "heraldiek", "coat of arms", "family crest"],
+  title: "Wapenatelier — Ontwerp uw authentiek familiewapen",
+  description:
+    "Ontwerp een authentiek familiewapen volgens de klassieke Vlaams-Nederlandse heraldiek. Met sprekend wapen, strikte kleurenregel, Nederlandse blazoenering en afdrukbare Wapenbrief.",
+  keywords: [
+    "wapenatelier",
+    "familiewapen",
+    "wapenschild",
+    "heraldiek",
+    "blazoenering",
+    "wapenbrief",
+    "sprekend wapen",
+    "Vlaamse heraldiek",
+    "Nederlandse heraldiek",
+  ],
 };
 
 export default function RootLayout({
@@ -21,12 +50,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="nl">
-      <body className={`${inter.className} antialiased min-h-screen flex flex-col`}>
-        <Header />
-        <main className="flex-1">
-          {children}
-        </main>
-        <Footer />
+      <body
+        className={`${inter.variable} ${cormorantGaramond.variable} ${cinzel.variable} flex min-h-screen flex-col bg-parchment font-sans text-ink antialiased selection:bg-burgundy/15 selection:text-burgundy`}
+      >
+        <SiteHeader />
+        <main className="flex-1">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );
