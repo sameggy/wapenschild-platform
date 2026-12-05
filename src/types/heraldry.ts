@@ -129,6 +129,7 @@ export interface SurveyAnswers {
 
   // Step 2: Waarden & verhaal
   values: ValueId[];
+  customValues?: string[];
   familyStory: string;
 
   // Step 3: Spreuk
@@ -207,6 +208,15 @@ export interface ValueOption {
   suggestedCharges: ChargeId[];
 }
 
+export interface SuggestedValueItem {
+  id: string;
+  label: string;
+  description: string;
+  mappedValueId: ValueId;
+  tincture: TinctureId;
+  reason?: string;
+}
+
 export interface ShieldShapeOption {
   id: ShieldShape;
   label: string;
@@ -257,6 +267,7 @@ export interface EtymologyAnalysis {
   suggestedOrdinary?: OrdinaryId;
   suggestedTincture?: TinctureId;
   confidence: 'exact' | 'root' | 'inferred';
+  locale?: 'nl' | 'en';
 }
 
 export interface MottoPillar {

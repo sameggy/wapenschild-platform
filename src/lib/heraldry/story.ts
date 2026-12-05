@@ -13,6 +13,7 @@ import type {
   DossierData,
   DossierElement,
   DossierSymbolDeepMeaning,
+  EtymologyAnalysis,
   SurveyAnswers,
   SymbolismItem,
   SymbolismStory,
@@ -21,8 +22,46 @@ import type {
 import { generateBlazon, generateShortBlazon, resolveRibbonMotto } from './blazon';
 import { detectCantingArms } from './canting';
 import { analyzePersonalContext } from './contextAnalyzer';
-import { analyzeSurnameEtymology } from './etymology';
+import { analyzeSurnameEtymology, normalizeSurname } from './etymology';
 import { resolveMottoPillars } from './mottoSynthesizer';
+
+export interface DossierOptions {
+  locale?: 'nl' | 'en';
+  aiEtymology?: EtymologyAnalysis | null;
+}
+
+function resolveDossierEtymology(
+  familyName: string,
+  locale: 'nl' | 'en',
+  aiEtymology?: EtymologyAnalysis | null
+): EtymologyAnalysis {
+  const local = analyzeSurnameEtymology(familyName, locale);
+  if (!aiEtymology) return local;
+  const aiNorm =
+    aiEtymology.normalized?.trim().toLowerCase() ||
+    normalizeSurname(aiEtymology.surname || '');
+  const matchesFamily = Boolean(aiNorm && aiNorm === local.normalized);
+  const matchesLocale =
+    !aiEtymology.locale || aiEtymology.locale === locale;
+  return matchesFamily && matchesLocale ? aiEtymology : local;
+}
+
+function getCleanCustomValues(answers?: Partial<SurveyAnswers>): string[] {
+  if (!Array.isArray(answers?.customValues)) return [];
+  const seen = new Set<string>();
+  const clean: string[] = [];
+  for (const raw of answers.customValues) {
+    if (typeof raw !== 'string') continue;
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      clean.push(trimmed);
+    }
+  }
+  return clean;
+}
 
 /**
  * Computes a deterministic 32-bit FNV-1a hash as a 4-char uppercase hex suffix.
@@ -143,15 +182,58 @@ function buildDeepSymbolParagraphs(
   role: 'main' | 'flanking' | 'center',
   familyName: string,
   etymology: ReturnType<typeof analyzeSurnameEtymology>,
-  answers?: Partial<SurveyAnswers>
+  answers?: Partial<SurveyAnswers>,
+  locale: 'nl' | 'en' = 'nl'
 ): string[] {
   const info = getCharge(chargeId);
   const tincture = getTincture(tinctureId);
   const place = answers?.originPlace?.trim();
   const craft = answers?.craftOrTradition?.trim();
   const story = answers?.familyStory?.trim();
+  const customValues = getCleanCustomValues(answers);
+  const isEn = locale === 'en';
 
   const paragraphs: string[] = [];
+
+  if (isEn) {
+    if (
+      role === 'main' &&
+      etymology.confidence !== 'inferred' &&
+      etymology.suggestedCharge === chargeId
+    ) {
+      paragraphs.push(
+        `As a canting central emblem in ${tincture.englishName.toLowerCase()}, this charge directly echoes the meaning of the surname ${familyName} ("${etymology.literalMeaning}").`
+      );
+    } else {
+      paragraphs.push(
+        `Rendered in ${tincture.englishName.toLowerCase()}, this classical heraldic figure brings timeless legibility and symbolic weight to the shield of ${familyName}.`
+      );
+    }
+
+    const contextPieces = [
+      place ? `ancestral ties to ${place}` : '',
+      craft ? `the family tradition of ${craft}` : '',
+      customValues.length > 0
+        ? `personal family values such as ${customValues.join(', ')}`
+        : '',
+    ].filter(Boolean);
+
+    if (contextPieces.length > 0) {
+      paragraphs.push(
+        `For the ${familyName} family, it weaves together ${contextPieces.join(' and ')} into an enduring mark meant to be passed down across generations.`
+      );
+    } else if (story) {
+      paragraphs.push(
+        `Shaped around your family story ("${story.slice(0, 140)}${story.length > 140 ? '…' : ''}"), it carries a personal layer beyond generic heraldic ornament.`
+      );
+    } else {
+      paragraphs.push(
+        `Balanced within the shield composition, it serves as the lasting visual signature of the ${familyName} lineage.`
+      );
+    }
+
+    return paragraphs;
+  }
 
   // Paragraph 1: Historical heraldic meaning & visual form
   if (role === 'main' && etymology.confidence !== 'inferred' && etymology.suggestedCharge === chargeId) {
@@ -172,27 +254,32 @@ function buildDeepSymbolParagraphs(
     );
   }
 
-  // Paragraph 2: Personal connection weaving in originPlace, craftOrTradition, and familyStory
+  const customSuffix =
+    customValues.length > 0
+      ? ` Ook de eigen familiewaarden (${customValues.join(', ')}) klinken hierin door.`
+      : '';
+
+  // Paragraph 2: Personal connection weaving in originPlace, craftOrTradition, customValues, and familyStory
   if (role === 'main') {
     if (place && craft) {
       paragraphs.push(
-        `Voor het geslacht ${familyName} verbindt dit centrale beeld de wortels in ${place} met de familietraditie van ${craft}. Zo blijft de visuele kern van het schild onlosmakelijk verbonden met zowel herkomst als roeping.`
+        `Voor het geslacht ${familyName} verbindt dit centrale beeld de wortels in ${place} met de familietraditie van ${craft}. Zo blijft de visuele kern van het schild onlosmakelijk verbonden met zowel herkomst als roeping.${customSuffix}`
       );
     } else if (place) {
       paragraphs.push(
-        `Voor de familie ${familyName} verankert dit centrale motief de band met ${place} in een blijvend herkenbaar familiewapen dat door generaties heen zijn kracht behoudt.`
+        `Voor de familie ${familyName} verankert dit centrale motief de band met ${place} in een blijvend herkenbaar familiewapen dat door generaties heen zijn kracht behoudt.${customSuffix}`
       );
     } else if (craft) {
       paragraphs.push(
-        `Binnen het familiewapen ${familyName} geeft ${info.article} ${info.name.toLowerCase()} een waardige heraldische vorm aan de traditie van ${craft}.`
+        `Binnen het familiewapen ${familyName} geeft ${info.article} ${info.name.toLowerCase()} een waardige heraldische vorm aan de traditie van ${craft}.${customSuffix}`
       );
     } else if (story) {
       paragraphs.push(
-        `In samenhang met het eigen familieverhaal ("${story.slice(0, 140)}${story.length > 140 ? '…' : ''}") draagt dit hoofdsymbool een persoonlijke laag die verder reikt dan algemene heraldische vorm.`
+        `In samenhang met het eigen familieverhaal ("${story.slice(0, 140)}${story.length > 140 ? '…' : ''}") draagt dit hoofdsymbool een persoonlijke laag die verder reikt dan algemene heraldische vorm.${customSuffix}`
       );
     } else {
       paragraphs.push(
-        `Geplaatst in het hart van het schild vormt ${info.article} ${info.name.toLowerCase()} het blijvende herkenningsteken van de familie ${familyName}.`
+        `Geplaatst in het hart van het schild vormt ${info.article} ${info.name.toLowerCase()} het blijvende herkenningsteken van de familie ${familyName}.${customSuffix}`
       );
     }
   } else if (role === 'flanking') {
@@ -242,12 +329,19 @@ function buildDeepSymbolParagraphs(
  */
 export function generateDossier(
   config: CoatOfArmsConfig,
-  answers?: Partial<SurveyAnswers>
+  answers?: Partial<SurveyAnswers>,
+  options?: DossierOptions
 ): DossierData {
-  const familyName = config.familyName.trim() || 'Uw Familie';
+  const locale = options?.locale ?? 'nl';
+  const familyName = config.familyName.trim() || (locale === 'en' ? 'Your Family' : 'Uw Familie');
   const referenceId = generateCrestReferenceId(config);
-  const etymology = analyzeSurnameEtymology(familyName);
+  const etymology = resolveDossierEtymology(
+    familyName,
+    locale,
+    options?.aiEtymology
+  );
   const context = analyzePersonalContext(answers ?? {});
+  const customValues = getCleanCustomValues(answers);
 
   const fieldTincture = getTincture(config.fieldColor);
   const secondaryTincture =
@@ -403,7 +497,8 @@ export function generateDossier(
   const resolvedMotto = resolveMottoPillars(
     config.motto,
     config.mottoLatin,
-    answers
+    answers,
+    locale
   );
 
   elements.push({
@@ -422,9 +517,10 @@ export function generateDossier(
   });
 
   // Color Meanings (each used tincture + 3 tailored virtue bullets)
-  const chosenValueLabels = (answers?.values ?? []).map(
-    (v) => getValue(v).label
-  );
+  const chosenValueLabels = [
+    ...(answers?.values ?? []).map((v) => getValue(v).label),
+    ...customValues,
+  ];
   const colorMeanings: DossierColorMeaning[] = collectUsedTincturesWithRoles(
     config
   ).map(({ tincture, role }) => {
@@ -481,7 +577,8 @@ export function generateDossier(
         role,
         familyName,
         etymology,
-        answers
+        answers,
+        locale
       ),
     });
   };
@@ -519,9 +616,13 @@ export function generateDossier(
 
   // Motto Philosophy
   const mottoIntro =
-    chosenValueLabels.length > 0
-      ? `De wapenspreuk verwoordt het kompas van de familie ${familyName} in drie dragende pijlers, verankerd in ${chosenValueLabels.map((l) => l.toLowerCase()).join(', ')}.`
-      : `De wapenspreuk vat het karakter en de levenshouding van het geslacht ${familyName} samen in drie tijdloze pijlers.`;
+    locale === 'en'
+      ? chosenValueLabels.length > 0
+        ? `The motto articulates the compass of the ${familyName} family in three enduring pillars, anchored in ${chosenValueLabels.map((l) => l.toLowerCase()).join(', ')}.`
+        : `The motto distils the character and guiding ethos of the ${familyName} lineage into three timeless pillars.`
+      : chosenValueLabels.length > 0
+        ? `De wapenspreuk verwoordt het kompas van de familie ${familyName} in drie dragende pijlers, verankerd in ${chosenValueLabels.map((l) => l.toLowerCase()).join(', ')}.`
+        : `De wapenspreuk vat het karakter en de levenshouding van het geslacht ${familyName} samen in drie tijdloze pijlers.`;
 
   return {
     familyName,
@@ -551,8 +652,10 @@ export function generateDossier(
  */
 export function generateSymbolismStory(
   config: CoatOfArmsConfig,
-  answers?: Partial<SurveyAnswers>
+  answers?: Partial<SurveyAnswers>,
+  options?: DossierOptions
 ): SymbolismStory {
+  const locale = options?.locale ?? 'nl';
   const familyName = config.familyName.trim() || 'Uw Familie';
   const referenceId = generateCrestReferenceId(config);
   const items: SymbolismItem[] = [];
@@ -572,8 +675,13 @@ export function generateSymbolismStory(
       : null;
   const divisionInfo = getDivision(config.division);
   const shapeInfo = getShieldShape(config.shieldShape);
-  const etymology = analyzeSurnameEtymology(familyName);
+  const etymology = resolveDossierEtymology(
+    familyName,
+    locale,
+    options?.aiEtymology
+  );
   const canting = detectCantingArms(familyName);
+  const customValues = getCleanCustomValues(answers);
 
   items.push({
     element: 'field',
@@ -678,11 +786,13 @@ export function generateSymbolismStory(
   const yearClause = config.foundedYear
     ? ` (traditie sinds ${config.foundedYear})`
     : '';
+  const allValueLabels = [
+    ...(answers?.values ?? []).map((v) => getValue(v).label.toLowerCase()),
+    ...customValues.map((v) => v.toLowerCase()),
+  ];
   const valuesClause =
-    answers?.values && answers.values.length > 0
-      ? ` De gekozen tincturen sluiten rechtstreeks aan bij de kernwaarden ${answers.values
-          .map((v) => getValue(v).label.toLowerCase())
-          .join(', ')}.`
+    allValueLabels.length > 0
+      ? ` De gekozen tincturen sluiten rechtstreeks aan bij de kernwaarden ${allValueLabels.join(', ')}.`
       : '';
 
   const p1 = `Het familiewapen van het geslacht ${familyName}${yearClause} is opgebouwd op ${shapeInfo.blazonLabel}${placeClause}. De achtergrond in ${fieldTincture.name.toLowerCase()}${

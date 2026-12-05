@@ -34,6 +34,11 @@ export function StepFamilyOrigin({
   const { locale, t } = useLocale();
   const aiEtymology = useDesignStore((s) => s.aiEtymology);
   const setAiEtymology = useDesignStore((s) => s.setAiEtymology);
+  const setAiLocale = useDesignStore((s) => s.setAiLocale);
+
+  useEffect(() => {
+    setAiLocale(locale);
+  }, [locale, setAiLocale]);
 
   const [aiMeta, setAiMeta] = useState<AiFetchMeta>({
     loading: false,
@@ -97,7 +102,7 @@ export function StepFamilyOrigin({
         if (controller.signal.aborted) return;
 
         if (data.analysis) {
-          setAiEtymology(data.analysis);
+          setAiEtymology(data.analysis, locale);
         }
         setAiMeta({
           loading: false,
@@ -170,7 +175,7 @@ export function StepFamilyOrigin({
       if (controller.signal.aborted) return;
 
       if (data.analysis) {
-        setAiEtymology(data.analysis);
+        setAiEtymology(data.analysis, locale);
       }
       setAiMeta({
         loading: false,
@@ -200,7 +205,7 @@ export function StepFamilyOrigin({
     localNormalized &&
       aiEtymology &&
       aiEtymology.normalized === localNormalized &&
-      (aiMeta.locale === null || aiMeta.locale === locale)
+      aiEtymology.locale === locale
   );
 
   const displayedEtymology =

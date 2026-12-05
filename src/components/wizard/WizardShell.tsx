@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useLocale } from "@/lib/i18n";
@@ -28,6 +28,11 @@ export function WizardShell() {
   const nextSurveyStep = useDesignStore((s) => s.nextSurveyStep);
   const prevSurveyStep = useDesignStore((s) => s.prevSurveyStep);
   const updateSurvey = useDesignStore((s) => s.updateSurvey);
+  const setAiLocale = useDesignStore((s) => s.setAiLocale);
+
+  useEffect(() => {
+    setAiLocale(locale);
+  }, [locale, setAiLocale]);
 
   const [hasNameError, setHasNameError] = useState(false);
   const nameInputRef = useRef<HTMLInputElement | null>(null);

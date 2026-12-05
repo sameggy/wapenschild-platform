@@ -33,7 +33,7 @@ export const VALUES: ValueOption[] = [
     description:
       'Koers houden in veranderende tijden, geduldig bouwen en trouw blijven aan wie men is.',
     tincture: 'azuur',
-    suggestedCharges: ['triple-mount', 'tower', 'oak'],
+    suggestedCharges: ['oak', 'tower', 'anchor'],
   },
   {
     id: 'wijsheid',
@@ -233,7 +233,7 @@ export const HERITAGES: HeritageOption[] = [
       'Moedige vernieuwers die buiten gebaande paden traden en nieuwe horizonten openden.',
     suggestedOrdinary: 'bend',
     suggestedDivision: 'per-bend',
-    suggestedCharges: ['star-8', 'ship', 'eagle', 'triple-mount'],
+    suggestedCharges: ['star-8', 'ship', 'eagle', 'oak'],
   },
   {
     id: 'gastvrijheid',

@@ -56,6 +56,7 @@ function mergeExcludedMottos(
 export function StepMotto({ answers, onUpdate }: StepMottoProps) {
   const { locale, t } = useLocale();
   const valuesKey = answers.values.join(",");
+  const customValuesKey = (answers.customValues ?? []).join(",");
 
   const contextAnswers = useMemo<Partial<SurveyAnswers>>(
     () => ({
@@ -64,6 +65,7 @@ export function StepMotto({ answers, onUpdate }: StepMottoProps) {
       craftOrTradition: answers.craftOrTradition,
       foundedYear: answers.foundedYear,
       values: answers.values,
+      customValues: answers.customValues,
       familyStory: answers.familyStory,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -73,11 +75,12 @@ export function StepMotto({ answers, onUpdate }: StepMottoProps) {
       answers.craftOrTradition,
       answers.foundedYear,
       valuesKey,
+      customValuesKey,
       answers.familyStory,
     ]
   );
 
-  const contextSignature = `${answers.familyName}|${answers.originPlace}|${answers.craftOrTradition}|${valuesKey}|${answers.familyStory}|${locale}`;
+  const contextSignature = `${answers.familyName}|${answers.originPlace}|${answers.craftOrTradition}|${valuesKey}|${customValuesKey}|${answers.familyStory}|${locale}`;
 
   // Instant 0ms local suggestions so there is never a blank state
   const initialLocalSuggestions = useMemo(

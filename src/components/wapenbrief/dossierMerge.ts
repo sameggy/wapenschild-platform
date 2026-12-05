@@ -33,22 +33,31 @@ export function buildMergedDossier({
   aiEtymology,
   aiDossierOverrides,
 }: BuildMergedDossierParams): DossierData {
-  const base = generateDossier(config, surveyAnswers);
-
   const normalizedCurrent = normalizeSurname(config.familyName);
   const matchingAiEtymology =
     aiEtymology &&
     normalizedCurrent &&
-    normalizeSurname(aiEtymology.surname) === normalizedCurrent
+    normalizeSurname(aiEtymology.surname) === normalizedCurrent &&
+    aiEtymology.locale === locale
       ? aiEtymology
       : null;
 
+  const base = generateDossier(config, surveyAnswers, {
+    locale,
+    aiEtymology: matchingAiEtymology,
+  });
+
+  const overrideEtymology =
+    aiDossierOverrides?.etymology &&
+    (!aiDossierOverrides.etymology.locale ||
+      aiDossierOverrides.etymology.locale === locale)
+      ? aiDossierOverrides.etymology
+      : null;
+
   const localizedEtymology: EtymologyAnalysis =
-    aiDossierOverrides?.etymology ??
+    overrideEtymology ??
     matchingAiEtymology ??
-    (locale === 'en'
-      ? analyzeSurnameEtymology(base.familyName, 'en')
-      : base.etymology);
+    analyzeSurnameEtymology(base.familyName, locale);
 
   // Merge symbolDeepMeanings safely (preserving structural charge/tincture/field metadata)
   const mergedSymbolMeanings =

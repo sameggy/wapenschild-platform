@@ -46,11 +46,16 @@ export function WapenbriefView() {
   const saveCurrentCrest = useDesignStore((s) => s.saveCurrentCrest);
 
   // Hybrid OpenRouter AI state from designStore
+  const setAiLocale = useDesignStore((s) => s.setAiLocale);
   const aiEtymology = useDesignStore((s) => s.aiEtymology);
   const aiDossierOverrides = useDesignStore((s) => s.aiDossierOverrides);
   const setAiDossierOverrides = useDesignStore((s) => s.setAiDossierOverrides);
   const aiIllustrationUrl = useDesignStore((s) => s.aiIllustrationUrl);
   const setAiIllustrationUrl = useDesignStore((s) => s.setAiIllustrationUrl);
+
+  useEffect(() => {
+    setAiLocale(locale);
+  }, [locale, setAiLocale]);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const appliedParamRef = useRef<string | null>(null);

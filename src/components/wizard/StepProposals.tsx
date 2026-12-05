@@ -1,52 +1,231 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, RefreshCw } from "lucide-react";
 import { CoatOfArmsSvg, SymbolMedallion } from "@/components/heraldry";
 import { analyzeSurnameEtymology, generateDossier } from "@/lib/heraldry";
 import { useLocale } from "@/lib/i18n";
 import { useDesignStore } from "@/store/designStore";
-import type { DossierData } from "@/types/heraldry";
+import type { CrestProposal, DossierData } from "@/types/heraldry";
+
+interface ComposeApiResponse {
+  proposals?: CrestProposal[];
+  source?: "openrouter" | "local";
+}
 
 interface DossierApiResponse {
   overrides?: Partial<DossierData> | null;
   source?: "openrouter" | "local";
 }
 
-const PROPOSAL_EN_LABELS: Record<
-  string,
-  { title: string; subtitle: string }
-> = {
-  voorstel: {
-    title: "Recommended Coat of Arms",
-    subtitle: "Rooted in your surname etymology and family virtues",
-  },
-  klassiek: {
-    title: "Classical & Restrained",
-    subtitle: "Timeless simplicity in two contrasting tinctures",
-  },
-  herautstuk: {
-    title: "Shield with Ordinary",
-    subtitle: "Classical geometric structure paired with your main charge",
-  },
-};
+interface ComposeMeta {
+  signature: string;
+  source: "openrouter" | "local";
+  seed: number;
+  regenerating: boolean;
+}
 
 export function StepProposals() {
   const router = useRouter();
   const { locale, t } = useLocale();
   const surveyAnswers = useDesignStore((s) => s.surveyAnswers);
   const proposals = useDesignStore((s) => s.proposals);
+  const aiProposals = useDesignStore((s) => s.aiProposals);
+  const aiLocale = useDesignStore((s) => s.aiLocale);
   const selectedProposalId = useDesignStore((s) => s.selectedProposalId);
   const applyProposal = useDesignStore((s) => s.applyProposal);
+  const setAiLocale = useDesignStore((s) => s.setAiLocale);
+  const setAiProposals = useDesignStore((s) => s.setAiProposals);
   const aiEtymology = useDesignStore((s) => s.aiEtymology);
   const aiDossierOverrides = useDesignStore((s) => s.aiDossierOverrides);
   const setAiDossierOverrides = useDesignStore((s) => s.setAiDossierOverrides);
 
+  const [composeMeta, setComposeMeta] = useState<ComposeMeta | null>(null);
   const [enrichmentMeta, setEnrichmentMeta] = useState<{
     key: string;
     source: "openrouter" | "local";
   } | null>(null);
+
+  const regenerateControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    setAiLocale(locale);
+  }, [locale, setAiLocale]);
+
+  const localSurveyEtymology = useMemo(() => {
+    const trimmed = surveyAnswers.familyName.trim();
+    if (!trimmed) return null;
+    return analyzeSurnameEtymology(trimmed, locale);
+  }, [surveyAnswers.familyName, locale]);
+
+  // Strict locale guard: only use aiEtymology when both surname and locale match
+  const matchingAiEtymology = useMemo(() => {
+    if (!aiEtymology || !localSurveyEtymology) return null;
+    const matchesFamily =
+      aiEtymology.normalized === localSurveyEtymology.normalized;
+    const matchesLocale = aiEtymology.locale === locale;
+    return matchesFamily && matchesLocale ? aiEtymology : null;
+  }, [aiEtymology, localSurveyEtymology, locale]);
+
+  const valuesKey = surveyAnswers.values.join(",");
+  const customValuesKey = (surveyAnswers.customValues ?? []).join(",");
+  const etymologyKey = matchingAiEtymology
+    ? `${matchingAiEtymology.normalized}:${matchingAiEtymology.literalMeaning}:${matchingAiEtymology.suggestedCharge}:${matchingAiEtymology.locale}`
+    : "";
+
+  const composeSignature = [
+    surveyAnswers.familyName.trim(),
+    surveyAnswers.originPlace.trim(),
+    surveyAnswers.craftOrTradition.trim(),
+    surveyAnswers.foundedYear.trim(),
+    valuesKey,
+    customValuesKey,
+    surveyAnswers.familyStory.trim(),
+    surveyAnswers.motto.trim(),
+    surveyAnswers.mottoLatin.trim(),
+    String(surveyAnswers.useLatinOnRibbon),
+    etymologyKey,
+    locale,
+  ].join("|");
+
+  const alreadyHasFreshAiProposals = Boolean(
+    aiProposals && aiProposals.length > 0 && aiLocale === locale
+  );
+
+  // Compose 3 bespoke, visually distinct coats of arms via POST /api/ai/compose
+  useEffect(() => {
+    if (alreadyHasFreshAiProposals) {
+      return;
+    }
+
+    const controller = new AbortController();
+    let active = true;
+
+    async function composeBespokeProposals() {
+      try {
+        const response = await fetch("/api/ai/compose", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            answers: surveyAnswers,
+            aiEtymology: matchingAiEtymology,
+            locale,
+          }),
+          signal: controller.signal,
+        });
+
+        if (!response.ok || !active || controller.signal.aborted) {
+          throw new Error("Compose request failed");
+        }
+
+        const data = (await response.json()) as ComposeApiResponse;
+        if (!active || controller.signal.aborted) return;
+
+        if (Array.isArray(data.proposals) && data.proposals.length > 0) {
+          setAiProposals(data.proposals, locale);
+        }
+
+        setComposeMeta({
+          signature: composeSignature,
+          source: data.source === "openrouter" ? "openrouter" : "local",
+          seed: 0,
+          regenerating: false,
+        });
+      } catch {
+        if (!active || controller.signal.aborted) return;
+        setComposeMeta({
+          signature: composeSignature,
+          source: "local",
+          seed: 0,
+          regenerating: false,
+        });
+      }
+    }
+
+    void composeBespokeProposals();
+
+    return () => {
+      active = false;
+      controller.abort();
+      regenerateControllerRef.current?.abort();
+    };
+  }, [
+    alreadyHasFreshAiProposals,
+    composeSignature,
+    locale,
+    matchingAiEtymology,
+    setAiProposals,
+    surveyAnswers,
+  ]);
+
+  const isInitialComposing =
+    !alreadyHasFreshAiProposals &&
+    composeMeta?.signature !== composeSignature;
+  const isRegenerating = Boolean(
+    composeMeta?.signature === composeSignature && composeMeta.regenerating
+  );
+  const isComposedByAi = Boolean(
+    (composeMeta?.signature === composeSignature &&
+      composeMeta.source === "openrouter") ||
+      alreadyHasFreshAiProposals
+  );
+
+  async function handleRegenerateProposals() {
+    if (isInitialComposing || isRegenerating) return;
+
+    regenerateControllerRef.current?.abort();
+    const controller = new AbortController();
+    regenerateControllerRef.current = controller;
+
+    const nextSeed = (composeMeta?.seed ?? 0) + 1;
+    setComposeMeta({
+      signature: composeSignature,
+      source: composeMeta?.source ?? "openrouter",
+      seed: nextSeed,
+      regenerating: true,
+    });
+
+    try {
+      const response = await fetch("/api/ai/compose", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          answers: surveyAnswers,
+          aiEtymology: matchingAiEtymology,
+          locale,
+          seed: nextSeed,
+        }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok || controller.signal.aborted) {
+        throw new Error("Regenerate failed");
+      }
+
+      const data = (await response.json()) as ComposeApiResponse;
+      if (controller.signal.aborted) return;
+
+      if (Array.isArray(data.proposals) && data.proposals.length > 0) {
+        setAiProposals(data.proposals, locale);
+        setAiDossierOverrides(null);
+      }
+
+      setComposeMeta({
+        signature: composeSignature,
+        source: data.source === "openrouter" ? "openrouter" : "local",
+        seed: nextSeed,
+        regenerating: false,
+      });
+    } catch {
+      if (controller.signal.aborted) return;
+      setComposeMeta((prev) =>
+        prev && prev.signature === composeSignature
+          ? { ...prev, regenerating: false }
+          : prev
+      );
+    }
+  }
 
   const activeProposal = useMemo(() => {
     return (
@@ -56,11 +235,6 @@ export function StepProposals() {
 
   const activeConfig = activeProposal?.config ?? null;
 
-  const baseDossier = useMemo(() => {
-    if (!activeConfig) return null;
-    return generateDossier(activeConfig, surveyAnswers);
-  }, [activeConfig, surveyAnswers]);
-
   const localEtymology = useMemo(() => {
     if (!activeConfig) return null;
     return analyzeSurnameEtymology(activeConfig.familyName, locale);
@@ -68,18 +242,32 @@ export function StepProposals() {
 
   const effectiveEtymology = useMemo(() => {
     if (!localEtymology) return null;
-    if (aiEtymology && aiEtymology.normalized === localEtymology.normalized) {
+    if (
+      aiEtymology &&
+      aiEtymology.normalized === localEtymology.normalized &&
+      aiEtymology.locale === locale
+    ) {
       return aiEtymology;
     }
     return localEtymology;
-  }, [aiEtymology, localEtymology]);
+  }, [aiEtymology, localEtymology, locale]);
 
-  const valuesKey = surveyAnswers.values.join(",");
+  const baseDossier = useMemo(() => {
+    if (!activeConfig) return null;
+    return generateDossier(activeConfig, surveyAnswers, {
+      locale,
+      aiEtymology: effectiveEtymology,
+    });
+  }, [activeConfig, surveyAnswers, locale, effectiveEtymology]);
+
   const dossierRequestKey = activeProposal
     ? [
         activeProposal.id,
         activeProposal.config.familyName,
+        activeProposal.config.shieldShape,
+        activeProposal.config.division,
         activeProposal.config.fieldColor,
+        activeProposal.config.secondaryFieldColor ?? "",
         activeProposal.config.ordinary,
         activeProposal.config.mainCharge,
         activeProposal.config.chargeLayout,
@@ -87,14 +275,22 @@ export function StepProposals() {
         surveyAnswers.originPlace,
         surveyAnswers.craftOrTradition,
         valuesKey,
+        customValuesKey,
         surveyAnswers.familyStory,
         locale,
       ].join("|")
     : "";
 
-  // Background Hybrid AI Dossier enrichment (abortable)
+  // Background Hybrid AI Dossier enrichment (runs once bespoke composition is ready)
   useEffect(() => {
-    if (!activeConfig || !dossierRequestKey) return;
+    if (
+      isInitialComposing ||
+      isRegenerating ||
+      !activeConfig ||
+      !dossierRequestKey
+    ) {
+      return;
+    }
 
     const controller = new AbortController();
     let active = true;
@@ -137,6 +333,8 @@ export function StepProposals() {
       controller.abort();
     };
   }, [
+    isInitialComposing,
+    isRegenerating,
     activeConfig,
     dossierRequestKey,
     locale,
@@ -149,12 +347,64 @@ export function StepProposals() {
 
   const dossier = useMemo<DossierData | null>(() => {
     if (!baseDossier) return null;
+    const overrideEtymology =
+      activeOverrides?.etymology &&
+      (!activeOverrides.etymology.locale ||
+        activeOverrides.etymology.locale === locale)
+        ? activeOverrides.etymology
+        : null;
+
     return {
       ...baseDossier,
       ...(activeOverrides ?? {}),
-      etymology: effectiveEtymology ?? baseDossier.etymology,
+      etymology:
+        overrideEtymology ?? effectiveEtymology ?? baseDossier.etymology,
     };
-  }, [baseDossier, activeOverrides, effectiveEtymology]);
+  }, [baseDossier, activeOverrides, effectiveEtymology, locale]);
+
+  // Dignified initial composition state while OpenRouter crafts 3 bespoke coats of arms
+  if (isInitialComposing) {
+    const familyLabel = surveyAnswers.familyName.trim();
+    const contextBits = [
+      familyLabel
+        ? `${locale === "en" ? "Family" : "Familie"} ${familyLabel}`
+        : null,
+      surveyAnswers.originPlace.trim() || null,
+      surveyAnswers.craftOrTradition.trim() || null,
+    ].filter(Boolean);
+
+    return (
+      <div
+        aria-live="polite"
+        className="mx-auto flex max-w-2xl flex-col items-center py-16 text-center sm:py-24"
+      >
+        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#264B96]/20 bg-[#EEF2FA]">
+          <RefreshCw
+            className="h-5 w-5 animate-spin text-[#264B96]"
+            aria-hidden="true"
+          />
+        </div>
+        <span className="editorial-eyebrow mt-6">
+          {t.wizard.proposal.revealEyebrow}
+        </span>
+        <h1 className="mt-4 font-serif text-3xl font-normal text-[#111827] sm:text-4xl">
+          {locale === "en"
+            ? "Composing your bespoke family coat of arms..."
+            : "Uw persoonlijk familiewapen wordt samengesteld..."}
+        </h1>
+        <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#4B5563]">
+          {locale === "en"
+            ? "Our heraldic master is crafting three distinct compositions rooted in your surname, origins, and chosen virtues — balancing tinctures, divisions, and symbols under classical European rules."
+            : "Onze wapenmeester stelt drie onderscheidende ontwerpen samen op basis van uw familienaam, herkomst en gekozen kernwaarden — volledig getoetst aan de klassieke Europese wapenleer."}
+        </p>
+        {contextBits.length > 0 && (
+          <p className="mt-5 text-xs font-medium uppercase tracking-[0.08em] text-[#6B7280]">
+            {contextBits.join(" · ")}
+          </p>
+        )}
+      </div>
+    );
+  }
 
   if (!activeProposal || !dossier) {
     return null;
@@ -167,9 +417,7 @@ export function StepProposals() {
 
   const familyPrefix = locale === "en" ? "Family" : "Familie";
   const introReasoning =
-    locale === "en"
-      ? t.wizard.proposal.revealSubtitle
-      : activeProposal.reasoning;
+    activeProposal.reasoning?.trim() || t.wizard.proposal.revealSubtitle;
 
   function handleViewDossier() {
     if (!activeProposal) return;
@@ -184,7 +432,11 @@ export function StepProposals() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div
+      className={`mx-auto max-w-5xl transition-opacity duration-200 ${
+        isRegenerating ? "opacity-65" : "opacity-100"
+      }`}
+    >
       {/* Main Confident Reveal */}
       <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
         {/* Left: Unframed Coat of Arms on Pure White */}
@@ -224,9 +476,16 @@ export function StepProposals() {
         {/* Right: Editorial Dossier Highlights */}
         <div className="min-w-0 space-y-8 lg:col-span-7">
           <div>
-            <span className="editorial-eyebrow">
-              {t.wizard.proposal.revealEyebrow}
-            </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="editorial-eyebrow">
+                {t.wizard.proposal.revealEyebrow}
+              </span>
+              {isComposedByAi && (
+                <span className="text-[10px] font-medium uppercase tracking-[0.08em] text-[#6B7280]">
+                  AI
+                </span>
+              )}
+            </div>
             <h1 className="mt-4 font-serif text-3xl font-normal text-[#111827] sm:text-4xl">
               {locale === "en"
                 ? `${t.wizard.proposal.revealTitle} ${dossier.familyName}`
@@ -358,16 +617,39 @@ export function StepProposals() {
         </div>
       </div>
 
-      {/* Calm Alternative Interpretations Strip */}
+      {/* Calm Alternative Interpretations Strip + New Compositions Refresh */}
       {proposals.length > 1 && (
         <section className="mt-14 border-t border-[#E5E7EB] pt-10">
-          <div className="min-w-0 max-w-xl">
-            <h2 className="font-serif text-2xl font-normal text-[#111827]">
-              {t.wizard.proposal.alternativesHeading}
-            </h2>
-            <p className="mt-1.5 text-sm text-[#4B5563]">
-              {t.wizard.proposal.alternativesSubtitle}
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0 max-w-xl">
+              <h2 className="font-serif text-2xl font-normal text-[#111827]">
+                {t.wizard.proposal.alternativesHeading}
+              </h2>
+              <p className="mt-1.5 text-sm text-[#4B5563]">
+                {t.wizard.proposal.alternativesSubtitle}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleRegenerateProposals}
+              disabled={isRegenerating}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-medium text-[#264B96] transition-colors hover:border-[#264B96]/40 hover:bg-[#F8F9FB] disabled:cursor-wait disabled:opacity-65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] focus-visible:ring-offset-1"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${isRegenerating ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
+              <span>
+                {isRegenerating
+                  ? locale === "en"
+                    ? "Composing..."
+                    : "Samenstellen..."
+                  : locale === "en"
+                    ? "New compositions"
+                    : "Nieuwe ontwerpen"}
+              </span>
+            </button>
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -381,14 +663,6 @@ export function StepProposals() {
                   : locale === "en"
                     ? `Alternative ${index}`
                     : `Alternatief ${index}`;
-
-              const enLabel = PROPOSAL_EN_LABELS[proposal.id];
-              const cardTitle =
-                locale === "en" && enLabel ? enLabel.title : proposal.title;
-              const cardSubtitle =
-                locale === "en" && enLabel
-                  ? enLabel.subtitle
-                  : proposal.subtitle;
 
               return (
                 <button
@@ -418,10 +692,10 @@ export function StepProposals() {
                       {tagLabel}
                     </span>
                     <p className="mt-0.5 text-sm font-medium text-[#111827]">
-                      {cardTitle}
+                      {proposal.title}
                     </p>
                     <p className="mt-0.5 text-xs leading-snug text-[#4B5563]">
-                      {cardSubtitle}
+                      {proposal.subtitle}
                     </p>
                   </div>
                 </button>

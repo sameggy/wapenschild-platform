@@ -108,6 +108,11 @@ export const CANONICAL_PRODUCT_IDS = [
 export const VALID_CHARGE_SET = new Set<string>(CANONICAL_CHARGE_IDS);
 export const VALID_TINCTURE_SET = new Set<string>(CANONICAL_TINCTURE_IDS);
 export const VALID_ORDINARY_SET = new Set<string>(CANONICAL_ORDINARY_IDS);
+export const VALID_DIVISION_SET = new Set<string>(CANONICAL_DIVISION_IDS);
+export const VALID_SHIELD_SHAPE_SET = new Set<string>(CANONICAL_SHIELD_SHAPES);
+export const VALID_CHARGE_LAYOUT_SET = new Set<string>(CANONICAL_CHARGE_LAYOUTS);
+export const VALID_ORNAMENT_STYLE_SET = new Set<string>(CANONICAL_ORNAMENT_STYLES);
+export const VALID_VALUE_SET = new Set<string>(CANONICAL_VALUE_IDS);
 
 export const LocaleSchema = z.enum(['nl', 'en']).default('nl');
 
@@ -143,10 +148,34 @@ export const PartialSurveyAnswersSchema = z
     craftOrTradition: z.string().max(240).optional(),
     foundedYear: z.string().max(16).optional(),
     values: z.array(z.enum(CANONICAL_VALUE_IDS)).max(6).optional(),
+    customValues: z.array(z.string().trim().min(1).max(60)).max(6).optional(),
     familyStory: z.string().max(1200).optional(),
     motto: z.string().max(160).optional(),
     mottoLatin: z.string().max(160).optional(),
     useLatinOnRibbon: z.boolean().optional(),
+  })
+  .passthrough();
+
+export const EtymologyPayloadSchema = z
+  .object({
+    surname: z.string().max(100).optional(),
+    normalized: z.string().max(100).optional(),
+    literalMeaning: z.string().max(160).optional(),
+    originNote: z.string().max(600).optional(),
+    parts: z
+      .array(
+        z.object({
+          morpheme: z.string().max(80),
+          meaning: z.string().max(160),
+        })
+      )
+      .max(6)
+      .optional(),
+    suggestedCharge: z.enum(CANONICAL_CHARGE_IDS).optional(),
+    suggestedOrdinary: z.enum(CANONICAL_ORDINARY_IDS).optional(),
+    suggestedTincture: z.enum(CANONICAL_TINCTURE_IDS).optional(),
+    confidence: z.enum(['exact', 'root', 'inferred']).optional(),
+    locale: z.enum(['nl', 'en']).optional(),
   })
   .passthrough();
 
@@ -177,6 +206,22 @@ export const IllustrateRequestSchema = z.object({
   config: CoatOfArmsConfigSchema,
   blazon: z.string().max(800).optional(),
   locale: z.enum(['nl', 'en']).optional().default('nl'),
+});
+
+export const ValuesRequestSchema = z.object({
+  familyName: z.string().trim().max(100).optional().default(''),
+  originPlace: z.string().trim().max(160).optional().default(''),
+  craftOrTradition: z.string().trim().max(240).optional().default(''),
+  etymology: EtymologyPayloadSchema.nullable().optional(),
+  locale: z.enum(['nl', 'en']).optional().default('nl'),
+  excludeLabels: z.array(z.string().max(80)).max(40).optional().default([]),
+});
+
+export const ComposeRequestSchema = z.object({
+  answers: PartialSurveyAnswersSchema.optional().default({}),
+  aiEtymology: EtymologyPayloadSchema.nullable().optional(),
+  locale: z.enum(['nl', 'en']).optional().default('nl'),
+  seed: z.number().int().min(0).max(1_000_000).optional(),
 });
 
 export const CheckoutRequestSchema = z.object({
@@ -250,6 +295,26 @@ export function isValidTinctureId(value: unknown): value is TinctureId {
 
 export function isValidOrdinaryId(value: unknown): value is OrdinaryId {
   return typeof value === 'string' && VALID_ORDINARY_SET.has(value);
+}
+
+export function isValidDivisionId(value: unknown): value is DivisionId {
+  return typeof value === 'string' && VALID_DIVISION_SET.has(value);
+}
+
+export function isValidShieldShape(value: unknown): value is ShieldShape {
+  return typeof value === 'string' && VALID_SHIELD_SHAPE_SET.has(value);
+}
+
+export function isValidChargeLayout(value: unknown): value is ChargeLayout {
+  return typeof value === 'string' && VALID_CHARGE_LAYOUT_SET.has(value);
+}
+
+export function isValidOrnamentStyle(value: unknown): value is OrnamentStyle {
+  return typeof value === 'string' && VALID_ORNAMENT_STYLE_SET.has(value);
+}
+
+export function isValidValueId(value: unknown): value is ValueId {
+  return typeof value === 'string' && VALID_VALUE_SET.has(value);
 }
 
 export function sanitizeMorphemes(raw: unknown): EtymologyMorpheme[] {

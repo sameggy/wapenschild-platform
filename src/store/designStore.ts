@@ -12,6 +12,7 @@ import { INTERVIEW_STEPS, type DesignStoreState } from '@/types/design';
 import type {
   CanvasTheme,
   CoatOfArmsConfig,
+  CrestProposal,
   DossierData,
   EtymologyAnalysis,
   RenderMode,
@@ -19,6 +20,7 @@ import type {
   SurveyAnswers,
   ValueId,
 } from '@/types/heraldry';
+import { normalizeSurname } from '@/lib/heraldry/etymology';
 
 const MAX_HISTORY = 30;
 const MAX_SAVED_CRESTS = 24;
@@ -66,6 +68,22 @@ function sanitizeSurveyAnswers(
     }
   }
 
+  const cleanCustomValues: string[] = [];
+  if (Array.isArray(raw.customValues)) {
+    const seenCustom = new Set<string>();
+    for (const entry of raw.customValues) {
+      if (typeof entry !== 'string') continue;
+      const trimmed = entry.trim().slice(0, 60);
+      if (!trimmed) continue;
+      const key = trimmed.toLowerCase();
+      if (!seenCustom.has(key)) {
+        seenCustom.add(key);
+        cleanCustomValues.push(trimmed);
+      }
+      if (cleanCustomValues.length >= 6) break;
+    }
+  }
+
   return {
     ...DEFAULT_SURVEY_ANSWERS,
     ...raw,
@@ -78,6 +96,7 @@ function sanitizeSurveyAnswers(
       migratedValues.length > 0
         ? migratedValues.slice(0, 3)
         : [...DEFAULT_SURVEY_ANSWERS.values],
+    customValues: cleanCustomValues,
     familyStory: typeof raw.familyStory === 'string' ? raw.familyStory : '',
     motto: typeof raw.motto === 'string' ? raw.motto : '',
     mottoLatin: typeof raw.mottoLatin === 'string' ? raw.mottoLatin : '',
@@ -126,11 +145,22 @@ export interface DesignStore extends DesignStoreState {
   setCanvasTheme: (theme: CanvasTheme) => void;
 
   // Hybrid OpenRouter AI state (ephemeral, non-persisted)
+  aiLocale: 'nl' | 'en' | null;
   aiEtymology: EtymologyAnalysis | null;
+  aiProposals: CrestProposal[] | null;
   aiDossierText: Partial<DossierData> | null;
   aiDossierOverrides: Partial<DossierData> | null;
   aiIllustrationUrl: string | null;
-  setAiEtymology: (etymology: EtymologyAnalysis | null) => void;
+  setAiLocale: (locale: 'nl' | 'en') => void;
+  setAiEtymology: (
+    etymology: EtymologyAnalysis | null,
+    locale?: 'nl' | 'en'
+  ) => void;
+  setAiProposals: (
+    proposals: CrestProposal[] | null,
+    locale?: 'nl' | 'en'
+  ) => void;
+  setProposals: (proposals: CrestProposal[]) => void;
   setAiDossierText: (overrides: Partial<DossierData> | null) => void;
   setAiDossierOverrides: (overrides: Partial<DossierData> | null) => void;
   setAiIllustrationUrl: (url: string | null) => void;
@@ -224,7 +254,9 @@ export const useDesignStore = create<DesignStore>()(
   persist(
     (set, get) => ({
       ...createInitialState(),
+      aiLocale: null,
       aiEtymology: null,
+      aiProposals: null,
       aiDossierText: null,
       aiDossierOverrides: null,
       aiIllustrationUrl: null,
@@ -243,7 +275,7 @@ export const useDesignStore = create<DesignStore>()(
         })),
 
       updateSurvey: (patch: Partial<SurveyAnswers>) => {
-        const prevAnswers = get().surveyAnswers;
+        const { surveyAnswers: prevAnswers, aiEtymology, aiLocale } = get();
         const nextAnswers = sanitizeSurveyAnswers({
           ...prevAnswers,
           ...patch,
@@ -251,12 +283,25 @@ export const useDesignStore = create<DesignStore>()(
         const familyChanged =
           prevAnswers.familyName.trim().toLowerCase() !==
           nextAnswers.familyName.trim().toLowerCase();
-        const synthesis = synthesizeFromSurvey(nextAnswers);
+        const effectiveLocale = aiLocale ?? undefined;
+        const usableEtymology =
+          !familyChanged &&
+          aiEtymology &&
+          (!aiEtymology.locale ||
+            !effectiveLocale ||
+            aiEtymology.locale === effectiveLocale)
+            ? aiEtymology
+            : null;
+        const synthesis = synthesizeFromSurvey(nextAnswers, {
+          aiEtymology: usableEtymology,
+          locale: effectiveLocale,
+        });
         set({
           surveyAnswers: nextAnswers,
           proposals: synthesis.proposals,
           config: synthesis.primary,
           selectedProposalId: synthesis.proposals[0]?.id ?? 'voorstel',
+          aiProposals: null,
           aiIllustrationUrl: null,
           ...(familyChanged
             ? {
@@ -434,6 +479,7 @@ export const useDesignStore = create<DesignStore>()(
             : get().surveyAnswers,
           hasCompletedSurvey: true,
           aiEtymology: null,
+          aiProposals: null,
           aiDossierText: null,
           aiDossierOverrides: null,
           aiIllustrationUrl: null,
@@ -479,6 +525,7 @@ export const useDesignStore = create<DesignStore>()(
           config: { ...presetConfig },
           hasCompletedSurvey: true,
           aiEtymology: null,
+          aiProposals: null,
           aiDossierText: null,
           aiDossierOverrides: null,
           aiIllustrationUrl: null,
@@ -505,6 +552,7 @@ export const useDesignStore = create<DesignStore>()(
           }),
           hasCompletedSurvey: true,
           aiEtymology: null,
+          aiProposals: null,
           aiDossierText: null,
           aiDossierOverrides: null,
           aiIllustrationUrl: null,
@@ -520,7 +568,88 @@ export const useDesignStore = create<DesignStore>()(
 
       setCanvasTheme: (theme: CanvasTheme) => set({ canvasTheme: theme }),
 
-      setAiEtymology: (etymology) => set({ aiEtymology: etymology }),
+      setAiLocale: (locale) => {
+        const { aiLocale, aiEtymology } = get();
+        if (aiLocale === locale) return;
+        const keepEtymology =
+          aiEtymology && aiEtymology.locale === locale ? aiEtymology : null;
+        set({
+          aiLocale: locale,
+          aiEtymology: keepEtymology,
+          aiProposals: null,
+          aiDossierText: null,
+          aiDossierOverrides: null,
+        });
+      },
+
+      setAiEtymology: (etymology, locale) => {
+        if (!etymology) {
+          set({ aiEtymology: null });
+          return;
+        }
+        const { surveyAnswers, aiLocale, aiProposals } = get();
+        const effectiveLocale = locale ?? etymology.locale ?? aiLocale ?? undefined;
+        const stamped: EtymologyAnalysis = effectiveLocale
+          ? { ...etymology, locale: effectiveLocale }
+          : { ...etymology };
+
+        const currentNorm = normalizeSurname(surveyAnswers.familyName);
+        const etyNorm =
+          stamped.normalized?.trim().toLowerCase() ||
+          normalizeSurname(stamped.surname || '');
+
+        if (currentNorm && etyNorm && currentNorm === etyNorm && !aiProposals) {
+          const synthesis = synthesizeFromSurvey(surveyAnswers, {
+            aiEtymology: stamped,
+            locale: effectiveLocale,
+          });
+          set({
+            aiEtymology: stamped,
+            ...(effectiveLocale ? { aiLocale: effectiveLocale } : {}),
+            proposals: synthesis.proposals,
+            config: synthesis.primary,
+            selectedProposalId: synthesis.proposals[0]?.id ?? 'voorstel',
+            aiIllustrationUrl: null,
+          });
+          return;
+        }
+
+        set({
+          aiEtymology: stamped,
+          ...(effectiveLocale ? { aiLocale: effectiveLocale } : {}),
+        });
+      },
+
+      setAiProposals: (proposals, locale) => {
+        if (!proposals || proposals.length === 0) {
+          set({ aiProposals: null });
+          return;
+        }
+        const { selectedProposalId } = get();
+        const selected =
+          proposals.find((p) => p.id === selectedProposalId) ?? proposals[0];
+        set({
+          aiProposals: proposals,
+          proposals,
+          selectedProposalId: selected.id,
+          config: { ...selected.config },
+          aiIllustrationUrl: null,
+          ...(locale ? { aiLocale: locale } : {}),
+        });
+      },
+
+      setProposals: (proposals) => {
+        if (!proposals || proposals.length === 0) return;
+        const { selectedProposalId } = get();
+        const selected =
+          proposals.find((p) => p.id === selectedProposalId) ?? proposals[0];
+        set({
+          proposals,
+          selectedProposalId: selected.id,
+          config: { ...selected.config },
+          aiIllustrationUrl: null,
+        });
+      },
 
       setAiDossierText: (overrides) =>
         set({ aiDossierText: overrides, aiDossierOverrides: overrides }),
@@ -535,6 +664,7 @@ export const useDesignStore = create<DesignStore>()(
         set({
           ...fresh,
           aiEtymology: null,
+          aiProposals: null,
           aiDossierText: null,
           aiDossierOverrides: null,
           aiIllustrationUrl: null,
