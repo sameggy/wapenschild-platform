@@ -232,6 +232,8 @@ export const CheckoutRequestSchema = z.object({
         variantLabel: z.string().trim().min(1).max(160),
         quantity: z.number().int().min(1).max(50),
         options: z.record(z.string(), z.string().max(80)).optional(),
+        config: CoatOfArmsConfigSchema.optional(),
+        svg: z.string().max(450_000).optional(),
       })
     )
     .min(1)
@@ -245,6 +247,7 @@ export const CheckoutRequestSchema = z.object({
     .optional()
     .or(z.literal('')),
   locale: z.enum(['nl', 'en']).optional().default('nl'),
+  shippingZone: z.enum(['BE', 'NL', 'EU']).optional(),
 });
 
 // =========================================================================

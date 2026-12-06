@@ -1,91 +1,29 @@
 import { NextResponse } from 'next/server';
-import {
-  CANONICAL_PRODUCT_PRICES_CENTS,
-  calculateShippingCents,
-  getProductById,
-  type ProductId,
-} from '@/data/products';
+import type { ShippingZone } from '@/data/products';
 import { CheckoutRequestSchema } from '@/lib/ai';
-import { encodeCrestToParam } from '@/lib/heraldry/shareUrl';
-import { generateCrestReferenceId } from '@/lib/heraldry/story';
+import { buildStoredOrder, fulfillmentSpecFor } from '@/lib/commerce/checkoutOrder';
+import { canPersistOrders, OrderStoreNotConfiguredError, saveOrder } from '@/lib/commerce/orderStore';
+import {
+  buildStripeCheckoutParams,
+  createStripeCheckoutSession,
+  resolvePaymentMethods,
+} from '@/lib/commerce/stripeSession';
+import { getSiteUrl } from '@/lib/siteUrl';
 import type { CoatOfArmsConfig } from '@/types/heraldry';
+import type { StoredOrder } from '@/lib/commerce/types';
 
-const DEFAULT_SITE_URL = 'https://armorial.vercel.app';
-const STRIPE_API_URL = 'https://api.stripe.com/v1/checkout/sessions';
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
-interface FulfillmentSpecRow {
-  productId: ProductId;
-  title: string;
-  variantLabel: string;
-  quantity: number;
-  partner: string;
-  fulfillmentType: string;
-  printSpec: string;
-  dimensions: string;
-  crestShareParam: string;
-  notes: string;
-}
-
-function buildPrintSpecForProduct(
-  productId: ProductId,
-  variantLabel: string,
-  locale: 'nl' | 'en'
-): { printSpec: string; dimensions: string; notes: string } {
-  switch (productId) {
-    case 'framed-poster': {
-      const isGallery = /50|gallery|galerie/i.test(variantLabel);
-      return {
-        printSpec:
-          locale === 'nl'
-            ? '300 DPI Giclée pigmentdruk op 310g Hahnemühle katoenpapier, verdiept passe-partout'
-            : '300 DPI Giclée pigment print on 310gsm Hahnemühle cotton rag, bevelled museum mat',
-        dimensions: isGallery ? '50 × 70 cm (Gallery)' : '30 × 42 cm (A3)',
-        notes: `Gelato / Printful museum framing · ${variantLabel}`,
-      };
-    }
-    case 'heritage-polo':
-      return {
-        printSpec:
-          locale === 'nl'
-            ? 'Hoogwaardig satijnsteek borstborduurwerk (6.500–9.000 steken), op maat gedigitaliseerd DST-bestand'
-            : 'High-density satin-stitch left-chest embroidery (6,500–9,000 stitches), custom digitized DST file',
-        dimensions: '5.5 × 6.5 cm left chest placement',
-        notes: `Printful precision embroidery · ${variantLabel}`,
-      };
-    case 'heritage-cap':
-      return {
-        printSpec:
-          locale === 'nl'
-            ? 'Gestabiliseerd 3D-vlakborduurwerk op geborstelde katoenen 6-panel twill'
-            : 'Stabilized flat crown embroidery on brushed cotton 6-panel twill',
-        dimensions: '5.0 × 5.5 cm centered front crown',
-        notes: `Printful precision embroidery · ${variantLabel}`,
-      };
-    case 'letterpress-stationery':
-      return {
-        printSpec:
-          locale === 'nl'
-            ? 'Drukklare vector-master (CMYK / kopergravure / goudzegel) op 350g Europees katoenpapier'
-            : 'Press-ready vector master (CMYK / copperplate / gold signet) on 350gsm European cotton stock',
-        dimensions: '50× A4 (210×297 mm) + 25× A6 cards + 50× C6 envelopes',
-        notes: `Armorial Paper Atelier · ${variantLabel}`,
-      };
-    case 'digital-dossier':
-      return {
-        printSpec:
-          locale === 'nl'
-            ? 'Master SVG vectoren (Volkleur, Goudzegel, Gravure), 4000px PNG, A4 Wapenbrief + 7-delig Dossier PDF'
-            : 'Master SVG vectors (Full Colour, Gold Signet, Engraving), 4000px PNG, A4 Certificate + 7-Section Dossier PDF',
-        dimensions: 'Vector SVG + 4000×4800 px PNG + A4 300 DPI PDF',
-        notes: 'Instant digital archive delivery',
-      };
-  }
-}
-
-function generateOrderId(referenceId: string): string {
-  const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
-  const shortRef = referenceId.replace(/[^A-Z0-9]/gi, '').slice(-6).toUpperCase();
-  return `ARM-${shortRef}-${suffix}`;
+function linePayload(order: StoredOrder) {
+  return order.items.map((item) => ({
+    productId: item.productId,
+    title: item.title,
+    variantLabel: item.variantLabel,
+    quantity: item.quantity,
+    unitPriceCents: item.unitPriceCents,
+    lineTotalCents: item.lineTotalCents,
+  }));
 }
 
 export async function POST(request: Request) {
@@ -93,221 +31,118 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json(
-      { error: 'Invalid JSON request body.' },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
   }
 
   const parsed = CheckoutRequestSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      {
-        error: 'Invalid checkout payload.',
-        details: parsed.error.flatten().fieldErrors,
-      },
+      { error: 'Invalid checkout payload.', details: parsed.error.flatten().fieldErrors },
       { status: 400 }
     );
   }
 
-  const { items, config, customerEmail, locale } = parsed.data;
-  const typedConfig = config as CoatOfArmsConfig;
-  const cleanEmail = customerEmail?.trim() || undefined;
-
-  // Strictly resolve canonical server-side prices — never trust client amounts
-  const validatedItems = items.map((item) => {
-    const product = getProductById(item.productId);
-    const canonicalUnitPrice = CANONICAL_PRODUCT_PRICES_CENTS[item.productId];
-    if (!product || typeof canonicalUnitPrice !== 'number') {
-      throw new Error(`Unknown productId: ${item.productId}`);
-    }
-    return {
+  const { items, config, customerEmail, locale, shippingZone } = parsed.data;
+  const zone: ShippingZone = shippingZone ?? 'BE';
+  const built = await buildStoredOrder({
+    items: items.map((item) => ({
       productId: item.productId,
-      title: product.title[locale],
       variantLabel: item.variantLabel,
       quantity: item.quantity,
-      unitPriceCents: canonicalUnitPrice,
-      lineTotalCents: canonicalUnitPrice * item.quantity,
-      partner: product.fulfillmentPartner,
-      fulfillmentType: product.fulfillmentType,
-    };
-  });
-
-  const subtotalCents = validatedItems.reduce(
-    (sum, item) => sum + item.lineTotalCents,
-    0
-  );
-  const shippingCents = calculateShippingCents(
-    validatedItems.map((i) => ({
-      productId: i.productId,
-      quantity: i.quantity,
+      options: item.options,
+      config: item.config as CoatOfArmsConfig | undefined,
+      svg: item.svg,
     })),
-    subtotalCents
-  );
-  const totalCents = subtotalCents + shippingCents;
-
-  const referenceId = generateCrestReferenceId(typedConfig);
-  const crestShareParam = encodeCrestToParam(typedConfig);
-  const orderId = generateOrderId(referenceId);
-  const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || DEFAULT_SITE_URL
-  ).replace(/\/+$/, '');
-
-  const fulfillmentRows: FulfillmentSpecRow[] = validatedItems.map((item) => {
-    const specs = buildPrintSpecForProduct(
-      item.productId,
-      item.variantLabel,
-      locale
-    );
-    return {
-      productId: item.productId,
-      title: item.title,
-      variantLabel: item.variantLabel,
-      quantity: item.quantity,
-      partner: item.partner,
-      fulfillmentType: item.fulfillmentType,
-      printSpec: specs.printSpec,
-      dimensions: specs.dimensions,
-      crestShareParam,
-      notes: specs.notes,
-    };
+    fallbackConfig: config as CoatOfArmsConfig,
+    customerEmail: customerEmail?.trim() || undefined,
+    locale,
+    shippingZone: zone,
   });
 
-  const fulfillmentSpec = {
-    orderId,
-    referenceId,
-    familyName: typedConfig.familyName.trim() || 'Armorial',
-    crestShareParam,
-    crestUrl: `${siteUrl}/result?w=${crestShareParam}`,
-    provider: 'Printful / Gelato / Armorial Atelier',
-    items: fulfillmentRows,
-  };
-
-  // If STRIPE_SECRET_KEY is configured, create a real Stripe Checkout Session
-  const stripeSecretKey = (process.env.STRIPE_SECRET_KEY ?? '').trim();
-  if (stripeSecretKey.length > 0) {
-    const form = new URLSearchParams();
-    form.set('mode', 'payment');
-    form.set(
-      'success_url',
-      `${siteUrl}/shop?checkout=success&order=${encodeURIComponent(orderId)}&session_id={CHECKOUT_SESSION_ID}`
-    );
-    form.set('cancel_url', `${siteUrl}/shop?checkout=cancelled`);
-    form.set('metadata[orderId]', orderId);
-    form.set('metadata[referenceId]', referenceId);
-    form.set(
-      'metadata[familyName]',
-      (typedConfig.familyName || 'Armorial').slice(0, 100)
-    );
-    form.set('metadata[crestShareParam]', crestShareParam.slice(0, 480));
-    if (cleanEmail) {
-      form.set('customer_email', cleanEmail);
-    }
-
-    validatedItems.forEach((item, index) => {
-      form.set(`line_items[${index}][price_data][currency]`, 'eur');
-      form.set(
-        `line_items[${index}][price_data][unit_amount]`,
-        String(item.unitPriceCents)
-      );
-      form.set(
-        `line_items[${index}][price_data][product_data][name]`,
-        `${item.title} — ${typedConfig.familyName || 'Armorial'}`
-      );
-      form.set(
-        `line_items[${index}][price_data][product_data][description]`,
-        item.variantLabel
-      );
-      form.set(`line_items[${index}][quantity]`, String(item.quantity));
-    });
-
-    if (shippingCents > 0) {
-      const shipIdx = validatedItems.length;
-      form.set(`line_items[${shipIdx}][price_data][currency]`, 'eur');
-      form.set(
-        `line_items[${shipIdx}][price_data][unit_amount]`,
-        String(shippingCents)
-      );
-      form.set(
-        `line_items[${shipIdx}][price_data][product_data][name]`,
-        locale === 'nl'
-          ? 'Verzekerde Europese verzending'
-          : 'Tracked European & International Shipping'
-      );
-      form.set(`line_items[${shipIdx}][quantity]`, '1');
-    }
-
-    try {
-      const stripeResponse = await fetch(STRIPE_API_URL, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${stripeSecretKey}`,
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: form.toString(),
-      });
-
-      const stripePayload = (await stripeResponse.json().catch(() => null)) as {
-        id?: string;
-        url?: string;
-        error?: { message?: string };
-      } | null;
-
-      if (stripeResponse.ok && stripePayload?.url) {
-        return NextResponse.json({
-          mode: 'stripe' as const,
-          checkoutUrl: stripePayload.url,
-          sessionId: stripePayload.id,
-          orderId,
-          currency: 'EUR' as const,
-          subtotalCents,
-          shippingCents,
-          totalCents,
-          items: validatedItems.map((i) => ({
-            productId: i.productId,
-            title: i.title,
-            variantLabel: i.variantLabel,
-            quantity: i.quantity,
-            unitPriceCents: i.unitPriceCents,
-            lineTotalCents: i.lineTotalCents,
-          })),
-          fulfillmentSpec,
-        });
-      }
-
-      return NextResponse.json(
-        {
-          error:
-            stripePayload?.error?.message ||
-            'Unable to initialize Stripe checkout session.',
-        },
-        { status: 502 }
-      );
-    } catch {
-      return NextResponse.json(
-        { error: 'Unable to reach Stripe checkout service.' },
-        { status: 502 }
-      );
-    }
+  if ('error' in built) {
+    return NextResponse.json({ error: built.error }, { status: 400 });
   }
 
-  // Graceful preview / fulfillment-spec order confirmation when STRIPE_SECRET_KEY is not configured
-  return NextResponse.json({
-    mode: 'preview' as const,
-    orderId,
-    currency: 'EUR' as const,
-    subtotalCents,
-    shippingCents,
-    totalCents,
-    customerEmail: cleanEmail,
-    items: validatedItems.map((i) => ({
-      productId: i.productId,
-      title: i.title,
-      variantLabel: i.variantLabel,
-      quantity: i.quantity,
-      unitPriceCents: i.unitPriceCents,
-      lineTotalCents: i.lineTotalCents,
+  const siteUrl = getSiteUrl();
+  const fulfillmentSpec = fulfillmentSpecFor(built, siteUrl);
+  const stripeSecretKey = (process.env.STRIPE_SECRET_KEY ?? '').trim();
+
+  if (!stripeSecretKey) {
+    return NextResponse.json({
+      mode: 'preview' as const,
+      orderId: built.id,
+      currency: 'EUR' as const,
+      subtotalCents: built.pricing.subtotalCents,
+      shippingCents: built.pricing.shippingCents,
+      totalCents: built.pricing.totalCents,
+      vatCents: built.pricing.vatCents,
+      pricesIncludeVat: built.pricing.pricesIncludeVat,
+      customerEmail: built.customerEmail,
+      items: linePayload(built),
+      fulfillmentSpec,
+    });
+  }
+
+  if (!canPersistOrders()) {
+    return NextResponse.json(
+      {
+        error:
+          locale === 'nl'
+            ? 'Betalingen zijn nog niet klaar: koppel Upstash Redis zodat elke bestelling bewaard blijft vóór de betaling.'
+            : 'Payments are not ready yet: connect Upstash Redis so every order is stored before payment.',
+      },
+      { status: 503 }
+    );
+  }
+
+  const physical = built.items.some((item) => item.fulfillmentType !== 'digital');
+  const form = buildStripeCheckoutParams({
+    orderId: built.id,
+    locale,
+    customerEmail: built.customerEmail,
+    lines: built.items.map((item) => ({
+      name: `${item.title} — ${item.design.config.familyName || 'Armorial'}`.slice(0, 250),
+      description: item.variantLabel,
+      unitAmountCents: item.unitPriceCents,
+      quantity: item.quantity,
     })),
-    fulfillmentSpec,
+    shippingCents: built.pricing.shippingCents,
+    shippingZone: physical ? zone : null,
+    physical,
+    successUrl: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+    cancelUrl: `${siteUrl}/checkout/cancel`,
+    paymentMethods: resolvePaymentMethods(),
   });
+
+  try {
+    await saveOrder(built, { addToIndex: true });
+    const session = await createStripeCheckoutSession(form, built.id);
+    built.stripeSessionId = session.id;
+    await saveOrder(built);
+    return NextResponse.json({
+      mode: 'stripe' as const,
+      checkoutUrl: session.url,
+      sessionId: session.id,
+      orderId: built.id,
+      currency: 'EUR' as const,
+      subtotalCents: built.pricing.subtotalCents,
+      shippingCents: built.pricing.shippingCents,
+      totalCents: built.pricing.totalCents,
+      vatCents: built.pricing.vatCents,
+      pricesIncludeVat: built.pricing.pricesIncludeVat,
+      items: linePayload(built),
+      fulfillmentSpec,
+    });
+  } catch (error) {
+    if (error instanceof OrderStoreNotConfiguredError) {
+      return NextResponse.json({ error: error.message }, { status: 503 });
+    }
+    const message =
+      error instanceof Error ? error.message : 'Unable to initialize Stripe checkout session.';
+    const unreachable = /fetch|network|reach/i.test(message);
+    return NextResponse.json(
+      { error: unreachable ? 'Unable to reach Stripe checkout service.' : message },
+      { status: 502 }
+    );
+  }
 }

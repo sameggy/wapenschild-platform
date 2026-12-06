@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -16,11 +16,14 @@ import {
 import { CoatOfArmsSvg } from '@/components/heraldry';
 import {
   FREE_SHIPPING_THRESHOLD_CENTS,
+  SHIPPING_ZONE_LABEL,
   calculateShippingCents,
   formatPriceEur,
   getProductById,
   type ProductId,
+  type ShippingZone,
 } from '@/data/products';
+import { serializeCoatOfArmsSvg } from '@/lib/export/exportCrest';
 import { useLocale } from '@/lib/i18n';
 import {
   selectCartCount,
@@ -105,12 +108,14 @@ export function CartDrawer() {
   const activeConfig = useDesignStore((s) => s.config);
 
   const [email, setEmail] = useState('');
+  const [shippingZone, setShippingZone] = useState<ShippingZone>('BE');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const crestSvgRefs = useRef(new Map<string, SVGSVGElement | null>());
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [confirmation, setConfirmation] =
     useState<PreviewCheckoutConfirmation | null>(null);
 
-  const shippingCents = calculateShippingCents(items, subtotalCents);
+  const shippingCents = calculateShippingCents(items, subtotalCents, shippingZone);
   const totalCents = subtotalCents + shippingCents;
   const remainingForFreeShipping = Math.max(
     0,
@@ -165,15 +170,29 @@ export function CartDrawer() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          items: items.map((item) => ({
-            productId: item.productId,
-            variantLabel: item.variantLabel,
-            quantity: item.quantity,
-            options: item.options,
-          })),
+          items: items.map((item) => {
+            const svgElement = crestSvgRefs.current.get(item.id);
+            let svg: string | undefined;
+            if (svgElement) {
+              try {
+                svg = serializeCoatOfArmsSvg(svgElement, item.crestSnapshot);
+              } catch {
+                svg = undefined;
+              }
+            }
+            return {
+              productId: item.productId,
+              variantLabel: item.variantLabel,
+              quantity: item.quantity,
+              options: item.options,
+              config: item.crestSnapshot,
+              svg,
+            };
+          }),
           config: primaryConfig,
           customerEmail: email.trim() || undefined,
           locale,
+          shippingZone: hasPhysicalItem ? shippingZone : undefined,
         }),
       });
 
@@ -254,6 +273,17 @@ export function CartDrawer() {
 
       {/* Slide-over Studio Drawer */}
       <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-zinc-200/80 bg-white shadow-2xl">
+        <div className="pointer-events-none absolute h-0 w-0 overflow-hidden" aria-hidden="true">
+          {items.map((item) => (
+            <CoatOfArmsSvg
+              key={item.id}
+              config={item.crestSnapshot}
+              ref={(node) => {
+                crestSvgRefs.current.set(item.id, node);
+              }}
+            />
+          ))}
+        </div>
         {/* Drawer Header */}
         <div className="flex items-center justify-between border-b border-zinc-200/75 px-6 py-5">
           <div>
@@ -573,7 +603,31 @@ export function CartDrawer() {
                     {formatPriceEur(totalCents, locale)}
                   </span>
                 </div>
+                <p className="text-[11px] text-zinc-400">{t.shop.cart.vatIncluded}</p>
               </div>
+
+              {hasPhysicalItem && (
+                <div className="mt-4">
+                  <label
+                    htmlFor="armorial-shipping-zone"
+                    className="block text-xs font-medium text-zinc-600"
+                  >
+                    {t.shop.cart.shippingZoneLabel}
+                  </label>
+                  <select
+                    id="armorial-shipping-zone"
+                    value={shippingZone}
+                    onChange={(event) => setShippingZone(event.target.value as ShippingZone)}
+                    className="mt-1.5 h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-950 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 focus:outline-none"
+                  >
+                    {(Object.keys(SHIPPING_ZONE_LABEL) as ShippingZone[]).map((zone) => (
+                      <option key={zone} value={zone}>
+                        {SHIPPING_ZONE_LABEL[zone][locale]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div className="mt-4">
                 <label
@@ -589,9 +643,17 @@ export function CartDrawer() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t.shop.cart.emailPlaceholder}
                   autoComplete="email"
+                  required
                   className="mt-1.5 h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 focus:outline-none"
                 />
               </div>
+
+              <p className="mt-3 text-[11px] leading-relaxed text-zinc-400">
+                {t.shop.cart.personalisedNote}{' '}
+                <Link href="/juridisch/herroeping" className="underline hover:text-zinc-700">
+                  {t.footer.legalLinks.withdrawal}
+                </Link>
+              </p>
 
               {errorMessage && (
                 <p

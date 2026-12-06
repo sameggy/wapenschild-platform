@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CartDrawer } from "@/components/shop/CartDrawer";
+import { getSiteUrl } from "@/lib/siteUrl";
 
 const newsreader = Newsreader({
   subsets: ["latin"],
@@ -20,18 +21,8 @@ const inter = Inter({
   display: "swap",
 });
 
-function resolveSiteUrl(): URL {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (!raw) return new URL("https://armorial.vercel.app");
-  try {
-    return new URL(raw.startsWith("http") ? raw : `https://${raw}`);
-  } catch {
-    return new URL("https://armorial.vercel.app");
-  }
-}
-
 export const metadata: Metadata = {
-  metadataBase: resolveSiteUrl(),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: "Armorial — Bespoke Family Heraldry & Coats of Arms",
     template: "%s — Armorial",
