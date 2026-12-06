@@ -95,19 +95,23 @@ export function StudioWorkspace() {
   const fallbackFamily = locale === 'en' ? 'Your Family' : 'Uw Familie';
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#FAFAFA] pb-16 pt-5 sm:pt-6">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Compact Figma/Linear-Style Studio Top Bar */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200/80 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+    <div className="min-h-[calc(100vh-4rem)] bg-[#F6F5F1] pb-16 pt-5 text-[#161613] sm:pt-6">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-7">
+        {/* Sharp 0px Gallery-Atelier Studio Top Bar */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-none border border-[#D6D3CB] bg-[#FFFFFF] px-4 py-3.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
-            <h1 className="truncate text-base font-semibold tracking-[-0.025em] text-zinc-950 sm:text-lg">
+            <span
+              aria-hidden="true"
+              className="inline-block h-1.5 w-1.5 shrink-0 rotate-45 bg-[#B5362B]"
+            />
+            <h1 className="truncate font-serif text-[22px] font-normal leading-tight tracking-[-0.025em] text-[#161613] sm:text-[26px]">
               {t.studio.title}
             </h1>
             <span
-              className="hidden h-4 w-px bg-zinc-200 sm:inline-block"
+              className="hidden h-4 w-px bg-[#D6D3CB] sm:inline-block"
               aria-hidden="true"
             />
-            <p className="hidden truncate text-xs text-zinc-500 md:block">
+            <p className="hidden truncate text-[12px] text-[#76746E] md:block">
               {locale === 'en'
                 ? 'Live vector heraldry with rule-of-tincture verification'
                 : 'Live vectorheraldiek met directe kleurregel-controle'}
@@ -120,16 +124,16 @@ export function StudioWorkspace() {
               variant="outline"
               size="sm"
               onClick={handleCopyStudioLink}
-              className="h-8 rounded-lg border-zinc-200 bg-white text-xs font-medium text-zinc-800 hover:border-zinc-300 hover:bg-zinc-50"
+              className="h-8 rounded-none border-[#D6D3CB] bg-[#FFFFFF] text-[12px] font-normal text-[#161613] hover:border-[#161613] hover:bg-[#EEEDE8]"
             >
               {linkCopied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-700" />
+                  <Check className="h-3.5 w-3.5 text-emerald-800" />
                   {t.studio.toolbar.copied}
                 </>
               ) : (
                 <>
-                  <Share2 className="h-3.5 w-3.5 text-zinc-500" />
+                  <Share2 className="h-3.5 w-3.5 text-[#76746E]" />
                   {t.studio.toolbar.share}
                 </>
               )}
@@ -139,10 +143,10 @@ export function StudioWorkspace() {
               asChild
               variant="outline"
               size="sm"
-              className="h-8 rounded-lg border-zinc-200 bg-white text-xs font-medium text-zinc-800 hover:border-zinc-300 hover:bg-zinc-50"
+              className="h-8 rounded-none border-[#D6D3CB] bg-[#FFFFFF] text-[12px] font-normal text-[#161613] hover:border-[#161613] hover:bg-[#EEEDE8]"
             >
               <Link href="/shop">
-                <ShoppingBag className="h-3.5 w-3.5 text-zinc-500" />
+                <ShoppingBag className="h-3.5 w-3.5 text-[#76746E]" />
                 {t.studio.toolbar.orderObjects}
               </Link>
             </Button>
@@ -151,10 +155,10 @@ export function StudioWorkspace() {
               asChild
               variant="outline"
               size="sm"
-              className="h-8 rounded-lg border-zinc-200 bg-white text-xs font-medium text-zinc-800 hover:border-zinc-300 hover:bg-zinc-50"
+              className="h-8 rounded-none border-[#D6D3CB] bg-[#FFFFFF] text-[12px] font-normal text-[#161613] hover:border-[#161613] hover:bg-[#EEEDE8]"
             >
               <Link href="/wizard">
-                <Compass className="h-3.5 w-3.5 text-zinc-500" />
+                <Compass className="h-3.5 w-3.5 text-[#76746E]" />
                 {locale === 'en' ? 'Interview' : 'Vragenlijst'}
               </Link>
             </Button>
@@ -163,14 +167,14 @@ export function StudioWorkspace() {
 
         {/* Shared URL restoration confirmation banner */}
         {sharedLoadedBanner && (
-          <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs text-zinc-800 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="mb-5 flex items-center justify-between gap-3 rounded-none border border-[#D6D3CB] bg-[#EEEDE8] px-4 py-2.5 text-[12px] text-[#161613]">
             <div className="flex min-w-0 items-center gap-2">
-              <Link2 className="h-4 w-4 shrink-0 text-[#264B96]" />
+              <Link2 className="h-3.5 w-3.5 shrink-0 text-[#161613]" />
               <span className="leading-relaxed">
                 {locale === 'en' ? (
                   <>
                     Shared coat of arms for{' '}
-                    <strong className="font-semibold text-zinc-950">
+                    <strong className="font-normal underline underline-offset-2 text-[#161613]">
                       {config.familyName.trim() || fallbackFamily}
                     </strong>{' '}
                     loaded. Refine any detail below or open the Armorial Dossier.
@@ -178,7 +182,7 @@ export function StudioWorkspace() {
                 ) : (
                   <>
                     Gedeeld familiewapen van{' '}
-                    <strong className="font-semibold text-zinc-950">
+                    <strong className="font-normal underline underline-offset-2 text-[#161613]">
                       {config.familyName.trim() || fallbackFamily}
                     </strong>{' '}
                     geladen. Pas elk detail direct aan of open het Wapendossier.
@@ -190,7 +194,7 @@ export function StudioWorkspace() {
               type="button"
               onClick={() => setBannerDismissed(true)}
               aria-label={locale === 'en' ? 'Dismiss notice' : 'Sluit melding'}
-              className="shrink-0 cursor-pointer rounded-md p-1 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-950"
+              className="shrink-0 cursor-pointer rounded-none p-1 text-[#76746E] transition-colors hover:bg-[#FFFFFF] hover:text-[#161613]"
             >
               <X className="h-3.5 w-3.5" />
             </button>

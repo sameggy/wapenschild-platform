@@ -40,6 +40,8 @@ export function ProductCard({
     product.id === 'framed-poster' && Boolean(illustratedImageUrl);
   const showIllustrated = supportsIllustration && !preferVectorPoster;
 
+  const categoryLabel = t.shop.categories[product.category];
+
   const handleOptionChange = (groupKey: string, choiceId: string) => {
     setSelectedOptions((prev) => ({ ...prev, [groupKey]: choiceId }));
   };
@@ -86,19 +88,19 @@ export function ProductCard({
     <article
       id={product.id}
       className={cn(
-        'scroll-mt-24 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white transition-shadow duration-300 hover:shadow-[0_12px_32px_-16px_rgba(9,9,11,0.12)]',
+        'group scroll-mt-24 overflow-hidden rounded-none border border-[#D6D3CB] bg-[#FFFFFF] transition-colors duration-200 hover:border-[#777777]',
         featuredWide
           ? 'grid grid-cols-1 lg:col-span-2 lg:grid-cols-12'
           : 'flex flex-col'
       )}
     >
-      {/* Photography-First Studio Stage */}
+      {/* Photography-First Archival Gallery Plate */}
       <div
         className={cn(
-          'relative overflow-hidden bg-[#F5F6F8]',
+          'relative overflow-hidden bg-[#EEEDE8]',
           featuredWide
-            ? 'border-b border-zinc-200/75 lg:col-span-7 lg:border-r lg:border-b-0'
-            : 'border-b border-zinc-200/75'
+            ? 'flex items-center justify-center border-b border-[#D6D3CB] lg:col-span-7 lg:border-r lg:border-b-0'
+            : 'flex aspect-[4/3] items-center justify-center border-b border-[#D6D3CB]'
         )}
       >
         <ProductMockup
@@ -108,20 +110,20 @@ export function ProductCard({
           frameOption={selectedOptions.frame}
           finishOption={selectedOptions.finish}
           illustratedImageUrl={showIllustrated ? illustratedImageUrl : null}
-          className="h-full"
+          className="h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         />
 
         {supportsIllustration && (
-          <div className="absolute right-3.5 bottom-3.5 z-10 inline-flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/90 p-1 shadow-sm backdrop-blur-md">
+          <div className="absolute right-3.5 bottom-3.5 z-10 inline-flex items-center border border-[#D6D3CB] bg-[#F6F5F1]/95 p-0.5 backdrop-blur-sm">
             <button
               type="button"
               onClick={() => setPreferVectorPoster(false)}
               aria-pressed={showIllustrated}
               className={cn(
-                'rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors',
+                'rounded-none px-2.5 py-1 text-[11px] font-normal transition-colors',
                 showIllustrated
-                  ? 'bg-[#09090B] text-white'
-                  : 'text-zinc-600 hover:text-zinc-950'
+                  ? 'bg-[#161613] text-white'
+                  : 'text-[#76746E] hover:text-[#161613]'
               )}
             >
               {locale === 'nl' ? 'Geïllustreerd' : 'Illustrated'}
@@ -131,40 +133,50 @@ export function ProductCard({
               onClick={() => setPreferVectorPoster(true)}
               aria-pressed={!showIllustrated}
               className={cn(
-                'rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors',
+                'rounded-none px-2.5 py-1 text-[11px] font-normal transition-colors',
                 !showIllustrated
-                  ? 'bg-[#09090B] text-white'
-                  : 'text-zinc-600 hover:text-zinc-950'
+                  ? 'bg-[#161613] text-white'
+                  : 'text-[#76746E] hover:text-[#161613]'
               )}
             >
-              {locale === 'nl' ? 'Vector' : 'Vector'}
+              Vector
             </button>
           </div>
         )}
       </div>
 
-      {/* Clean Modern SaaS Product Details & Variant Controls */}
+      {/* Editorial Product Details & Variant Controls */}
       <div
         className={cn(
           'flex min-w-0 flex-1 flex-col p-6 md:p-7',
           featuredWide && 'lg:col-span-5 lg:p-8'
         )}
       >
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-xl font-semibold tracking-[-0.02em] text-zinc-950">
-            {product.title[locale]}
-          </h2>
-          <span className="shrink-0 text-base font-medium tabular-nums text-zinc-950">
+        <div className="flex items-center justify-between gap-2 text-[11px] tracking-[0.08em] text-[#76746E] uppercase">
+          <span className="inline-flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="inline-block h-1.5 w-1.5 rotate-45 bg-[#B5362B]"
+            />
+            {categoryLabel}
+          </span>
+          <span className="font-sans text-[13px] tracking-normal text-[#161613] tabular-nums normal-case">
             {formatPriceEur(product.priceCents, locale)}
           </span>
         </div>
 
-        <p className="mt-2 text-sm leading-relaxed text-zinc-500">
+        <h2 className="mt-2 font-serif text-[26px] font-normal leading-[1.15] tracking-[-0.025em] text-[#161613]">
+          {product.title[locale]}
+        </h2>
+
+        <div className="mt-3.5 h-px w-full bg-[#777777] transition-colors duration-200 group-hover:bg-[#161613]" />
+
+        <p className="mt-3.5 font-sans text-[13px] leading-[20px] text-[#76746E]">
           {product.description[locale]}
         </p>
 
         {/* Interactive Option Groups */}
-        <div className="mt-6 space-y-5 border-t border-zinc-100 pt-5">
+        <div className="mt-6 space-y-5 border-t border-[#D6D3CB] pt-5">
           {product.optionGroups.map((group) => {
             const selectedId =
               selectedOptions[group.key] ?? group.defaultChoiceId;
@@ -176,18 +188,18 @@ export function ProductCard({
             return (
               <div key={group.key}>
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-xs font-medium text-zinc-500">
+                  <span className="text-[11px] tracking-[0.06em] text-[#76746E] uppercase">
                     {group.label[locale]}
                   </span>
                   {activeChoice && (
-                    <span className="text-xs font-medium text-zinc-900">
+                    <span className="text-[12px] text-[#161613]">
                       {activeChoice.label[locale]}
                     </span>
                   )}
                 </div>
 
                 {isSwatchGroup ? (
-                  <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
                     {group.choices.map((choice) => {
                       const isSelected = choice.id === selectedId;
                       return (
@@ -197,14 +209,14 @@ export function ProductCard({
                           onClick={() => handleOptionChange(group.key, choice.id)}
                           aria-pressed={isSelected}
                           className={cn(
-                            'inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-all',
+                            'inline-flex items-center gap-2 rounded-none border px-2.5 py-1.5 text-[12px] transition-colors',
                             isSelected
-                              ? 'border-zinc-900 bg-zinc-50 font-medium text-zinc-950'
-                              : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-950'
+                              ? 'border-[#161613] bg-[#EEEDE8] text-[#161613]'
+                              : 'border-[#D6D3CB] bg-[#FFFFFF] text-[#76746E] hover:border-[#777777] hover:text-[#161613]'
                           )}
                         >
                           <span
-                            className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/15"
+                            className="h-3 w-3 shrink-0 rounded-full border border-black/20"
                             style={{ backgroundColor: choice.hex }}
                           />
                           <span>{choice.label[locale]}</span>
@@ -223,10 +235,10 @@ export function ProductCard({
                           onClick={() => handleOptionChange(group.key, choice.id)}
                           aria-pressed={isSelected}
                           className={cn(
-                            'rounded-lg border px-3 py-1.5 text-xs transition-all',
+                            'rounded-none border px-3 py-1.5 text-[12px] transition-colors',
                             isSelected
-                              ? 'border-zinc-900 bg-[#09090B] font-medium text-white'
-                              : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-950'
+                              ? 'border-[#161613] bg-[#161613] text-white'
+                              : 'border-[#D6D3CB] bg-[#FFFFFF] text-[#76746E] hover:border-[#777777] hover:text-[#161613]'
                           )}
                         >
                           {choice.label[locale]}
@@ -241,21 +253,21 @@ export function ProductCard({
         </div>
 
         {/* Minimal Specifications */}
-        <dl className="mt-6 space-y-2 border-t border-zinc-100 pt-4 text-xs">
+        <dl className="mt-6 space-y-2 border-t border-[#D6D3CB] pt-4 text-[12px]">
           {product.specs.map((spec, idx) => (
             <div
               key={idx}
               className="flex items-baseline justify-between gap-4"
             >
-              <dt className="text-zinc-500">{spec.label[locale]}</dt>
-              <dd className="text-right font-medium text-zinc-800">
+              <dt className="text-[#76746E]">{spec.label[locale]}</dt>
+              <dd className="text-right text-[#161613]">
                 {spec.value[locale]}
               </dd>
             </div>
           ))}
           <div className="flex items-baseline justify-between gap-4">
-            <dt className="text-zinc-500">{t.shop.product.fulfillmentLabel}</dt>
-            <dd className="text-right font-medium text-zinc-800">
+            <dt className="text-[#76746E]">{t.shop.product.fulfillmentLabel}</dt>
+            <dd className="text-right text-[#161613]">
               {product.productionDays[locale]}
             </dd>
           </div>
@@ -267,20 +279,20 @@ export function ProductCard({
             type="button"
             onClick={handleAddToCart}
             className={cn(
-              'inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium transition-colors',
+              'inline-flex h-10 w-full items-center justify-center gap-2 rounded-none px-5 text-[12px] font-normal tracking-[0.02em] transition-colors',
               justAdded
-                ? 'bg-zinc-800 text-white'
-                : 'bg-[#09090B] text-white hover:bg-zinc-800'
+                ? 'bg-[#333333] text-white'
+                : 'bg-[#161613] text-white hover:bg-[#333333]'
             )}
           >
             {justAdded ? (
               <>
-                <Check className="h-4 w-4" />
+                <Check className="h-3.5 w-3.5" />
                 <span>{t.shop.product.addedToCart}</span>
               </>
             ) : (
               <>
-                <ShoppingBag className="h-4 w-4" />
+                <ShoppingBag className="h-3.5 w-3.5" />
                 <span>
                   {t.shop.product.addToCart} —{' '}
                   {formatPriceEur(product.priceCents, locale)}
@@ -289,7 +301,7 @@ export function ProductCard({
             )}
           </button>
 
-          <p className="mt-2.5 text-center text-[11px] text-zinc-400">
+          <p className="mt-2.5 text-center text-[11px] text-[#76746E]">
             {deliveryNote}
           </p>
         </div>

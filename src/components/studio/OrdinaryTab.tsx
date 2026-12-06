@@ -108,10 +108,10 @@ export function OrdinaryTab() {
     <div className="space-y-6">
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between">
-          <h3 className="font-sans text-sm font-medium text-[#111827]">
+          <h3 className="font-sans text-[12px] tracking-[0.04em] text-[#161613] uppercase">
             {locale === 'en' ? 'Honourable Ordinary' : 'Herautstuk (erebalk)'}
           </h3>
-          <span className="text-xs text-[#6B7280]">
+          <span className="text-[11px] text-[#76746E]">
             {locale === 'en' ? '8 options' : '8 opties'}
           </span>
         </div>
@@ -127,10 +127,10 @@ export function OrdinaryTab() {
                 onClick={() => handleOrdinaryChange(ord.id)}
                 aria-pressed={active}
                 className={cn(
-                  'flex min-w-0 items-center gap-2.5 rounded-md border p-2.5 text-left transition-colors',
+                  'flex min-w-0 cursor-pointer items-center gap-2.5 rounded-none border p-2.5 text-left transition-colors',
                   active
-                    ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
-                    : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
+                    ? 'border-[#161613] bg-[#EEEDE8]'
+                    : 'border-[#D6D3CB] bg-[#FFFFFF] hover:border-[#777777] hover:bg-[#F6F5F1]'
                 )}
               >
                 <OrdinaryMiniature
@@ -139,10 +139,10 @@ export function OrdinaryTab() {
                   ordinaryHex={ordinaryTincture.hex}
                 />
                 <div className="min-w-0">
-                  <div className="text-xs font-medium leading-tight text-[#111827]">
+                  <div className="text-[12px] leading-tight text-[#161613]">
                     {localized.label}
                   </div>
-                  <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#6B7280]">
+                  <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#76746E]">
                     {localized.subtitle}
                   </div>
                 </div>
@@ -152,8 +152,8 @@ export function OrdinaryTab() {
         </div>
 
         {/* Active ordinary explanation */}
-        <div className="rounded-md border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2.5 text-xs leading-relaxed text-[#4B5563]">
-          <strong className="font-medium text-[#111827]">
+        <div className="rounded-none border border-[#D6D3CB] bg-[#F6F5F1] px-3.5 py-2.5 text-[12px] leading-[18px] text-[#76746E]">
+          <strong className="font-normal text-[#161613]">
             {activeOrdinary.label}:
           </strong>{' '}
           {activeOrdinary.description}

@@ -84,7 +84,7 @@ function FramedPosterMockup({
   const motto = getDisplayMottoText(config);
 
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F4F2ED] select-none">
+    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EEEDE8] select-none">
       {/* Studio Gallery Wall Photograph */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -172,7 +172,7 @@ function HeritagePoloMockup({
   const isLightFabric = colorOption === 'archival-white';
 
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F5F6F8] select-none">
+    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EEEDE8] select-none">
       {/* Studio Piqué Polo Flatlay Photograph */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -214,7 +214,7 @@ function HeritageCapMockup({
   const isLightFabric = colorOption === 'warm-stone';
 
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F5F6F8] select-none">
+    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EEEDE8] select-none">
       {/* Studio Cotton Twill Cap Product Photograph */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -257,7 +257,7 @@ function LetterpressStationeryMockup({
   const motto = getDisplayMottoText(config);
 
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EAE7E1] select-none">
+    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EEEDE8] select-none">
       {/* Overhead Editorial Stationery Flatlay Photograph */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -330,76 +330,76 @@ function DigitalDossierMockup({ config }: { config: CoatOfArmsConfig }) {
   const familyName = (config.familyName?.trim() || 'ARMORIAL').toUpperCase();
 
   return (
-    <div className="relative flex aspect-[4/3] w-full flex-col items-center justify-center overflow-hidden bg-[#F5F6F8] p-6 select-none sm:p-8">
-      {/* Subtle Architectural Studio Grid */}
+    <div className="relative flex aspect-[4/3] w-full flex-col items-center justify-center overflow-hidden bg-[#EEEDE8] p-6 select-none sm:p-8">
+      {/* Subtle Archival Hairline Grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.4]"
+        className="pointer-events-none absolute inset-0 opacity-[0.35]"
         style={{
           backgroundImage:
-            'radial-gradient(rgba(9, 9, 11, 0.08) 1px, transparent 1px)',
+            'radial-gradient(rgba(22, 22, 19, 0.14) 1px, transparent 1px)',
           backgroundSize: '20px 20px',
         }}
       />
 
-      {/* Three-Card Modern SaaS Digital Asset Showcase */}
+      {/* Three-Plate Archival Digital Asset Showcase */}
       <div className="relative z-10 grid w-full max-w-[420px] grid-cols-3 items-center gap-3 sm:gap-4">
-        {/* Left Card: Copperplate Engraving */}
-        <div className="flex flex-col items-center rounded-xl border border-zinc-200/90 bg-white p-3 shadow-[0_2px_10px_rgba(9,9,11,0.04)]">
-          <div className="flex aspect-square w-full items-center justify-center rounded-lg bg-[#FAFAFA] p-2.5">
+        {/* Left Plate: Copperplate Engraving */}
+        <div className="flex flex-col items-center rounded-none border border-[#D6D3CB] bg-[#FFFFFF] p-3">
+          <div className="flex aspect-square w-full items-center justify-center rounded-none bg-[#F6F5F1] p-2.5">
             <CoatOfArmsSvg
               config={{ ...config, showMotto: false }}
               renderMode="seal-ink"
               className="h-full w-full object-contain"
             />
           </div>
-          <span className="mt-2.5 text-[10px] font-medium tracking-tight text-zinc-700">
+          <span className="mt-2.5 text-[10px] font-normal tracking-tight text-[#161613]">
             {isEn ? 'Engraving' : 'Gravure'}
           </span>
-          <span className="text-[9px] text-zinc-400">SVG · PNG</span>
+          <span className="text-[9px] text-[#76746E]">SVG · PNG</span>
         </div>
 
-        {/* Center Featured Card: Full Colour Vector */}
-        <div className="flex -translate-y-1.5 flex-col items-center rounded-xl border border-zinc-300/90 bg-white p-3.5 shadow-[0_12px_28px_-8px_rgba(9,9,11,0.12)]">
-          <div className="flex aspect-square w-full items-center justify-center rounded-lg bg-[#F5F6F8] p-2.5">
+        {/* Center Featured Plate: Full Colour Vector */}
+        <div className="flex -translate-y-1.5 flex-col items-center rounded-none border border-[#161613] bg-[#FFFFFF] p-3.5">
+          <div className="flex aspect-square w-full items-center justify-center rounded-none bg-[#F6F5F1] p-2.5">
             <CoatOfArmsSvg
               config={{ ...config, showMotto: false }}
               renderMode="color"
               className="h-full w-full object-contain"
             />
           </div>
-          <span className="mt-2.5 text-[10px] font-semibold tracking-tight text-zinc-950">
+          <span className="mt-2.5 text-[10px] font-normal tracking-tight text-[#161613]">
             {isEn ? 'Master Vector' : 'Volkleur Vector'}
           </span>
-          <span className="text-[9px] text-zinc-500">4K · CMYK · PDF</span>
+          <span className="text-[9px] text-[#76746E]">4K · CMYK · PDF</span>
         </div>
 
-        {/* Right Card: Gold Signet */}
-        <div className="flex flex-col items-center rounded-xl border border-zinc-200/90 bg-white p-3 shadow-[0_2px_10px_rgba(9,9,11,0.04)]">
-          <div className="flex aspect-square w-full items-center justify-center rounded-lg bg-[#09090B] p-2.5">
+        {/* Right Plate: Gold Signet */}
+        <div className="flex flex-col items-center rounded-none border border-[#D6D3CB] bg-[#FFFFFF] p-3">
+          <div className="flex aspect-square w-full items-center justify-center rounded-none bg-[#161613] p-2.5">
             <CoatOfArmsSvg
               config={{ ...config, showMotto: false }}
               renderMode="seal-gold"
               className="h-full w-full object-contain"
             />
           </div>
-          <span className="mt-2.5 text-[10px] font-medium tracking-tight text-zinc-700">
+          <span className="mt-2.5 text-[10px] font-normal tracking-tight text-[#161613]">
             {isEn ? 'Gold Signet' : 'Goudzegel'}
           </span>
-          <span className="text-[9px] text-zinc-400">SVG · PNG</span>
+          <span className="text-[9px] text-[#76746E]">SVG · PNG</span>
         </div>
       </div>
 
       {/* Minimal File Archive Footer */}
-      <div className="relative z-10 mt-5 flex items-center gap-2 text-[10px] font-medium tracking-[0.14em] text-zinc-500 uppercase">
-        <span className="truncate font-serif text-[11px] tracking-[0.18em] text-zinc-800">
+      <div className="relative z-10 mt-5 flex items-center gap-2 text-[10px] font-normal tracking-[0.14em] text-[#76746E] uppercase">
+        <span className="truncate font-serif text-[11px] tracking-[0.16em] text-[#161613]">
           {familyName}
         </span>
-        <span className="text-zinc-300">·</span>
+        <span className="text-[#D6D3CB]">·</span>
         <span>SVG</span>
-        <span className="text-zinc-300">·</span>
+        <span className="text-[#D6D3CB]">·</span>
         <span>4K PNG</span>
-        <span className="text-zinc-300">·</span>
+        <span className="text-[#D6D3CB]">·</span>
         <span>A4 PDF</span>
       </div>
     </div>

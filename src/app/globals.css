@@ -4,16 +4,21 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* Modern SaaS Surface, Border, Ink & Brand Tokens */
+  /* Gallery-Editorial Architectural Tokens */
+  --color-paper: var(--paper);
+  --color-cream: var(--cream);
   --color-canvas: var(--bg-canvas);
   --color-subtle: var(--bg-subtle);
   --color-tint: var(--bg-tint);
   --color-hairline: var(--border-hairline);
   --color-strong: var(--border-strong);
-  --color-ink: var(--ink-primary);
+  --color-rule: var(--rule);
+  --color-rule-light: var(--rule-light);
+  --color-ink: var(--ink);
   --color-ink-primary: var(--ink-primary);
   --color-ink-secondary: var(--ink-secondary);
   --color-ink-muted: var(--ink-muted);
+  --color-crimson: var(--crimson);
   --color-cobalt: var(--cobalt);
   --color-cobalt-hover: var(--cobalt-hover);
   --color-cobalt-deep: var(--cobalt-deep);
@@ -28,16 +33,16 @@
   --color-tincture-purper: var(--tincture-purper);
 
   /* Backward-Compatible Aliases */
-  --color-parchment: #FFFFFF;
-  --color-ivory: #FFFFFF;
-  --color-linen: #F6F7F9;
-  --color-navy: #09090B;
-  --color-burgundy: #09090B;
-  --color-burgundy-hover: #27272A;
-  --color-gold: #264B96;
-  --color-gold-light: #F4F4F5;
+  --color-parchment: #F6F5F1;
+  --color-ivory: #F6F5F1;
+  --color-linen: #EEEDE8;
+  --color-navy: #161613;
+  --color-burgundy: #B5362B;
+  --color-burgundy-hover: #962A21;
+  --color-gold: #D4A72C;
+  --color-gold-light: #EEEDE8;
 
-  /* Typography (--font-sans and --font-serif are set on <html> by next/font/google) */
+  /* Typography (--font-sans and --font-serif are bound on <body> by next/font/google) */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Semantic UI Tokens (shadcn/ui integration) */
@@ -51,7 +56,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
+  --color-muted: var(--surface-muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
@@ -73,27 +78,40 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
 }
 
 :root {
-  /* Modern European SaaS Design Tokens */
-  --bg-canvas: #FFFFFF;
-  --bg-subtle: #F6F7F9;
-  --bg-tint: #F4F4F5;
+  /* Gallery-Editorial Architectural Palette */
+  --paper: #F6F5F1;
+  --cream: #EEEDE8;
+  --ink: #161613;
+  --ink-hover: #333333;
+  --rule: #777777;
+  --rule-light: #D6D3CB;
+  --muted: #76746E;
+  --crimson: #B5362B;
+  --crimson-hover: #972B21;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --border-hairline: #E4E4E7;
-  --border-strong: #D4D4D8;
+  /* Mapped Surface & Ink Tokens */
+  --bg-canvas: #F6F5F1;
+  --bg-subtle: #EEEDE8;
+  --bg-tint: #EEEDE8;
+  --surface-muted: #EEEDE8;
 
-  --ink-primary: #09090B;
-  --ink-secondary: #52525B;
-  --ink-muted: #71717A;
+  --border-hairline: #D6D3CB;
+  --border-strong: #777777;
+
+  --ink-primary: #161613;
+  --ink-secondary: #4A4945;
+  --ink-muted: #76746E;
 
   --cobalt: #264B96;
   --cobalt-hover: #1D3B78;
@@ -109,88 +127,97 @@
   --tincture-purper: #5E2D68;
 
   /* Semantic UI Tokens */
-  --radius: 0.5rem;
-  --background: #FFFFFF;
-  --foreground: #09090B;
-  --card: #FFFFFF;
-  --card-foreground: #09090B;
-  --popover: #FFFFFF;
-  --popover-foreground: #09090B;
-  --primary: #09090B;
+  --radius: 0px;
+  --background: #F6F5F1;
+  --foreground: #161613;
+  --card: #F6F5F1;
+  --card-foreground: #161613;
+  --popover: #F6F5F1;
+  --popover-foreground: #161613;
+  --primary: #161613;
   --primary-foreground: #FFFFFF;
-  --secondary: #F6F7F9;
-  --secondary-foreground: #09090B;
-  --muted: #F6F7F9;
-  --muted-foreground: #71717A;
-  --accent: #F4F4F5;
-  --accent-foreground: #09090B;
-  --destructive: #A6262C;
-  --border: #E4E4E7;
-  --input: #D4D4D8;
-  --ring: #264B96;
+  --secondary: #EEEDE8;
+  --secondary-foreground: #161613;
+  --muted-foreground: #76746E;
+  --accent: #EEEDE8;
+  --accent-foreground: #161613;
+  --destructive: #B5362B;
+  --border: #D6D3CB;
+  --input: #D6D3CB;
+  --ring: #161613;
   --chart-1: #264B96;
   --chart-2: #D4A72C;
   --chart-3: #A6262C;
   --chart-4: #1F6341;
   --chart-5: #5E2D68;
-  --sidebar: #FAFAFA;
-  --sidebar-foreground: #09090B;
-  --sidebar-primary: #09090B;
+  --sidebar: #F6F5F1;
+  --sidebar-foreground: #161613;
+  --sidebar-primary: #161613;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F4F4F5;
-  --sidebar-accent-foreground: #09090B;
-  --sidebar-border: #E4E4E7;
-  --sidebar-ring: #264B96;
+  --sidebar-accent: #EEEDE8;
+  --sidebar-accent-foreground: #161613;
+  --sidebar-border: #D6D3CB;
+  --sidebar-ring: #161613;
 }
 
 .dark {
-  --bg-canvas: #09090B;
-  --bg-subtle: #18181B;
-  --bg-tint: #27272A;
-  --border-hairline: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --ink-primary: #FAFAFA;
-  --ink-secondary: #A1A1AA;
-  --ink-muted: #71717A;
+  --paper: #161613;
+  --cream: #20201C;
+  --ink: #F6F5F1;
+  --ink-hover: #E0DDD5;
+  --rule: #6E6C66;
+  --rule-light: #35342F;
+  --muted: #A19E96;
+  --crimson: #D14A3D;
+  --crimson-hover: #E05C4F;
 
-  --background: #09090B;
-  --foreground: #FAFAFA;
-  --card: #18181B;
-  --card-foreground: #FAFAFA;
-  --popover: #18181B;
-  --popover-foreground: #FAFAFA;
-  --primary: #FAFAFA;
-  --primary-foreground: #09090B;
-  --secondary: #27272A;
-  --secondary-foreground: #FAFAFA;
-  --muted: #27272A;
-  --muted-foreground: #A1A1AA;
-  --accent: #27272A;
-  --accent-foreground: #FAFAFA;
-  --destructive: #C84044;
-  --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.16);
-  --ring: #4B79D1;
+  --bg-canvas: #161613;
+  --bg-subtle: #20201C;
+  --bg-tint: #2A2924;
+  --surface-muted: #20201C;
+  --border-hairline: rgba(246, 245, 241, 0.14);
+  --border-strong: rgba(246, 245, 241, 0.28);
+  --ink-primary: #F6F5F1;
+  --ink-secondary: #C7C4BC;
+  --ink-muted: #A19E96;
+
+  --background: #161613;
+  --foreground: #F6F5F1;
+  --card: #20201C;
+  --card-foreground: #F6F5F1;
+  --popover: #20201C;
+  --popover-foreground: #F6F5F1;
+  --primary: #F6F5F1;
+  --primary-foreground: #161613;
+  --secondary: #2A2924;
+  --secondary-foreground: #F6F5F1;
+  --muted-foreground: #A19E96;
+  --accent: #2A2924;
+  --accent-foreground: #F6F5F1;
+  --destructive: #D14A3D;
+  --border: rgba(246, 245, 241, 0.14);
+  --input: rgba(246, 245, 241, 0.2);
+  --ring: #F6F5F1;
   --chart-1: #4B79D1;
   --chart-2: #D4A72C;
   --chart-3: #C84044;
   --chart-4: #3D9464;
   --chart-5: #9E5FA3;
-  --sidebar: #18181B;
-  --sidebar-foreground: #FAFAFA;
-  --sidebar-primary: #FAFAFA;
-  --sidebar-primary-foreground: #09090B;
-  --sidebar-accent: #27272A;
-  --sidebar-accent-foreground: #FAFAFA;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #4B79D1;
+  --sidebar: #20201C;
+  --sidebar-foreground: #F6F5F1;
+  --sidebar-primary: #F6F5F1;
+  --sidebar-primary-foreground: #161613;
+  --sidebar-accent: #2A2924;
+  --sidebar-accent-foreground: #F6F5F1;
+  --sidebar-border: rgba(246, 245, 241, 0.14);
+  --sidebar-ring: #F6F5F1;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--bg-canvas);
-    color: var(--ink-primary);
+    background-color: var(--paper);
+    color: var(--ink);
   }
 
   * {
@@ -198,43 +225,222 @@
   }
 
   body {
-    background-color: var(--bg-canvas);
-    color: var(--ink-primary);
-    font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
-    letter-spacing: -0.025em;
+    font-family: var(--font-serif), Georgia, serif;
+    font-weight: 400;
   }
 }
 
 /* ============================================================
-   Modern SaaS Surface & Heraldic Utilities
+   Gallery-Editorial Buttons, Links, Bands & Architectural Motion
+   ============================================================ */
+
+.btn-ink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0;
+  background-color: var(--ink);
+  color: #FFFFFF;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  padding: 0.75rem 1.25rem;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 120ms ease;
+}
+
+.btn-ink:hover {
+  background-color: var(--ink-hover);
+}
+
+.btn-ink:active {
+  transform: translateY(1px);
+}
+
+.btn-ink:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.btn-crimson {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0;
+  background-color: var(--crimson);
+  color: var(--paper);
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  padding: 0.75rem 1.25rem;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 120ms ease;
+}
+
+.btn-crimson:hover {
+  background-color: var(--crimson-hover);
+}
+
+.btn-crimson:active {
+  transform: translateY(1px);
+}
+
+.btn-crimson:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 2px;
+}
+
+/* Direction 1 sliding hairline underline */
+.link-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding-bottom: 2px;
+}
+
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 200ms var(--ease-editorial);
+}
+
+.link-underline:hover::after,
+.link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Direction 1 hairline section band (◆ HOW IT WORKS) */
+.section-band {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  border-top: 1px solid var(--rule-light);
+  border-bottom: 1px solid var(--rule-light);
+  background-color: var(--paper);
+}
+
+.band-diamond {
+  width: 8px;
+  height: 8px;
+  background-color: var(--crimson);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.band-title {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: 1.625rem;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* Reduced-motion-safe gallery entrance animations */
+@keyframes galleryRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes galleryFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drawHairline {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-gallery-rise {
+  animation: galleryRise 650ms var(--ease-editorial) both;
+}
+
+.animate-gallery-fade {
+  animation: galleryFade 550ms var(--ease-editorial) both;
+}
+
+.animate-draw-rule {
+  transform-origin: left center;
+  animation: drawHairline 700ms var(--ease-editorial) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gallery-rise,
+  .animate-gallery-fade,
+  .animate-draw-rule {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .link-underline::after,
+  .btn-ink,
+  .btn-crimson {
+    transition: color 150ms ease, background-color 150ms ease !important;
+  }
+}
+
+/* ============================================================
+   Architectural Surface & Heraldic Utilities
    ============================================================ */
 
 .studio-surface {
-  background-color: var(--bg-subtle);
-  border: 1px solid rgba(228, 228, 231, 0.75);
-  border-radius: 1rem;
+  background-color: var(--cream);
+  border: 1px solid var(--rule-light);
+  border-radius: 0;
 }
 
 .editorial-quote {
-  border-left: 2px solid var(--cobalt);
+  border-left: 2px solid var(--ink);
   padding-left: 1.25rem;
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
-  color: var(--ink-primary);
+  color: var(--ink);
 }
 
 .editorial-card {
-  background-color: var(--bg-canvas);
-  border: 1px solid rgba(228, 228, 231, 0.85);
-  border-radius: 0.75rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025);
+  background-color: var(--paper);
+  border: 1px solid var(--rule-light);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 /* Subtle compatibility alias for components outside our ownership (e.g. dossier/shop) */
@@ -242,11 +448,11 @@
   display: inline-flex;
   align-items: center;
   color: var(--ink-muted);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  font-size: 12px;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11px;
   line-height: 1.25;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-weight: 400;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -260,24 +466,24 @@
 }
 
 .font-engraved {
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .bg-paper-grain {
-  background-color: var(--bg-canvas);
+  background-color: var(--paper);
 }
 
 .bg-archival-linen {
-  background-color: var(--bg-subtle);
+  background-color: var(--cream);
 }
 
 .archival-card,
 .archival-frame {
-  background-color: var(--bg-canvas);
-  border: 1px solid rgba(228, 228, 231, 0.85);
-  border-radius: 0.75rem;
+  background-color: var(--paper);
+  border: 1px solid var(--rule-light);
+  border-radius: 0;
 }
 
 .ornamental-divider {
@@ -293,17 +499,17 @@
   content: "";
   flex: 1 1 0%;
   height: 1px;
-  background-color: var(--border-hairline);
+  background-color: var(--rule-light);
 }
 
 .blazon-quote {
   font-family: var(--font-serif), Georgia, Cambria, serif;
   font-style: italic;
-  border-left: 2px solid var(--cobalt);
+  border-left: 2px solid var(--ink);
   padding-left: 1.25rem;
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
-  color: var(--ink-primary);
+  color: var(--ink);
 }
 
 /* ============================================================

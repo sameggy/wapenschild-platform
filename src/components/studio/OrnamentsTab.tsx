@@ -148,7 +148,7 @@ export function OrnamentsTab() {
     <div className="space-y-6">
       {/* Ornament Styles */}
       <div className="space-y-2.5">
-        <h3 className="font-sans text-sm font-medium text-[#111827]">
+        <h3 className="font-sans text-[12px] tracking-[0.04em] text-[#161613] uppercase">
           {locale === 'en'
             ? 'Helmet, Mantling & Crest'
             : 'Helm, dekkleden & helmteken'}
@@ -164,21 +164,21 @@ export function OrnamentsTab() {
                 onClick={() => updateConfig({ ornaments: style.id })}
                 aria-pressed={active}
                 className={cn(
-                  'block w-full rounded-md border p-3 text-left transition-colors',
+                  'block w-full cursor-pointer rounded-none border p-3 text-left transition-colors',
                   active
-                    ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
-                    : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
+                    ? 'border-[#161613] bg-[#EEEDE8]'
+                    : 'border-[#D6D3CB] bg-[#FFFFFF] hover:border-[#777777] hover:bg-[#F6F5F1]'
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-[#111827]">
+                  <span className="text-[12px] text-[#161613]">
                     {localized.label}
                   </span>
-                  <span className="rounded border border-[#E5E7EB] bg-[#F8F9FB] px-2 py-0.5 text-[10px] font-medium text-[#6B7280]">
+                  <span className="rounded-none border border-[#D6D3CB] bg-[#F6F5F1] px-2 py-0.5 text-[10px] text-[#76746E]">
                     {localized.subtitle}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] leading-relaxed text-[#6B7280]">
+                <p className="mt-1 text-[11px] leading-relaxed text-[#76746E]">
                   {localized.description}
                 </p>
               </button>
@@ -189,17 +189,17 @@ export function OrnamentsTab() {
 
       {/* Crest Charge Selector (when full) */}
       {config.ornaments === 'full' && (
-        <div className="space-y-3 rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-4">
+        <div className="space-y-3 rounded-none border border-[#D6D3CB] bg-[#F6F5F1] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h4 className="font-sans text-xs font-semibold uppercase tracking-[0.06em] text-[#111827]">
+              <h4 className="font-sans text-[11px] uppercase tracking-[0.06em] text-[#161613]">
                 {locale === 'en'
                   ? 'Crest Charge Above Helmet'
                   : 'Helmteken boven de steekhelm'}
               </h4>
-              <p className="mt-0.5 text-[11px] text-[#6B7280]">
+              <p className="mt-0.5 text-[11px] text-[#76746E]">
                 {locale === 'en' ? 'Current:' : 'Huidig:'}{' '}
-                <strong className="font-medium text-[#111827]">
+                <strong className="font-normal text-[#161613]">
                   {activeCrestLocalized.name}
                 </strong>
                 {!config.crestCharge &&
@@ -212,7 +212,7 @@ export function OrnamentsTab() {
               <button
                 type="button"
                 onClick={() => updateConfig({ crestCharge: undefined })}
-                className="text-[11px] font-medium text-[#264B96] underline-offset-2 hover:underline"
+                className="cursor-pointer text-[11px] text-[#161613] underline underline-offset-4 hover:text-[#333333]"
               >
                 {locale === 'en' ? 'Match primary charge' : 'Volg hoofdfiguur'}
               </button>
@@ -231,10 +231,10 @@ export function OrnamentsTab() {
                   aria-pressed={active}
                   title={localized.name}
                   className={cn(
-                    'flex flex-col items-center gap-1 rounded border p-1.5 transition-colors',
+                    'flex cursor-pointer flex-col items-center gap-1 rounded-none border p-1.5 transition-colors',
                     active
-                      ? 'border-[#264B96] bg-white ring-1 ring-[#264B96]/35'
-                      : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
+                      ? 'border-[#161613] bg-[#EEEDE8]'
+                      : 'border-[#D6D3CB] bg-[#FFFFFF] hover:border-[#777777]'
                   )}
                 >
                   <ChargeIcon
@@ -242,7 +242,7 @@ export function OrnamentsTab() {
                     tincture={config.chargeColor}
                     size={24}
                   />
-                  <span className="line-clamp-1 text-[10px] font-medium text-[#111827]">
+                  <span className="line-clamp-1 text-[10px] text-[#161613]">
                     {localized.name}
                   </span>
                 </button>
@@ -253,15 +253,15 @@ export function OrnamentsTab() {
       )}
 
       {/* Motto Controls */}
-      <div className="space-y-4 border-t border-[#E5E7EB] pt-5">
+      <div className="space-y-4 border-t border-[#D6D3CB] pt-5">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h3 className="font-sans text-sm font-medium text-[#111827]">
+            <h3 className="font-sans text-[12px] tracking-[0.04em] text-[#161613] uppercase">
               {locale === 'en'
                 ? 'Family Motto (Scroll)'
                 : 'Wapenspreuk (devieslint)'}
             </h3>
-            <p className="text-xs text-[#6B7280]">
+            <p className="mt-0.5 text-[12px] text-[#76746E]">
               {locale === 'en'
                 ? 'Display a personal family motto on the ribbon beneath the shield.'
                 : 'Toon een persoonlijk familiedevies op het lint onder het wapenschild.'}
@@ -273,10 +273,10 @@ export function OrnamentsTab() {
             aria-checked={config.showMotto}
             onClick={() => updateConfig({ showMotto: !config.showMotto })}
             className={cn(
-              'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors',
+              'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-none border transition-colors',
               config.showMotto
-                ? 'border-zinc-950 bg-[#09090B]'
-                : 'border-[#D1D5DB] bg-[#F8F9FB]'
+                ? 'border-[#161613] bg-[#161613]'
+                : 'border-[#D6D3CB] bg-[#F6F5F1]'
             )}
           >
             <span className="sr-only">
@@ -284,7 +284,7 @@ export function OrnamentsTab() {
             </span>
             <span
               className={cn(
-                'inline-block h-4 w-4 rounded-full bg-white shadow-2xs transition-transform',
+                'inline-block h-4 w-4 rounded-none bg-white transition-transform',
                 config.showMotto ? 'translate-x-5' : 'translate-x-1'
               )}
             />
@@ -296,7 +296,7 @@ export function OrnamentsTab() {
           <div className="space-y-1.5">
             <Label
               htmlFor="studio-motto"
-              className="text-xs font-medium text-[#111827]"
+              className="text-[11px] font-normal tracking-[0.06em] text-[#76746E] uppercase"
             >
               {locale === 'en'
                 ? 'Personal Family Motto'
@@ -321,18 +321,18 @@ export function OrnamentsTab() {
                   : 'Bijv. Door anderen op te tillen, stijgen wij'
               }
               maxLength={100}
-              className="border-[#E5E7EB] bg-white text-[#111827] focus-visible:border-[#264B96] focus-visible:ring-[#264B96]/25"
+              className="rounded-none border-[#D6D3CB] bg-[#FFFFFF] text-[13px] text-[#161613] focus-visible:border-[#161613] focus-visible:ring-0"
             />
           </div>
 
           {/* Optional Latin Ribbon Toggle */}
-          <div className="rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-3">
+          <div className="rounded-none border border-[#D6D3CB] bg-[#F6F5F1] p-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <span className="text-xs font-medium text-[#111827]">
+                <span className="text-[12px] text-[#161613]">
                   {t.wizard.motto.latinCheckboxLabel}
                 </span>
-                <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                <p className="mt-0.5 text-[11px] text-[#76746E]">
                   {t.wizard.motto.latinCheckboxHint}
                 </p>
               </div>
@@ -347,10 +347,10 @@ export function OrnamentsTab() {
                   })
                 }
                 className={cn(
-                  'relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors',
+                  'relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-none border transition-colors',
                   useLatin
-                    ? 'border-zinc-950 bg-[#09090B]'
-                    : 'border-[#D1D5DB] bg-white'
+                    ? 'border-[#161613] bg-[#161613]'
+                    : 'border-[#D6D3CB] bg-[#FFFFFF]'
                 )}
               >
                 <span className="sr-only">
@@ -358,7 +358,7 @@ export function OrnamentsTab() {
                 </span>
                 <span
                   className={cn(
-                    'inline-block h-3.5 w-3.5 rounded-full bg-white shadow-2xs transition-transform',
+                    'inline-block h-3.5 w-3.5 rounded-none bg-white transition-transform',
                     useLatin ? 'translate-x-4' : 'translate-x-0.5'
                   )}
                 />
@@ -366,10 +366,10 @@ export function OrnamentsTab() {
             </div>
 
             {useLatin && (
-              <div className="mt-3 space-y-1.5 border-t border-[#E5E7EB] pt-3">
+              <div className="mt-3 space-y-1.5 border-t border-[#D6D3CB] pt-3">
                 <Label
                   htmlFor="studio-motto-latin"
-                  className="text-xs font-medium text-[#111827]"
+                  className="text-[11px] font-normal tracking-[0.06em] text-[#76746E] uppercase"
                 >
                   {t.wizard.motto.latinPreviewLabel}
                 </Label>
@@ -392,7 +392,7 @@ export function OrnamentsTab() {
                       : 'Bijv. Levando Alios Ascendimus'
                   }
                   maxLength={100}
-                  className="border-[#E5E7EB] bg-white font-serif italic text-[#111827] focus-visible:border-[#264B96] focus-visible:ring-[#264B96]/25"
+                  className="rounded-none border-[#D6D3CB] bg-[#FFFFFF] font-serif italic text-[#161613] focus-visible:border-[#161613] focus-visible:ring-0"
                 />
               </div>
             )}
@@ -402,8 +402,8 @@ export function OrnamentsTab() {
         {/* 3 Dynamic Personal Suggestions + Live Refresh Button wired to POST /api/ai/mottos */}
         <div className="space-y-2.5 pt-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#111827]">
-              <Sparkles className="h-3.5 w-3.5 text-[#264B96]" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.06em] text-[#76746E] uppercase">
+              <Sparkles className="h-3.5 w-3.5 text-[#B5362B]" />
               {t.wizard.motto.suggestedHeading}
             </span>
 
@@ -411,7 +411,7 @@ export function OrnamentsTab() {
               type="button"
               onClick={handleRefreshMottos}
               disabled={isRefreshingMottos}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-none border border-[#D6D3CB] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-normal text-[#161613] transition-colors hover:border-[#161613] hover:bg-[#EEEDE8] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <RefreshCw
                 className={cn(
@@ -449,21 +449,21 @@ export function OrnamentsTab() {
                     })
                   }
                   className={cn(
-                    'block w-full rounded-md border p-3 text-left transition-colors',
+                    'block w-full cursor-pointer rounded-none border p-3 text-left transition-colors',
                     selected
-                      ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
-                      : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
+                      ? 'border-[#161613] bg-[#EEEDE8]'
+                      : 'border-[#D6D3CB] bg-[#FFFFFF] hover:border-[#777777] hover:bg-[#F6F5F1]'
                   )}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                    <span className="font-serif text-sm font-medium text-[#111827]">
+                    <span className="font-serif text-[16px] font-normal text-[#161613]">
                       &ldquo;{displayMotto}&rdquo;
                     </span>
-                    <span className="font-serif text-xs italic text-[#264B96]">
+                    <span className="font-serif text-[12px] italic text-[#76746E]">
                       {suggestion.latin}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#6B7280]">
+                  <p className="mt-1 text-[11px] leading-relaxed text-[#76746E]">
                     {suggestion.rationale}
                   </p>
                 </button>

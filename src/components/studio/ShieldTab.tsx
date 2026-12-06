@@ -40,15 +40,15 @@ function ShieldShapeMiniature({ shape }: { shape: ShieldShape }) {
     >
       <path
         d={pathByShape[shape]}
-        fill="#F4F4F5"
-        stroke="#264B96"
-        strokeWidth="1.6"
+        fill="#EEEDE8"
+        stroke="#161613"
+        strokeWidth="1.5"
       />
       <path
         d={pathByShape[shape]}
         fill="none"
-        stroke="#264B96"
-        strokeOpacity="0.35"
+        stroke="#777777"
+        strokeOpacity="0.45"
         strokeWidth="0.7"
         transform="translate(20 24) scale(0.84) translate(-20 -24)"
       />
@@ -149,7 +149,7 @@ export function ShieldTab() {
           <div className="space-y-1.5 sm:col-span-2">
             <Label
               htmlFor="studio-family-name"
-              className="text-xs font-medium text-[#111827]"
+              className="text-[11px] font-normal tracking-[0.06em] text-[#76746E] uppercase"
             >
               {t.wizard.origin.familyNameLabel}
             </Label>
@@ -166,14 +166,14 @@ export function ShieldTab() {
                 locale === 'en' ? 'e.g. Eggermont, Miller' : 'Bijv. Eggermont'
               }
               maxLength={80}
-              className="border-[#E5E7EB] bg-white text-[#111827] focus-visible:border-[#264B96] focus-visible:ring-[#264B96]/25"
+              className="rounded-none border-[#D6D3CB] bg-[#FFFFFF] text-[13px] text-[#161613] focus-visible:border-[#161613] focus-visible:ring-0"
             />
           </div>
 
           <div className="space-y-1.5">
             <Label
               htmlFor="studio-founded-year"
-              className="text-xs font-medium text-[#111827]"
+              className="text-[11px] font-normal tracking-[0.06em] text-[#76746E] uppercase"
             >
               {locale === 'en' ? 'Since (optional)' : 'Sinds (optioneel)'}
             </Label>
@@ -188,25 +188,25 @@ export function ShieldTab() {
               }
               placeholder={locale === 'en' ? 'e.g. 1894' : 'Bijv. 1894'}
               maxLength={12}
-              className="border-[#E5E7EB] bg-white text-[#111827] focus-visible:border-[#264B96] focus-visible:ring-[#264B96]/25"
+              className="rounded-none border-[#D6D3CB] bg-[#FFFFFF] text-[13px] text-[#161613] focus-visible:border-[#161613] focus-visible:ring-0"
             />
           </div>
         </div>
 
         {/* Live Canting Arms discovery callout */}
         {cantingMatch && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200/80 bg-[#F6F7F9] px-3.5 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-none border border-[#D6D3CB] bg-[#EEEDE8] px-3.5 py-2.5 text-[12px]">
             <div className="flex min-w-0 items-start gap-2">
-              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#264B96]" />
-              <p className="leading-snug text-[#111827]">
+              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B5362B]" />
+              <p className="leading-snug text-[#161613]">
                 {locale === 'en' ? (
                   <>
-                    <strong className="font-semibold">
+                    <strong className="font-normal underline underline-offset-2">
                       Canting arms detected:
                     </strong>{' '}
                     &ldquo;{cantingDisplayLabel}&rdquo; points heraldically
                     to{' '}
-                    <strong className="font-semibold">
+                    <strong className="font-normal">
                       {
                         localizeCharge(
                           getCharge(cantingMatch.suggestedCharge),
@@ -218,12 +218,12 @@ export function ShieldTab() {
                   </>
                 ) : (
                   <>
-                    <strong className="font-semibold">
+                    <strong className="font-normal underline underline-offset-2">
                       Sprekend wapen herkend:
                     </strong>{' '}
                     &ldquo;{cantingMatch.displayRoot}&rdquo; verwijst heraldisch
                     naar{' '}
-                    <strong className="font-semibold">
+                    <strong className="font-normal">
                       {getCharge(cantingMatch.suggestedCharge).name}
                     </strong>
                     .
@@ -247,7 +247,7 @@ export function ShieldTab() {
                       : {}),
                   })
                 }
-                className="shrink-0 cursor-pointer rounded-md bg-[#09090B] px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-zinc-800"
+                className="shrink-0 cursor-pointer rounded-none bg-[#161613] px-3 py-1 text-[11px] font-normal text-white transition-colors hover:bg-[#333333]"
               >
                 {locale === 'en' ? 'Apply' : 'Pas toe'}
               </button>
@@ -259,10 +259,10 @@ export function ShieldTab() {
       {/* 4 Shield Shapes */}
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between">
-          <h3 className="font-sans text-sm font-medium text-[#111827]">
+          <h3 className="font-sans text-[12px] tracking-[0.04em] text-[#161613] uppercase">
             {locale === 'en' ? 'Shield Shape' : 'Schildvorm'}
           </h3>
-          <span className="text-xs text-[#6B7280]">
+          <span className="text-[11px] text-[#76746E]">
             {locale === 'en' ? '4 classical forms' : '4 klassieke vormen'}
           </span>
         </div>
@@ -277,18 +277,18 @@ export function ShieldTab() {
                 onClick={() => updateConfig({ shieldShape: shape.id })}
                 aria-pressed={active}
                 className={cn(
-                  'flex min-w-0 items-center gap-3 rounded-md border p-2.5 text-left transition-colors',
+                  'flex min-w-0 cursor-pointer items-center gap-3 rounded-none border p-2.5 text-left transition-colors',
                   active
-                    ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
-                    : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
+                    ? 'border-[#161613] bg-[#EEEDE8]'
+                    : 'border-[#D6D3CB] bg-[#FFFFFF] hover:border-[#777777] hover:bg-[#F6F5F1]'
                 )}
               >
                 <ShieldShapeMiniature shape={shape.id} />
                 <div className="min-w-0">
-                  <div className="text-xs font-medium text-[#111827]">
+                  <div className="text-[12px] text-[#161613]">
                     {localized.label}
                   </div>
-                  <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#6B7280]">
+                  <div className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#76746E]">
                     {localized.subtitle}
                   </div>
                 </div>
@@ -301,10 +301,10 @@ export function ShieldTab() {
       {/* 6 Divisions */}
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between">
-          <h3 className="font-sans text-sm font-medium text-[#111827]">
+          <h3 className="font-sans text-[12px] tracking-[0.04em] text-[#161613] uppercase">
             {locale === 'en' ? 'Field Division' : 'Schildverdeling'}
           </h3>
-          <span className="text-xs text-[#6B7280]">
+          <span className="text-[11px] text-[#76746E]">
             {locale === 'en' ? '6 partitions' : '6 verdelingen'}
           </span>
         </div>
@@ -318,10 +318,10 @@ export function ShieldTab() {
                 onClick={() => handleDivisionChange(div.id)}
                 aria-pressed={active}
                 className={cn(
-                  'flex flex-col items-center gap-1.5 rounded-md border px-2.5 py-2.5 text-center transition-colors',
+                  'flex cursor-pointer flex-col items-center gap-1.5 rounded-none border px-2.5 py-2.5 text-center transition-colors',
                   active
-                    ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
-                    : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
+                    ? 'border-[#161613] bg-[#EEEDE8]'
+                    : 'border-[#D6D3CB] bg-[#FFFFFF] hover:border-[#777777] hover:bg-[#F6F5F1]'
                 )}
               >
                 <DivisionMiniature
@@ -329,7 +329,7 @@ export function ShieldTab() {
                   primaryHex={primaryTincture.hex}
                   secondaryHex={secondaryTincture.hex}
                 />
-                <span className="text-xs font-medium leading-tight text-[#111827]">
+                <span className="text-[12px] leading-tight text-[#161613]">
                   {localizeDivisionLabel(div, locale)}
                 </span>
               </button>

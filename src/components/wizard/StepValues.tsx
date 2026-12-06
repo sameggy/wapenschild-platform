@@ -537,31 +537,33 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
 
   return (
     <div className="min-w-0">
-      <h1 className="text-2xl font-semibold tracking-[-0.03em] text-zinc-950 sm:text-3xl">
+      <h1 className="font-serif text-[34px] font-normal leading-[1.08] tracking-[-0.035em] text-[#161613] sm:text-[42px]">
         {t.wizard.steps.values.title}
       </h1>
 
-      <p className="mt-2 text-sm leading-relaxed text-zinc-600 sm:text-[15px]">
+      <p className="mt-2.5 text-[14px] leading-[21px] text-[#76746E] sm:text-[15px]">
         {t.wizard.steps.values.subtitle}
       </p>
 
       {/* Calm Context Header + Refresh Control */}
-      <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/75 pb-4">
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-b border-[#D6D3CB] pb-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs font-medium text-zinc-500">
+            <p className="inline-flex items-center gap-2 text-[11px] tracking-[0.08em] text-[#76746E] uppercase">
+              <span
+                aria-hidden="true"
+                className="inline-block h-1.5 w-1.5 rotate-45 bg-[#B5362B]"
+              />
               {locale === "en"
                 ? "Suggested from your family context"
                 : "Voorgesteld op basis van uw achtergrond"}
             </p>
             {isFromOpenRouter && (
-              <span className="text-[11px] font-medium text-zinc-400">
-                &middot; AI
-              </span>
+              <span className="text-[11px] text-[#76746E]">&middot; AI</span>
             )}
           </div>
           {contextSummaryParts.length > 0 && (
-            <p className="mt-0.5 truncate text-xs text-zinc-400">
+            <p className="mt-1 truncate text-[12px] text-[#76746E]">
               {contextSummaryParts.join(" · ")}
             </p>
           )}
@@ -571,7 +573,7 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
           type="button"
           onClick={handleRefreshSuggestions}
           disabled={isInitialLoading || isRefreshing}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 disabled:cursor-wait disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96]"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-none border border-[#D6D3CB] bg-[#FFFFFF] px-3 py-1.5 text-[12px] font-normal text-[#161613] transition-colors hover:border-[#161613] hover:bg-[#EEEDE8] disabled:cursor-wait disabled:opacity-60 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#161613]"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 ${
@@ -586,15 +588,15 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
       </div>
 
       {/* Selected Count + Active Value Chips */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#76746E]">
         <span>
-          <strong className="font-medium text-zinc-950">
+          <strong className="font-normal text-[#161613] tabular-nums">
             {selectedCount} {t.wizard.ofSeparator} {MAX_SELECTED_VALUES}
           </strong>{" "}
           {t.wizard.values.selectedLabel}
         </span>
         {selectedCount < 1 ? (
-          <span className="text-[#264B96]">{t.wizard.values.minHint}</span>
+          <span className="text-[#B5362B]">{t.wizard.values.minHint}</span>
         ) : maxReached ? (
           <span>{t.wizard.values.maxHint}</span>
         ) : (
@@ -612,7 +614,7 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
           {selectedChips.map((chip) => (
             <span
               key={chip.key}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#09090B] px-3 py-1 text-xs font-medium text-white"
+              className="inline-flex items-center gap-1.5 rounded-none bg-[#161613] px-3 py-1 text-[12px] font-normal text-white"
             >
               <span>{chip.label}</span>
               <button
@@ -623,7 +625,7 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
                     ? `Remove ${chip.label}`
                     : `Verwijder ${chip.label}`
                 }
-                className="cursor-pointer rounded-full p-0.5 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-white"
+                className="cursor-pointer rounded-none p-0.5 text-[#D6D3CB] transition-colors hover:bg-[#333333] hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-white"
               >
                 <X className="h-3 w-3" aria-hidden="true" />
               </button>
@@ -637,7 +639,7 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
         role="group"
         aria-label={t.wizard.steps.values.label}
         aria-live="polite"
-        className={`mt-4 grid grid-cols-1 gap-2.5 transition-opacity duration-200 sm:grid-cols-2 ${
+        className={`mt-4 grid grid-cols-1 gap-3 transition-opacity duration-200 sm:grid-cols-2 ${
           isRefreshing ? "opacity-65" : "opacity-100"
         }`}
       >
@@ -645,11 +647,11 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
           ? Array.from({ length: 6 }).map((_, idx) => (
               <div
                 key={idx}
-                className="h-[112px] animate-pulse rounded-xl border border-zinc-200/75 bg-[#F6F7F9] p-4"
+                className="h-[112px] animate-pulse rounded-none border border-[#D6D3CB] bg-[#EEEDE8] p-4"
               >
-                <div className="h-4 w-1/2 rounded bg-zinc-200/80" />
-                <div className="mt-3 h-3 w-full rounded bg-zinc-200/60" />
-                <div className="mt-1.5 h-3 w-4/5 rounded bg-zinc-200/60" />
+                <div className="h-4 w-1/2 bg-[#D6D3CB]/70" />
+                <div className="mt-3 h-3 w-full bg-[#D6D3CB]/50" />
+                <div className="mt-1.5 h-3 w-4/5 bg-[#D6D3CB]/50" />
               </div>
             ))
           : suggestions.map((item) => {
@@ -664,40 +666,40 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
                   onClick={() => handleToggleCard(item)}
                   aria-pressed={isSelected}
                   disabled={isDisabled}
-                  className={`flex min-w-0 flex-col justify-between rounded-xl border p-4 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96] ${
+                  className={`flex min-w-0 flex-col justify-between rounded-none border p-4 text-left transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#161613] ${
                     isSelected
-                      ? "cursor-pointer border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950"
+                      ? "cursor-pointer border-[#161613] bg-[#EEEDE8]"
                       : isDisabled
-                        ? "cursor-not-allowed border-zinc-200/70 bg-white opacity-50"
-                        : "cursor-pointer border-zinc-200/80 bg-white hover:border-zinc-300 hover:bg-[#FAFAFA]"
+                        ? "cursor-not-allowed border-[#D6D3CB] bg-[#FFFFFF] opacity-50"
+                        : "cursor-pointer border-[#D6D3CB] bg-[#FFFFFF] hover:border-[#777777] hover:bg-[#F6F5F1]"
                   }`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2">
                         <span
-                          className="h-2 w-2 shrink-0 rounded-full ring-1 ring-black/15"
+                          className="h-2.5 w-2.5 shrink-0 rounded-full border border-black/15"
                           style={{ backgroundColor: tincture.hex }}
                           aria-hidden="true"
                         />
-                        <span className="min-w-0 text-sm font-medium text-zinc-950">
+                        <span className="min-w-0 font-serif text-[18px] font-normal leading-[1.2] text-[#161613]">
                           {item.label}
                         </span>
                       </div>
                       {isSelected && (
                         <Check
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-950"
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#161613]"
                           aria-hidden="true"
                         />
                       )}
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-zinc-600">
+                    <p className="mt-1.5 text-[12px] leading-[18px] text-[#76746E]">
                       {item.description}
                     </p>
                   </div>
 
                   {item.reason && (
-                    <p className="mt-2.5 border-t border-zinc-100 pt-2 text-[11px] leading-snug text-zinc-400">
+                    <p className="mt-3 border-t border-[#D6D3CB] pt-2 text-[11px] leading-[16px] text-[#76746E]">
                       {item.reason}
                     </p>
                   )}
@@ -707,10 +709,10 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
       </div>
 
       {/* Inline Custom Core Value Input */}
-      <div className="mt-6 rounded-xl border border-zinc-200/75 bg-[#F6F7F9] p-4">
+      <div className="mt-6 rounded-none border border-[#D6D3CB] bg-[#F6F5F1] p-4">
         <label
           htmlFor="wizard-custom-value"
-          className="block text-xs font-medium text-zinc-900"
+          className="block text-[11px] tracking-[0.06em] text-[#161613] uppercase"
         >
           {locale === "en"
             ? "Add your own value"
@@ -736,20 +738,20 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
                 ? "e.g. Hospitality, Craftsmanship, Stewardship…"
                 : "Bijv. Gastvrijheid, Vakmanschap, Rentmeesterschap…"
             }
-            className="h-10 min-w-0 flex-1 rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-950 placeholder:text-zinc-400 transition-all focus:border-zinc-400 focus:outline-none focus:ring-4 focus:ring-zinc-950/[0.04] disabled:cursor-not-allowed disabled:bg-zinc-100 disabled:text-zinc-400"
+            className="h-10 min-w-0 flex-1 rounded-none border border-[#D6D3CB] bg-[#FFFFFF] px-3 text-[13px] text-[#161613] placeholder:text-[#76746E] transition-colors focus:border-[#161613] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#EEEDE8] disabled:text-[#76746E]"
           />
           <button
             type="button"
             onClick={handleAddCustomValue}
             disabled={maxReached || customInput.trim().length === 0}
-            className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-[#09090B] px-3.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#264B96]"
+            className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-none bg-[#161613] px-4 text-[12px] font-normal text-white transition-colors hover:bg-[#333333] disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#161613]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{locale === "en" ? "Add" : "Toevoegen"}</span>
           </button>
         </div>
         {maxReached && (
-          <p className="mt-1.5 text-[11px] text-zinc-500">
+          <p className="mt-1.5 text-[11px] text-[#76746E]">
             {locale === "en"
               ? "Remove one selected value above to add a personal value."
               : "Verwijder eerst een gekozen kernwaarde hierboven om een eigen waarde toe te voegen."}
@@ -758,14 +760,14 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
       </div>
 
       {/* Brief family story or note */}
-      <div className="mt-8 border-t border-zinc-200/75 pt-7">
+      <div className="mt-8 border-t border-[#D6D3CB] pt-7">
         <label
           htmlFor="wizard-family-story"
-          className="block text-sm font-medium text-zinc-900"
+          className="block text-[12px] tracking-[0.04em] text-[#161613] uppercase"
         >
           {t.wizard.origin.storyLabel}
         </label>
-        <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+        <p className="mt-1 text-[12px] leading-[18px] text-[#76746E]">
           {locale === "en"
             ? "What defines your family? A shared conviction, turning point, or quiet tradition you wish to pass down."
             : "Wat typeert jullie familie? Een gedeelde overtuiging, kantelpunt of gewoonte die u wilt meegeven."}
@@ -776,7 +778,7 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
           value={answers.familyStory}
           onChange={(e) => onUpdate({ familyStory: e.target.value })}
           placeholder={t.wizard.origin.storyPlaceholder}
-          className="mt-2.5 w-full rounded-lg border border-zinc-200 bg-white px-3.5 py-3 text-sm leading-relaxed text-zinc-950 placeholder:text-zinc-400 transition-all focus:border-zinc-400 focus:outline-none focus:ring-4 focus:ring-zinc-950/[0.04]"
+          className="mt-2.5 w-full rounded-none border border-[#D6D3CB] bg-[#FFFFFF] px-3.5 py-3 text-[14px] leading-[21px] text-[#161613] placeholder:text-[#76746E] transition-colors focus:border-[#161613] focus:outline-none"
         />
       </div>
     </div>

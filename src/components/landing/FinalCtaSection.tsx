@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { useLocale } from "@/lib/i18n";
@@ -8,8 +9,10 @@ import { useDesignStore } from "@/store/designStore";
 
 export function FinalCtaSection() {
   const router = useRouter();
-  const { locale, t } = useLocale();
+  const { locale } = useLocale();
+  const isEn = locale === "en";
   const setSurveyStep = useDesignStore((s) => s.setSurveyStep);
+  const [stationeryImgError, setStationeryImgError] = useState(false);
 
   function handleStartWizard() {
     setSurveyStep(1);
@@ -17,39 +20,50 @@ export function FinalCtaSection() {
   }
 
   return (
-    <section className="bg-white py-16 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-8 rounded-2xl bg-[#09090B] px-6 py-12 text-white sm:px-12 sm:py-16 lg:flex-row lg:items-center">
-          <div className="min-w-0 max-w-xl">
-            <h2 className="text-2xl font-semibold tracking-[-0.03em] text-white sm:text-3xl">
-              {locale === "en"
-                ? "Create your family coat of arms today."
-                : "Ontwerp vandaag nog uw familiewapen."}
-            </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-zinc-400 sm:text-base">
-              {locale === "en"
-                ? "Begin with your surname in four calm steps—free to design and explore."
-                : "Start met uw familienaam in vier rustige stappen — vrijblijvend te ontwerpen."}
-            </p>
-          </div>
+    <section className="border-t border-[#D6D3CB] bg-[#F6F5F1] text-[#161613]">
+      {/* Direction 2: Monumental Centered Heritage Statement */}
+      <div className="mx-auto max-w-[1440px] px-5 py-20 text-center sm:px-7 sm:py-28">
+        <h2 className="mx-auto max-w-[780px] font-serif text-[32px] font-normal leading-[1.08] tracking-[-0.04em] text-[#161613] sm:text-[42px] lg:text-[44px]">
+          {isEn
+            ? "Heraldic traditions span over a thousand years, connecting generations through symbols of identity and legacy."
+            : "Heraldische tradities overspannen meer dan duizend jaar en verbinden generaties door symbolen van identiteit en erfgoed."}
+        </h2>
 
-          <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
-            <button
-              type="button"
-              onClick={handleStartWizard}
-              className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-white px-5 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B]"
-            >
-              <span>{t.landing.closingCta}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+        <p className="mx-auto mt-6 max-w-[440px] font-sans text-[15px] leading-[1.45] text-[#76746E]">
+          {isEn
+            ? "Armorial bridges this timeless craft with the digital studio — preserving lineage, honouring story, and creating heirlooms for the families of today."
+            : "Armorial verbindt dit tijdloze ambacht met de moderne studio — om herkomst te bewaren en blijvende erfstukken te scheppen voor de families van vandaag."}
+        </p>
 
-            <Link
-              href="/shop"
-              className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-transparent px-5 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-900 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B]"
-            >
-              {t.landing.closingSecondaryCta}
-            </Link>
-          </div>
+        <div className="mt-8 flex justify-center">
+          <button
+            type="button"
+            onClick={handleStartWizard}
+            className="btn-ink"
+          >
+            <span>{isEn ? "Start your interview" : "Start uw interview"}</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {/* Full-Bleed Closing Studio Stationery Plate */}
+      <div className="w-full pb-6">
+        <div className="relative h-[420px] w-full overflow-hidden bg-[#EEEDE8] sm:h-[560px]">
+          {!stationeryImgError && (
+            <Image
+              src="/images/studio-stationery.png"
+              alt={
+                isEn
+                  ? "Bespoke heraldic letterpress stationery and archival crest folders on pale stone"
+                  : "Op maat gedrukt heraldisch briefpapier en wapendossiers op lichte natuursteen"
+              }
+              fill
+              unoptimized
+              onError={() => setStationeryImgError(true)}
+              className="object-cover object-center"
+            />
+          )}
         </div>
       </div>
     </section>

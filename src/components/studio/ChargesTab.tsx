@@ -121,12 +121,12 @@ export function ChargesTab() {
       {/* Main Charge Picker (all 19 charges including Peony) */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-sans text-sm font-medium text-[#111827]">
+          <h3 className="font-sans text-[12px] tracking-[0.04em] text-[#161613] uppercase">
             {locale === 'en' ? 'Primary Charge' : 'Hoofdfiguur'}
           </h3>
-          <span className="text-xs text-[#6B7280]">
+          <span className="text-[12px] text-[#76746E]">
             {locale === 'en' ? 'Selected:' : 'Gekozen:'}{' '}
-            <strong className="font-medium text-[#111827]">
+            <strong className="font-normal text-[#161613]">
               {selectedMainCharge.name}
             </strong>
           </span>
@@ -138,10 +138,10 @@ export function ChargesTab() {
             type="button"
             onClick={() => setCategoryFilter('alle')}
             className={cn(
-              'rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors',
+              'cursor-pointer rounded-none border px-2.5 py-1 text-[11px] font-normal transition-colors',
               categoryFilter === 'alle'
-                ? 'border-zinc-950 bg-[#09090B] text-white'
-                : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:border-[#D1D5DB] hover:text-[#111827]'
+                ? 'border-[#161613] bg-[#161613] text-white'
+                : 'border-[#D6D3CB] bg-[#FFFFFF] text-[#76746E] hover:border-[#777777] hover:text-[#161613]'
             )}
           >
             {locale === 'en'
@@ -154,10 +154,10 @@ export function ChargesTab() {
               type="button"
               onClick={() => setCategoryFilter(cat.id)}
               className={cn(
-                'rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors',
+                'cursor-pointer rounded-none border px-2.5 py-1 text-[11px] font-normal transition-colors',
                 categoryFilter === cat.id
-                  ? 'border-zinc-950 bg-[#09090B] text-white'
-                  : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:border-[#D1D5DB] hover:text-[#111827]'
+                  ? 'border-[#161613] bg-[#161613] text-white'
+                  : 'border-[#D6D3CB] bg-[#FFFFFF] text-[#76746E] hover:border-[#777777] hover:text-[#161613]'
               )}
             >
               {localizeChargeCategory(cat.id, cat.label, locale)}
@@ -178,10 +178,10 @@ export function ChargesTab() {
                 aria-pressed={active}
                 title={`${localized.name} — ${localized.shortMeaning}`}
                 className={cn(
-                  'group flex flex-col items-center gap-1 rounded-md border px-2 py-2.5 text-center transition-colors',
+                  'group flex cursor-pointer flex-col items-center gap-1 rounded-none border px-2 py-2.5 text-center transition-colors',
                   active
-                    ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
-                    : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
+                    ? 'border-[#161613] bg-[#EEEDE8]'
+                    : 'border-[#D6D3CB] bg-[#FFFFFF] hover:border-[#777777] hover:bg-[#F6F5F1]'
                 )}
               >
                 <ChargeIcon
@@ -190,7 +190,7 @@ export function ChargesTab() {
                   size={34}
                   className="transition-transform group-hover:scale-105"
                 />
-                <span className="line-clamp-1 text-[11px] font-medium text-[#111827]">
+                <span className="line-clamp-1 text-[11px] text-[#161613]">
                   {localized.name}
                 </span>
               </button>
@@ -199,8 +199,8 @@ export function ChargesTab() {
         </div>
 
         {/* Symbolism blurb of selected main charge */}
-        <div className="rounded-md border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2.5 text-xs leading-relaxed text-[#4B5563]">
-          <strong className="font-medium text-[#111827]">
+        <div className="rounded-none border border-[#D6D3CB] bg-[#F6F5F1] px-3.5 py-2.5 text-[12px] leading-[18px] text-[#76746E]">
+          <strong className="font-normal text-[#161613]">
             {selectedMainCharge.name}:
           </strong>{' '}
           {selectedMainCharge.symbolism}
@@ -238,12 +238,12 @@ export function ChargesTab() {
       {/* Charge Layout (all 5 layouts including chief-triad) */}
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between">
-          <h3 className="font-sans text-sm font-medium text-[#111827]">
+          <h3 className="font-sans text-[12px] tracking-[0.04em] text-[#161613] uppercase">
             {locale === 'en'
               ? 'Arrangement & Composition'
               : 'Schikking & compositie'}
           </h3>
-          <span className="text-xs text-[#6B7280]">
+          <span className="text-[11px] text-[#76746E]">
             {CHARGE_LAYOUTS.length}{' '}
             {locale === 'en' ? 'layouts' : 'composities'}
           </span>
@@ -259,16 +259,16 @@ export function ChargesTab() {
                 onClick={() => handleLayoutChange(layout.id)}
                 aria-pressed={active}
                 className={cn(
-                  'rounded-md border p-3 text-left transition-colors',
+                  'cursor-pointer rounded-none border p-3 text-left transition-colors',
                   active
-                    ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
-                    : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
+                    ? 'border-[#161613] bg-[#EEEDE8]'
+                    : 'border-[#D6D3CB] bg-[#FFFFFF] hover:border-[#777777] hover:bg-[#F6F5F1]'
                 )}
               >
-                <div className="text-xs font-medium text-[#111827]">
+                <div className="text-[12px] text-[#161613]">
                   {localized.label}
                 </div>
-                <div className="mt-0.5 text-[11px] leading-snug text-[#6B7280]">
+                <div className="mt-0.5 text-[11px] leading-snug text-[#76746E]">
                   {localized.description}
                 </div>
               </button>
@@ -279,10 +279,10 @@ export function ChargesTab() {
 
       {/* Chief Flanking Pair (for chief-triad, in-chief-two, or chief ordinary) */}
       {showsChiefPairSection && (
-        <div className="space-y-4 rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-4">
+        <div className="space-y-4 rounded-none border border-[#D6D3CB] bg-[#F6F5F1] p-4">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h4 className="font-sans text-xs font-semibold uppercase tracking-[0.06em] text-[#111827]">
+              <h4 className="font-sans text-[11px] uppercase tracking-[0.06em] text-[#161613]">
                 {isChiefTriad
                   ? locale === 'en'
                     ? 'Flanking Charges (Left & Right in Chief)'
@@ -291,7 +291,7 @@ export function ChargesTab() {
                     ? 'Accompanying Charges in Chief'
                     : 'Begeleidende figuren in het schildhoofd'}
               </h4>
-              <p className="mt-0.5 text-[11px] text-[#6B7280]">
+              <p className="mt-0.5 text-[11px] text-[#76746E]">
                 {isChiefTriad
                   ? locale === 'en'
                     ? 'Two symmetrical emblems flanking the central beacon in the upper shield.'
@@ -310,7 +310,7 @@ export function ChargesTab() {
                     chiefChargeColor: undefined,
                   })
                 }
-                className="shrink-0 text-[11px] font-medium text-[#264B96] underline-offset-2 hover:underline"
+                className="shrink-0 cursor-pointer text-[11px] text-[#161613] underline underline-offset-4 hover:text-[#333333]"
               >
                 {locale === 'en' ? 'Remove' : 'Verwijder'}
               </button>
@@ -334,10 +334,10 @@ export function ChargesTab() {
                   aria-pressed={active}
                   title={localized.name}
                   className={cn(
-                    'flex flex-col items-center gap-1 rounded border p-1.5 transition-colors',
+                    'flex cursor-pointer flex-col items-center gap-1 rounded-none border p-1.5 transition-colors',
                     active
-                      ? 'border-[#264B96] bg-white ring-1 ring-[#264B96]/35'
-                      : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
+                      ? 'border-[#161613] bg-[#EEEDE8]'
+                      : 'border-[#D6D3CB] bg-[#FFFFFF] hover:border-[#777777]'
                   )}
                 >
                   <ChargeIcon
@@ -345,7 +345,7 @@ export function ChargesTab() {
                     tincture={effectiveChiefColor}
                     size={24}
                   />
-                  <span className="line-clamp-1 text-[10px] font-medium text-[#111827]">
+                  <span className="line-clamp-1 text-[10px] text-[#161613]">
                     {localized.name}
                   </span>
                 </button>
@@ -376,14 +376,14 @@ export function ChargesTab() {
 
       {/* Central Chief Symbol (specifically for chief-triad) */}
       {isChiefTriad && (
-        <div className="space-y-4 rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-4">
+        <div className="space-y-4 rounded-none border border-[#D6D3CB] bg-[#F6F5F1] p-4">
           <div>
-            <h4 className="font-sans text-xs font-semibold uppercase tracking-[0.06em] text-[#111827]">
+            <h4 className="font-sans text-[11px] uppercase tracking-[0.06em] text-[#161613]">
               {locale === 'en'
                 ? 'Central Chief Emblem (Centre)'
                 : 'Centraal schildhoofdsymbool (midden)'}
             </h4>
-            <p className="mt-0.5 text-[11px] text-[#6B7280]">
+            <p className="mt-0.5 text-[11px] text-[#76746E]">
               {locale === 'en'
                 ? 'The central beacon in chief (e.g. a golden eight-pointed star between two silver peonies).'
                 : 'Het middelste baken in het schildhoofd (bijv. een gouden achtpuntige ster tussen twee zilveren pioenen).'}
@@ -407,10 +407,10 @@ export function ChargesTab() {
                   aria-pressed={active}
                   title={localized.name}
                   className={cn(
-                    'flex flex-col items-center gap-1 rounded border p-1.5 transition-colors',
+                    'flex cursor-pointer flex-col items-center gap-1 rounded-none border p-1.5 transition-colors',
                     active
-                      ? 'border-[#264B96] bg-white ring-1 ring-[#264B96]/35'
-                      : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
+                      ? 'border-[#161613] bg-[#EEEDE8]'
+                      : 'border-[#D6D3CB] bg-[#FFFFFF] hover:border-[#777777]'
                   )}
                 >
                   <ChargeIcon
@@ -418,7 +418,7 @@ export function ChargesTab() {
                     tincture={effectiveCenterColor}
                     size={24}
                   />
-                  <span className="line-clamp-1 text-[10px] font-medium text-[#111827]">
+                  <span className="line-clamp-1 text-[10px] text-[#161613]">
                     {localized.name}
                   </span>
                 </button>

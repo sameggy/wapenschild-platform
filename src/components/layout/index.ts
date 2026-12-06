@@ -1,2 +1,2 @@
-export { SiteHeader, HeraldicEmblem } from "./SiteHeader";
+export { SiteHeader, HeraldicEmblem, MinimalLocaleSwitch } from "./SiteHeader";
 export { SiteFooter } from "./SiteFooter";

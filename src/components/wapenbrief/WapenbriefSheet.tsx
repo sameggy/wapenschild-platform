@@ -144,38 +144,46 @@ export function WapenbriefSheet({
   return (
     <article
       aria-label={`${t.result.certificate.eyebrow} ${t.result.dossier.coatOfArmsOf} ${familyName}`}
-      className="wapenbrief-sheet relative mx-auto max-w-[820px] rounded-xs border border-[#172540] bg-white p-6 sm:p-11 md:p-14 print:p-6"
+      className="wapenbrief-sheet relative mx-auto max-w-[820px] rounded-none border border-[#161613] bg-[#FFFFFF] p-6 text-[#161613] sm:p-11 md:p-14 print:bg-white print:p-6"
     >
-      {/* Clean inner hairline frame (Swiss typographic, zero flourishes) */}
+      {/* Clean inner hairline frame (European archival monograph, zero flourishes) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-2.5 border border-[#E5E7EB] print:inset-2"
+        className="pointer-events-none absolute inset-2.5 border border-[#D6D3CB] print:inset-2 print:border-[#D6D3CB]"
       />
 
       <div className="relative space-y-6 print:space-y-3.5">
         {/* Top Archival Metadata Bar */}
         <header className="wapenbrief-section">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2.5 text-[10px] text-[#6B7280] sm:text-[11px]">
-            <span className="font-medium uppercase tracking-[0.12em] text-[#264B96]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#777777] pb-2.5 text-[10px] text-[#76746E] sm:text-[11px]">
+            <span className="inline-flex items-center gap-2 uppercase tracking-[0.14em] text-[#161613]">
+              <span
+                aria-hidden="true"
+                className="inline-block h-1.5 w-1.5 rotate-45 bg-[#B5362B]"
+              />
               {t.result.certificate.issuedBy}
             </span>
-            <span className="font-mono tracking-wider text-[#6B7280]">
+            <span className="font-mono tracking-wider text-[#76746E]">
               {t.result.dossier.referenceLabel}{' '}
-              <strong className="font-medium text-[#111827]">
+              <strong className="font-normal text-[#161613]">
                 {dossier.referenceId}
               </strong>
             </span>
           </div>
 
           <div className="mt-6 text-center print:mt-3">
-            <span className="editorial-eyebrow">
+            <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-[#76746E]">
+              <span
+                aria-hidden="true"
+                className="inline-block h-1.5 w-1.5 rotate-45 bg-[#B5362B]"
+              />
               {t.result.certificate.eyebrow}
             </span>
-            <h1 className="mt-2.5 font-serif text-3xl font-medium tracking-tight text-[#264B96] sm:text-5xl print:mt-1.5 print:text-3xl">
+            <h1 className="mt-2.5 font-serif text-[38px] font-normal leading-[1.06] tracking-[-0.035em] text-[#161613] sm:text-[52px] print:mt-1.5 print:text-3xl">
               {t.result.dossier.coatOfArmsOf} {familyName}
             </h1>
             {subtitleParts.length > 0 && (
-              <p className="mt-1.5 font-serif text-sm italic text-[#6B7280] sm:text-base print:mt-1 print:text-xs">
+              <p className="mt-1.5 font-serif text-[15px] italic text-[#76746E] sm:text-[16px] print:mt-1 print:text-xs">
                 {subtitleParts.join(' · ')}
               </p>
             )}
@@ -218,11 +226,11 @@ export function WapenbriefSheet({
 
           {config.showMotto && ribbonMotto && (
             <div className="mt-3 text-center print:mt-1.5">
-              <p className="font-serif text-base font-medium uppercase tracking-[0.12em] text-[#111827] sm:text-lg print:text-xs">
+              <p className="font-serif text-[17px] font-normal uppercase tracking-[0.12em] text-[#161613] sm:text-[20px] print:text-xs">
                 &ldquo;{ribbonMotto}&rdquo;
               </p>
               {hasDistinctDutchSubtitle && (
-                <p className="mt-0.5 font-serif text-sm italic text-[#6B7280] print:text-[11px]">
+                <p className="mt-0.5 font-serif text-[14px] italic text-[#76746E] print:text-[11px]">
                   {dutchMotto}
                 </p>
               )}
@@ -231,29 +239,37 @@ export function WapenbriefSheet({
         </section>
 
         {/* Formal Heraldic Blazon */}
-        <section className="wapenbrief-section rounded-md border border-[#E5E7EB] bg-[#F8F9FB] px-5 py-4 print:px-4 print:py-2.5">
-          <h2 className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#264B96]">
+        <section className="wapenbrief-section rounded-none border border-[#D6D3CB] bg-[#F6F5F1] px-5 py-4 print:bg-white print:px-4 print:py-2.5">
+          <h2 className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-[#76746E]">
+            <span
+              aria-hidden="true"
+              className="inline-block h-1.5 w-1.5 rotate-45 bg-[#B5362B]"
+            />
             {t.result.certificate.blazonHeading}
           </h2>
-          <blockquote className="editorial-quote mt-2 font-serif text-base italic leading-relaxed text-[#111827] sm:text-lg print:mt-1 print:text-[12.5px] print:leading-snug">
+          <blockquote className="mt-2 border-l-2 border-[#161613] pl-4 font-serif text-[17px] italic leading-[25px] text-[#161613] sm:text-[19px] print:mt-1 print:text-[12.5px] print:leading-snug">
             &ldquo;{dossier.blazon}&rdquo;
           </blockquote>
         </section>
 
         {/* Concise Symbolism Summary */}
         <section className="wapenbrief-section space-y-2.5 print:space-y-1.5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E7EB] pb-1.5">
-            <h2 className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#264B96]">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#D6D3CB] pb-1.5">
+            <h2 className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-[#76746E]">
+              <span
+                aria-hidden="true"
+                className="inline-block h-1.5 w-1.5 rotate-45 bg-[#B5362B]"
+              />
               {locale === 'en'
                 ? 'Symbolism & Provenance'
                 : 'Symboliek & Duiding'}
             </h2>
-            <span className="text-[11px] text-[#6B7280] print:text-[9.5px]">
+            <span className="text-[11px] text-[#76746E] print:text-[9.5px]">
               {dossier.etymology.literalMeaning}
             </span>
           </div>
 
-          <div className="space-y-2 text-sm leading-relaxed text-[#4B5563] print:space-y-1 print:text-[10.5px] print:leading-snug">
+          <div className="space-y-2 text-[13px] leading-[20px] text-[#76746E] print:space-y-1 print:text-[10.5px] print:leading-snug">
             {summaryParagraphs.map((paragraph, index) => (
               <p key={index}>{paragraph}</p>
             ))}
@@ -262,13 +278,17 @@ export function WapenbriefSheet({
 
         {/* Crisp Tincture Swatch Strip */}
         <section className="wapenbrief-section space-y-2.5 print:space-y-1.5">
-          <div className="flex items-baseline justify-between gap-2 border-b border-[#E5E7EB] pb-1.5">
-            <h2 className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#264B96]">
+          <div className="flex items-baseline justify-between gap-2 border-b border-[#D6D3CB] pb-1.5">
+            <h2 className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-[#76746E]">
+              <span
+                aria-hidden="true"
+                className="inline-block h-1.5 w-1.5 rotate-45 bg-[#B5362B]"
+              />
               {locale === 'en'
                 ? 'Heraldic Tinctures'
                 : 'Heraldische Tincturen'}
             </h2>
-            <span className="text-[11px] text-[#6B7280] print:text-[9.5px]">
+            <span className="text-[11px] text-[#76746E] print:text-[9.5px]">
               {usedTinctures.length}{' '}
               {locale === 'en'
                 ? usedTinctures.length === 1
@@ -284,17 +304,17 @@ export function WapenbriefSheet({
             {usedTinctures.map((tincture) => (
               <div
                 key={tincture.id}
-                className="flex min-w-0 items-center gap-2.5 rounded border border-[#E5E7EB] bg-white px-2.5 py-2 print:px-2 print:py-1.5"
+                className="flex min-w-0 items-center gap-2.5 rounded-none border border-[#D6D3CB] bg-[#FFFFFF] px-2.5 py-2 print:px-2 print:py-1.5"
               >
                 <span
-                  className="h-6 w-6 shrink-0 rounded-xs border border-black/15 print:h-5 print:w-5"
+                  className="h-6 w-6 shrink-0 rounded-none border border-black/15 print:h-5 print:w-5"
                   style={{ backgroundColor: tincture.hex }}
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-medium leading-tight text-[#111827] print:text-[10px]">
+                  <p className="truncate text-[12px] leading-tight text-[#161613] print:text-[10px]">
                     {locale === 'en' ? tincture.englishName : tincture.name}
                   </p>
-                  <p className="truncate text-[10px] leading-tight text-[#6B7280] print:text-[8.5px]">
+                  <p className="truncate text-[10px] leading-tight text-[#76746E] print:text-[8.5px]">
                     {tincture.kind === 'metal'
                       ? t.result.dossier.sections.symbolism.metalBadge
                       : t.result.dossier.sections.symbolism.colourBadge}{' '}
@@ -310,9 +330,9 @@ export function WapenbriefSheet({
         </section>
 
         {/* Understated Archival Colophon */}
-        <footer className="wapenbrief-section flex flex-wrap items-baseline justify-between gap-3 border-t border-[#E5E7EB] pt-3.5 text-[11px] leading-relaxed text-[#6B7280] print:pt-2 print:text-[8.5px] print:leading-snug">
+        <footer className="wapenbrief-section flex flex-wrap items-baseline justify-between gap-3 border-t border-[#777777] pt-3.5 text-[11px] leading-[17px] text-[#76746E] print:pt-2 print:text-[8.5px] print:leading-snug">
           <p className="max-w-xl">{t.result.certificate.registrationNote}</p>
-          <span className="shrink-0 font-mono text-[10px] text-[#6B7280] print:text-[8.5px]">
+          <span className="shrink-0 font-mono text-[10px] text-[#76746E] print:text-[8.5px]">
             Armorial · {dossier.referenceId}
           </span>
         </footer>

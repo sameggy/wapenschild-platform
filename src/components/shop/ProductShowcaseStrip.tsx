@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Plus } from 'lucide-react';
+import { Check, Plus } from 'lucide-react';
 import { DEFAULT_CREST_CONFIG } from '@/data/examples';
 import {
   PRODUCTS,
@@ -58,6 +58,8 @@ function ShowcaseTile({
     group.choices.some((c) => Boolean(c.hex))
   );
 
+  const categoryLabel = t.shop.categories[product.category];
+
   const handleSelectOption = (groupKey: string, choiceId: string) => {
     setSelectedOptions((prev) => ({ ...prev, [groupKey]: choiceId }));
   };
@@ -96,26 +98,29 @@ function ShowcaseTile({
   };
 
   return (
-    <article className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-zinc-200/80 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-zinc-300/90 hover:shadow-[0_10px_28px_-14px_rgba(9,9,11,0.12)]">
-      <div className="relative overflow-hidden bg-[#F5F6F8]">
+    <article className="group flex min-w-0 flex-col rounded-none">
+      {/* Tall #EEEDE8 Gallery Photography Plate (0px sharp edges) */}
+      <div className="relative flex aspect-[5/6] w-full items-center justify-center overflow-hidden rounded-none bg-[#EEEDE8]">
         <Link
           href={`/shop#${product.id}`}
-          className="block"
+          className="flex h-full w-full items-center justify-center overflow-hidden"
           aria-label={product.title[locale]}
         >
-          <ProductMockup
-            productId={product.id}
-            config={config}
-            colorOption={selectedOptions.color}
-            frameOption={selectedOptions.frame}
-            finishOption={selectedOptions.finish}
-            illustratedImageUrl={showIllustrated ? illustratedImageUrl : null}
-            className="transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-          />
+          <div className="h-full aspect-[4/3] shrink-0 transition-transform duration-300 ease-out group-hover:scale-[1.03]">
+            <ProductMockup
+              productId={product.id}
+              config={config}
+              colorOption={selectedOptions.color}
+              frameOption={selectedOptions.frame}
+              finishOption={selectedOptions.finish}
+              illustratedImageUrl={showIllustrated ? illustratedImageUrl : null}
+              className="h-full w-full"
+            />
+          </div>
         </Link>
 
         {supportsIllustration && (
-          <div className="absolute right-2.5 bottom-2.5 z-10 inline-flex items-center gap-0.5 rounded-lg border border-zinc-200/90 bg-white/90 p-0.5 shadow-sm backdrop-blur-md">
+          <div className="absolute right-2.5 bottom-2.5 z-10 inline-flex items-center border border-[#D6D3CB] bg-[#F6F5F1]/95 p-0.5 backdrop-blur-sm">
             <button
               type="button"
               onClick={(e) => {
@@ -124,10 +129,10 @@ function ShowcaseTile({
               }}
               aria-pressed={showIllustrated}
               className={cn(
-                'rounded-md px-2 py-0.5 text-[10px] font-medium transition-colors',
+                'rounded-none px-2 py-0.5 text-[10px] font-normal transition-colors',
                 showIllustrated
-                  ? 'bg-[#09090B] text-white'
-                  : 'text-zinc-600 hover:text-zinc-950'
+                  ? 'bg-[#161613] text-white'
+                  : 'text-[#76746E] hover:text-[#161613]'
               )}
             >
               {locale === 'nl' ? 'Geïllustreerd' : 'Illustrated'}
@@ -140,10 +145,10 @@ function ShowcaseTile({
               }}
               aria-pressed={!showIllustrated}
               className={cn(
-                'rounded-md px-2 py-0.5 text-[10px] font-medium transition-colors',
+                'rounded-none px-2 py-0.5 text-[10px] font-normal transition-colors',
                 !showIllustrated
-                  ? 'bg-[#09090B] text-white'
-                  : 'text-zinc-600 hover:text-zinc-950'
+                  ? 'bg-[#161613] text-white'
+                  : 'text-[#76746E] hover:text-[#161613]'
               )}
             >
               Vector
@@ -152,28 +157,27 @@ function ShowcaseTile({
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className="truncate text-[15px] font-semibold tracking-[-0.015em] text-zinc-950">
-            <Link
-              href={`/shop#${product.id}`}
-              className="transition-colors hover:text-zinc-600"
-            >
-              {product.title[locale]}
-            </Link>
-          </h3>
-          <span className="shrink-0 text-sm font-medium tabular-nums text-zinc-900">
-            {formatPriceEur(product.priceCents, locale)}
-          </span>
-        </div>
+      {/* Crisp 1px Hairline Rule */}
+      <div className="mt-3.5 h-px w-full bg-[#777777] transition-colors duration-200 group-hover:bg-[#161613]" />
 
-        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-500">
-          {product.subtitle[locale]}
+      {/* Refined Gallery Caption */}
+      <div className="mt-3.5 flex min-w-0 flex-1 flex-col">
+        <h3 className="truncate font-sans text-[13px] font-normal leading-[18px] text-[#161613]">
+          <Link
+            href={`/shop#${product.id}`}
+            className="transition-colors hover:text-[#333333]"
+          >
+            {product.title[locale]}
+          </Link>
+        </h3>
+
+        <p className="mt-0.5 font-sans text-[12px] leading-[16px] text-[#76746E] tabular-nums">
+          {categoryLabel} · {formatPriceEur(product.priceCents, locale)}
         </p>
 
-        {/* Clean Swatch Dots */}
+        {/* Clean Inline Swatch Dots */}
         {primarySwatchGroup && (
-          <div className="mt-3.5 flex items-center gap-2">
+          <div className="mt-3 flex items-center gap-2">
             {primarySwatchGroup.choices.map((choice) => {
               const isSelected =
                 selectedOptions[primarySwatchGroup.key] === choice.id;
@@ -188,16 +192,16 @@ function ShowcaseTile({
                   aria-label={`${primarySwatchGroup.label[locale]}: ${choice.label[locale]}`}
                   aria-pressed={isSelected}
                   className={cn(
-                    'h-3.5 w-3.5 rounded-full border border-black/15 transition-all',
+                    'h-3 w-3 rounded-full border border-black/20 transition-all',
                     isSelected
-                      ? 'ring-2 ring-zinc-900 ring-offset-2'
-                      : 'hover:scale-110'
+                      ? 'ring-1 ring-[#161613] ring-offset-2 ring-offset-[#F6F5F1]'
+                      : 'opacity-80 hover:opacity-100'
                   )}
-                  style={{ backgroundColor: choice.hex ?? '#E5E7EB' }}
+                  style={{ backgroundColor: choice.hex ?? '#D6D3CB' }}
                 />
               );
             })}
-            <span className="ml-1 truncate text-[11px] text-zinc-500">
+            <span className="ml-0.5 truncate text-[11px] text-[#76746E]">
               {
                 primarySwatchGroup.choices.find(
                   (c) => c.id === selectedOptions[primarySwatchGroup.key]
@@ -212,10 +216,10 @@ function ShowcaseTile({
             type="button"
             onClick={handleQuickAdd}
             className={cn(
-              'inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors',
+              'inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-none border px-3 text-[12px] font-normal transition-colors',
               justAdded
-                ? 'border-zinc-900 bg-[#09090B] text-white'
-                : 'border-zinc-200 bg-white text-zinc-900 hover:border-[#09090B] hover:bg-[#09090B] hover:text-white'
+                ? 'border-[#161613] bg-[#161613] text-white'
+                : 'border-[#161613] bg-transparent text-[#161613] hover:bg-[#161613] hover:text-white'
             )}
           >
             {justAdded ? (
@@ -250,7 +254,9 @@ export function ProductShowcaseStrip({
         .aiIllustrationUrl ?? null
   );
   const activeConfig =
-    config ?? (hydrated ? storeConfig : DEFAULT_CREST_CONFIG) ?? DEFAULT_CREST_CONFIG;
+    config ??
+    (hydrated ? storeConfig : DEFAULT_CREST_CONFIG) ??
+    DEFAULT_CREST_CONFIG;
   const activeIllustrationUrl =
     illustratedImageUrl !== undefined
       ? illustratedImageUrl
@@ -279,31 +285,21 @@ export function ProductShowcaseStrip({
   return (
     <section
       className={cn(
-        'no-print border-t border-zinc-200/75 bg-white py-16 md:py-24',
+        'no-print border-t border-[#D6D3CB] bg-[#F6F5F1] py-16 md:py-24',
         className
       )}
     >
-      <div className="mx-auto max-w-6xl px-6">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div className="max-w-xl">
-            <h2 className="text-2xl font-semibold tracking-[-0.03em] text-zinc-950 sm:text-3xl">
-              {title}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-500 sm:text-[15px]">
-              {subtitle}
-            </p>
-          </div>
-
-          <Link
-            href="/shop"
-            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-zinc-900 transition-colors hover:text-[#264B96]"
-          >
-            <span>{viewAllCta}</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-7">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="font-serif text-[40px] font-normal leading-[1.02] tracking-[-0.045em] text-[#161613] sm:text-[54px] md:text-[64px]">
+            {title}
+          </h2>
+          <p className="mx-auto mt-4 max-w-md font-sans text-[14px] leading-[21px] text-[#76746E] sm:text-[15px]">
+            {subtitle}
+          </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4">
           {showcaseProducts.map((product) => (
             <ShowcaseTile
               key={product.id}
@@ -312,6 +308,15 @@ export function ProductShowcaseStrip({
               illustratedImageUrl={activeIllustrationUrl}
             />
           ))}
+        </div>
+
+        <div className="mt-14 flex justify-center">
+          <Link
+            href="/shop"
+            className="inline-flex min-h-[36px] items-center justify-center rounded-none bg-[#161613] px-5 py-2 font-sans text-[12px] font-normal text-white transition-colors hover:bg-[#333333]"
+          >
+            {viewAllCta}
+          </Link>
         </div>
       </div>
     </section>

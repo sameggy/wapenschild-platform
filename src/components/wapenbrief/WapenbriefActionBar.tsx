@@ -314,14 +314,14 @@ export function WapenbriefActionBar({
   };
 
   return (
-    <div className="no-print mb-8 overflow-visible rounded-md border border-[#E5E7EB] bg-white">
+    <div className="no-print mb-8 overflow-visible rounded-none border border-[#D6D3CB] bg-[#FFFFFF]">
       {/* Primary Action Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-        {/* Left: Calm 2-Tab Segmented Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+        {/* Left: Crisp 2-Tab Hairline Switcher */}
         <div
           role="tablist"
           aria-label={locale === 'en' ? 'Document view' : 'Documentweergave'}
-          className="inline-flex max-w-full rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-0.5"
+          className="inline-flex max-w-full rounded-none border border-[#D6D3CB] bg-[#F6F5F1]"
         >
           <button
             type="button"
@@ -329,10 +329,10 @@ export function WapenbriefActionBar({
             aria-selected={activeView === 'dossier'}
             onClick={() => onViewChange('dossier')}
             className={cn(
-              'rounded px-3 py-1.5 text-xs font-medium transition-colors sm:px-3.5 sm:text-sm',
+              'cursor-pointer rounded-none px-3.5 py-1.5 text-[12px] font-normal transition-colors sm:px-4',
               activeView === 'dossier'
-                ? 'bg-white text-[#264B96] shadow-2xs ring-1 ring-[#E5E7EB]'
-                : 'text-[#4B5563] hover:text-[#111827]'
+                ? 'bg-[#161613] text-white'
+                : 'text-[#76746E] hover:text-[#161613]'
             )}
           >
             {t.result.tabs.dossier}
@@ -343,10 +343,10 @@ export function WapenbriefActionBar({
             aria-selected={activeView === 'wapenbrief'}
             onClick={() => onViewChange('wapenbrief')}
             className={cn(
-              'rounded px-3 py-1.5 text-xs font-medium transition-colors sm:px-3.5 sm:text-sm',
+              'cursor-pointer rounded-none px-3.5 py-1.5 text-[12px] font-normal transition-colors sm:px-4',
               activeView === 'wapenbrief'
-                ? 'bg-white text-[#264B96] shadow-2xs ring-1 ring-[#E5E7EB]'
-                : 'text-[#4B5563] hover:text-[#111827]'
+                ? 'bg-[#161613] text-white'
+                : 'text-[#76746E] hover:text-[#161613]'
             )}
           >
             {t.result.tabs.certificate}
@@ -360,9 +360,9 @@ export function WapenbriefActionBar({
             variant="outline"
             size="sm"
             onClick={handleDownloadSvg}
-            className="h-9 border-[#E5E7EB] bg-white text-xs font-medium text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]"
+            className="h-9 rounded-none border-[#D6D3CB] bg-[#FFFFFF] text-[12px] font-normal text-[#161613] hover:border-[#161613] hover:bg-[#EEEDE8]"
           >
-            <Download className="h-3.5 w-3.5 text-[#6B7280]" />
+            <Download className="h-3.5 w-3.5 text-[#76746E]" />
             {t.result.actions.downloadSvg}
           </Button>
 
@@ -376,18 +376,18 @@ export function WapenbriefActionBar({
               aria-haspopup="menu"
               aria-expanded={pngMenuOpen}
               onClick={() => setPngMenuOpen((prev) => !prev)}
-              className="h-9 border-[#E5E7EB] bg-white text-xs font-medium text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]"
+              className="h-9 rounded-none border-[#D6D3CB] bg-[#FFFFFF] text-[12px] font-normal text-[#161613] hover:border-[#161613] hover:bg-[#EEEDE8]"
             >
               {isExportingPng ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#264B96]" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#161613]" />
                   {locale === 'en' ? 'Exporting…' : 'Bezig…'}
                 </>
               ) : (
                 <>
-                  <ImageDown className="h-3.5 w-3.5 text-[#6B7280]" />
+                  <ImageDown className="h-3.5 w-3.5 text-[#76746E]" />
                   {t.result.actions.downloadPng}
-                  <ChevronDown className="h-3.5 w-3.5 text-[#6B7280]" />
+                  <ChevronDown className="h-3.5 w-3.5 text-[#76746E]" />
                 </>
               )}
             </Button>
@@ -400,7 +400,7 @@ export function WapenbriefActionBar({
                     ? 'Select PNG background'
                     : 'Kies PNG-achtergrond'
                 }
-                className="absolute left-0 z-30 mt-1.5 w-56 rounded-md border border-[#E5E7EB] bg-white p-1 shadow-md sm:left-auto sm:right-0"
+                className="absolute left-0 z-30 mt-1.5 w-56 rounded-none border border-[#161613] bg-[#FFFFFF] p-1 sm:left-auto sm:right-0"
               >
                 {pngMenuOptions.map((option) => (
                   <button
@@ -408,12 +408,12 @@ export function WapenbriefActionBar({
                     type="button"
                     role="menuitem"
                     onClick={() => handleDownloadPng(option.id)}
-                    className="flex w-full flex-col rounded px-2.5 py-2 text-left transition-colors hover:bg-[#F8F9FB]"
+                    className="flex w-full cursor-pointer flex-col rounded-none px-2.5 py-2 text-left transition-colors hover:bg-[#EEEDE8]"
                   >
-                    <span className="text-xs font-medium text-[#111827]">
+                    <span className="text-[12px] text-[#161613]">
                       {option.label}
                     </span>
-                    <span className="text-[11px] text-[#6B7280]">
+                    <span className="text-[11px] text-[#76746E]">
                       {option.hint} · 2048px
                     </span>
                   </button>
@@ -426,7 +426,7 @@ export function WapenbriefActionBar({
             type="button"
             size="sm"
             onClick={handlePrint}
-            className="h-9 bg-[#264B96] text-xs font-medium text-white hover:bg-[#1D3B78]"
+            className="h-9 rounded-none bg-[#161613] text-[12px] font-normal text-white hover:bg-[#333333]"
           >
             <Printer className="h-3.5 w-3.5" />
             {t.result.actions.printPdf}
@@ -438,10 +438,10 @@ export function WapenbriefActionBar({
             size="sm"
             onClick={handleCopyShareLink}
             className={cn(
-              'h-9 border-[#E5E7EB] text-xs font-medium transition-colors',
+              'h-9 rounded-none border text-[12px] font-normal transition-colors',
               linkCopied
-                ? 'border-[#1F6341]/35 bg-[#1F6341]/10 text-[#1F6341]'
-                : 'bg-white text-[#111827] hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
+                ? 'border-[#161613] bg-[#EEEDE8] text-[#161613]'
+                : 'border-[#D6D3CB] bg-[#FFFFFF] text-[#161613] hover:border-[#161613] hover:bg-[#EEEDE8]'
             )}
           >
             {linkCopied ? (
@@ -451,7 +451,7 @@ export function WapenbriefActionBar({
               </>
             ) : (
               <>
-                <Share2 className="h-3.5 w-3.5 text-[#6B7280]" />
+                <Share2 className="h-3.5 w-3.5 text-[#76746E]" />
                 {t.result.actions.copyLink}
               </>
             )}
@@ -459,7 +459,7 @@ export function WapenbriefActionBar({
 
           <Link
             href="/configurator"
-            className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-[#4B5563] transition-colors hover:bg-[#F8F9FB] hover:text-[#111827]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-none px-2.5 text-[12px] font-normal text-[#76746E] transition-colors hover:bg-[#EEEDE8] hover:text-[#161613]"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             {t.result.actions.editInStudio}
@@ -468,23 +468,23 @@ export function WapenbriefActionBar({
       </div>
 
       {/* Quiet Editorial AI & Illustrated Edition Sub-Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E5E7EB] bg-[#F8F9FB]/75 px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#D6D3CB] bg-[#F6F5F1] px-4 py-2.5 sm:px-5">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {!isEnriched && (
             <button
               type="button"
               onClick={onEnrichDossier}
               disabled={isEnriching}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 text-xs font-medium text-[#111827] transition-colors hover:border-[#264B96]/40 hover:text-[#264B96] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-none border border-[#D6D3CB] bg-[#FFFFFF] px-3 text-[12px] font-normal text-[#161613] transition-colors hover:border-[#161613] hover:bg-[#EEEDE8] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isEnriching ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#264B96]" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#161613]" />
                   <span>{t.result.actions.enrichingWithAi}</span>
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-3.5 w-3.5 text-[#264B96]" />
+                  <Sparkles className="h-3.5 w-3.5 text-[#B5362B]" />
                   <span>
                     {locale === 'en'
                       ? 'Enrich story with AI'
@@ -496,7 +496,7 @@ export function WapenbriefActionBar({
           )}
 
           {isEnriched && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-[#4B5563]">
+            <span className="inline-flex items-center gap-1.5 text-[12px] text-[#76746E]">
               <Check className="h-3.5 w-3.5 text-[#1F6341]" />
               <span>{t.result.actions.aiEnrichedBadge}</span>
             </span>
@@ -509,7 +509,7 @@ export function WapenbriefActionBar({
               type="button"
               onClick={handleGenerateIllustratedEdition}
               disabled={effectiveIsIllustrating}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#264B96]/30 bg-white px-3 text-xs font-medium text-[#264B96] transition-colors hover:border-[#264B96] hover:bg-[#EEF2FA]/60 disabled:cursor-not-allowed disabled:opacity-65"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-none border border-[#161613] bg-[#FFFFFF] px-3 text-[12px] font-normal text-[#161613] transition-colors hover:bg-[#161613] hover:text-white disabled:cursor-not-allowed disabled:opacity-65"
             >
               {effectiveIsIllustrating ? (
                 <>
@@ -527,9 +527,9 @@ export function WapenbriefActionBar({
             <button
               type="button"
               onClick={onDownloadIllustration}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white px-3 text-xs font-medium text-[#111827] transition-colors hover:border-[#264B96]/40 hover:text-[#264B96]"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-none border border-[#161613] bg-[#FFFFFF] px-3 text-[12px] font-normal text-[#161613] transition-colors hover:bg-[#161613] hover:text-white"
             >
-              <Download className="h-3.5 w-3.5 text-[#264B96]" />
+              <Download className="h-3.5 w-3.5" />
               <span>{t.result.actions.downloadIllustration}</span>
             </button>
           )}
@@ -538,15 +538,15 @@ export function WapenbriefActionBar({
 
       {/* Calm Inline Notices */}
       {(exportError || effectiveIllustrationNotice || enrichNotice) && (
-        <div className="space-y-2 border-t border-[#E5E7EB] px-4 py-2.5">
+        <div className="space-y-2 border-t border-[#D6D3CB] px-4 py-2.5 sm:px-5">
           {exportError && (
-            <p className="rounded border border-[#A6262C]/30 bg-red-50 px-3 py-2 text-xs text-[#A6262C]">
+            <p className="rounded-none border border-[#B5362B] bg-[#FFFFFF] px-3 py-2 text-[12px] text-[#B5362B]">
               {exportError}
             </p>
           )}
 
           {effectiveIllustrationNotice && (
-            <div className="flex items-center justify-between gap-2 rounded border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2 text-xs text-[#4B5563]">
+            <div className="flex items-center justify-between gap-2 rounded-none border border-[#D6D3CB] bg-[#EEEDE8] px-3 py-2 text-[12px] text-[#161613]">
               <span>{effectiveIllustrationNotice}</span>
               <button
                 type="button"
@@ -555,7 +555,7 @@ export function WapenbriefActionBar({
                   onDismissIllustrationNotice();
                 }}
                 aria-label={locale === 'en' ? 'Dismiss' : 'Sluit'}
-                className="shrink-0 rounded p-0.5 text-[#6B7280] hover:text-[#111827]"
+                className="shrink-0 cursor-pointer rounded-none p-0.5 text-[#76746E] hover:text-[#161613]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -563,13 +563,13 @@ export function WapenbriefActionBar({
           )}
 
           {enrichNotice && (
-            <div className="flex items-center justify-between gap-2 rounded border border-[#E5E7EB] bg-[#F8F9FB] px-3 py-2 text-xs text-[#4B5563]">
+            <div className="flex items-center justify-between gap-2 rounded-none border border-[#D6D3CB] bg-[#EEEDE8] px-3 py-2 text-[12px] text-[#161613]">
               <span>{enrichNotice}</span>
               <button
                 type="button"
                 onClick={onDismissEnrichNotice}
                 aria-label={locale === 'en' ? 'Dismiss' : 'Sluit'}
-                className="shrink-0 rounded p-0.5 text-[#6B7280] hover:text-[#111827]"
+                className="shrink-0 cursor-pointer rounded-none p-0.5 text-[#76746E] hover:text-[#161613]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { CoatOfArmsSvg } from "@/components/heraldry";
 import { EXAMPLE_CRESTS } from "@/lib/heraldry";
 import { useLocale } from "@/lib/i18n";
@@ -32,8 +34,10 @@ const EXAMPLE_EN_COPY: Record<
 
 export function ExampleGallerySection() {
   const router = useRouter();
-  const { locale, t } = useLocale();
+  const { locale } = useLocale();
+  const isEn = locale === "en";
   const loadExamplePreset = useDesignStore((s) => s.loadExamplePreset);
+  const [craftPlateError, setCraftPlateError] = useState(false);
 
   function handleInspectExample(example: ExampleCrest) {
     loadExamplePreset(example.config, example.surveyAnswers);
@@ -41,40 +45,36 @@ export function ExampleGallerySection() {
   }
 
   return (
-    <section
-      id="voorbeelden"
-      className="border-t border-zinc-200/75 bg-white py-20 sm:py-28"
-    >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-xl">
-          <h2 className="text-2xl font-semibold tracking-[-0.03em] text-zinc-950 sm:text-3xl">
-            {t.landing.examplesTitle}
+    <section id="voorbeelden" className="bg-[#F6F5F1] text-[#161613]">
+      {/* Centered Monumental Dossier Showcase */}
+      <div className="mx-auto max-w-[1440px] px-5 pb-16 pt-20 sm:px-7 sm:pb-24 sm:pt-28">
+        <div className="mx-auto max-w-[640px] text-center">
+          <h2 className="font-serif text-4xl font-normal leading-[1.0] tracking-[-0.045em] text-[#161613] sm:text-[56px] lg:text-[64px]">
+            {isEn ? "Your family dossier" : "Uw familiedossier"}
           </h2>
-          <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 sm:text-base">
-            {locale === "en"
-              ? "Explore four complete family coats of arms and inspect their full armorial dossiers."
-              : "Verken vier uitgewerkte familiewapens en open het bijhorende wapendossier."}
+          <p className="mx-auto mt-6 max-w-[460px] text-[15px] leading-[1.45] text-[#76746E]">
+            {isEn
+              ? "Every journey culminates in a carefully crafted family dossier — inspect four complete armorial records from our archive."
+              : "Elk traject mondt uit in een zorgvuldig opgebouwd familiedossier — verken vier uitgewerkte wapendossiers uit ons archief."}
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {/* 4 Curated Example Dossiers in Sharp 1px Hairline Gallery Frames */}
+        <div className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {EXAMPLE_CRESTS.map((example) => {
             const enCopy = EXAMPLE_EN_COPY[example.id];
             const regionLabel =
-              locale === "en" && enCopy
-                ? enCopy.regionLabel
-                : example.regionLabel;
-            const motto =
-              locale === "en" && enCopy ? enCopy.motto : example.config.motto;
+              isEn && enCopy ? enCopy.regionLabel : example.regionLabel;
+            const motto = isEn && enCopy ? enCopy.motto : example.config.motto;
 
             return (
               <article
                 key={example.id}
-                className="group flex min-w-0 flex-col justify-between rounded-2xl border border-zinc-200/75 bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-[0_10px_28px_-14px_rgba(0,0,0,0.1)]"
+                className="group flex flex-col justify-between border border-[#D6D3CB] bg-[#F6F5F1] transition-colors hover:border-[#161613]"
               >
-                <div className="min-w-0">
-                  <div className="flex items-center justify-center rounded-xl bg-[#F6F7F9] px-5 py-7">
-                    <div className="w-full max-w-[152px]">
+                <div>
+                  <div className="flex aspect-[4/5] items-center justify-center bg-[#EEEDE8] p-7">
+                    <div className="w-full max-w-[170px] transition-transform duration-300 ease-out group-hover:scale-[1.03]">
                       <CoatOfArmsSvg
                         config={example.config}
                         renderMode="color"
@@ -83,28 +83,38 @@ export function ExampleGallerySection() {
                     </div>
                   </div>
 
-                  <div className="px-1 pt-4">
-                    <h3 className="font-serif text-lg font-medium text-zinc-950">
-                      {example.familyName}
-                    </h3>
-                    <p className="mt-0.5 text-xs text-zinc-500">
+                  {/* Direction 2 Hairline Rule + Minimal Caption */}
+                  <div className="h-px w-full bg-[#777777] transition-colors duration-200 group-hover:bg-[#161613]" />
+
+                  <div className="px-5 pt-4">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="font-serif text-[22px] font-normal leading-tight tracking-[-0.02em] text-[#161613]">
+                        {example.familyName}
+                      </h3>
+                      {example.config.foundedYear && (
+                        <span className="font-sans text-[11px] tracking-[0.04em] text-[#76746E]">
+                          {example.config.foundedYear}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 font-sans text-[11px] uppercase tracking-[0.05em] text-[#76746E]">
                       {regionLabel}
                     </p>
-                    <p className="mt-2.5 font-serif text-sm italic leading-snug text-zinc-600">
+                    <p className="mt-3 font-serif text-[14px] italic leading-[1.45] text-[#4A4945]">
                       &ldquo;{motto}&rdquo;
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-5 border-t border-zinc-100 px-1 pt-3.5">
+                <div className="mt-6 border-t border-[#D6D3CB] px-5 py-3.5">
                   <button
                     type="button"
                     onClick={() => handleInspectExample(example)}
-                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-zinc-950 transition-colors hover:text-[#264B96] focus:outline-none focus-visible:underline"
+                    className="link-underline inline-flex cursor-pointer items-center gap-1.5 font-sans text-[12px] tracking-[0.02em] text-[#161613]"
                   >
-                    <span>{t.landing.inspectExampleCta}</span>
-                    <ArrowUpRight
-                      className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    <span>{isEn ? "Explore dossier" : "Bekijk dossier"}</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
                       aria-hidden="true"
                     />
                   </button>
@@ -112,6 +122,26 @@ export function ExampleGallerySection() {
               </article>
             );
           })}
+        </div>
+      </div>
+
+      {/* Direction 2: Full-Bleed Architectural Craft Plate */}
+      <div className="w-full py-4 sm:py-6">
+        <div className="relative h-[420px] w-full overflow-hidden bg-[#EEEDE8] sm:h-[540px]">
+          {!craftPlateError && (
+            <Image
+              src="/images/editorial-workshop.png"
+              alt={
+                isEn
+                  ? "Full-bleed architectural study of the Armorial craft workshop"
+                  : "Architecturaal overzicht van het Armorial atelier"
+              }
+              fill
+              unoptimized
+              onError={() => setCraftPlateError(true)}
+              className="object-cover object-center"
+            />
+          )}
         </div>
       </div>
     </section>

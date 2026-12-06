@@ -199,57 +199,56 @@ export function CoachTab() {
 
   return (
     <div className="space-y-6">
-      {/* Heraldic Score Card */}
+      {/* Heraldic Score Plate */}
       <div
         className={cn(
-          'rounded-md border p-4',
-          validation.status === 'valid' &&
-            'border-[#1F6341]/25 bg-[#1F6341]/[0.04]',
+          'rounded-none border p-4',
+          validation.status === 'valid' && 'border-[#D6D3CB] bg-[#EEEDE8]',
           validation.status === 'warning' &&
-            'border-amber-600/30 bg-amber-50/50',
+            'border-amber-700/40 bg-amber-50/40',
           validation.status === 'violation' &&
-            'border-[#A6262C]/30 bg-red-50/55'
+            'border-[#B5362B] bg-red-50/35'
         )}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
             {validation.status === 'valid' && (
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1F6341]" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1F6341]" />
             )}
             {validation.status === 'warning' && (
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
             )}
             {validation.status === 'violation' && (
-              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#A6262C]" />
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B5362B]" />
             )}
             <div>
-              <h3 className="font-sans text-sm font-semibold text-[#111827]">
+              <h3 className="font-serif text-[18px] font-normal text-[#161613]">
                 {statusHeadline}
               </h3>
-              <p className="mt-0.5 text-xs leading-relaxed text-[#4B5563]">
+              <p className="mt-1 text-[12px] leading-[18px] text-[#76746E]">
                 {statusSummary}
               </p>
             </div>
           </div>
 
           <div className="shrink-0 text-right">
-            <span className="font-serif text-2xl font-medium leading-none tabular-nums text-[#111827]">
+            <span className="font-serif text-[28px] font-normal leading-none tabular-nums text-[#161613]">
               {validation.score}
             </span>
-            <span className="block text-[10px] font-medium uppercase tracking-wider text-[#6B7280]">
+            <span className="block text-[10px] uppercase tracking-[0.08em] text-[#76746E]">
               / 100
             </span>
           </div>
         </div>
 
         {/* Score Bar */}
-        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-black/8">
+        <div className="mt-3.5 h-px w-full overflow-hidden rounded-none bg-[#D6D3CB]">
           <div
             className={cn(
-              'h-full rounded-full transition-all duration-300',
-              validation.status === 'valid' && 'bg-[#1F6341]',
-              validation.status === 'warning' && 'bg-amber-600',
-              validation.status === 'violation' && 'bg-[#A6262C]'
+              'h-full rounded-none transition-all duration-300',
+              validation.status === 'valid' && 'bg-[#161613]',
+              validation.status === 'warning' && 'bg-amber-700',
+              validation.status === 'violation' && 'bg-[#B5362B]'
             )}
             style={{ width: `${validation.score}%` }}
           />
@@ -260,9 +259,9 @@ export function CoachTab() {
           <Button
             type="button"
             onClick={applyAutoFixContrast}
-            className="mt-3.5 w-full rounded-lg bg-[#09090B] text-xs font-medium text-white hover:bg-zinc-800"
+            className="mt-3.5 w-full rounded-none bg-[#161613] text-[12px] font-normal text-white hover:bg-[#333333]"
           >
-            <Wand2 className="h-4 w-4" />
+            <Wand2 className="h-3.5 w-3.5" />
             {t.studio.coach.autoFixButton}
           </Button>
         )}
@@ -271,7 +270,7 @@ export function CoachTab() {
       {/* Detailed Violations & Warnings */}
       {validation.issues.length > 0 && (
         <div className="space-y-2.5">
-          <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280]">
+          <h4 className="font-sans text-[11px] uppercase tracking-[0.08em] text-[#76746E]">
             {locale === 'en' ? 'Findings' : 'Bevindingen'} (
             {validation.issues.length})
           </h4>
@@ -282,28 +281,26 @@ export function CoachTab() {
                 <div
                   key={issue.id}
                   className={cn(
-                    'rounded-md border p-3 text-xs',
+                    'rounded-none border p-3 text-[12px]',
                     isError
-                      ? 'border-[#A6262C]/30 bg-red-50/45'
-                      : 'border-amber-600/25 bg-amber-50/40'
+                      ? 'border-[#B5362B]/60 bg-[#FFFFFF]'
+                      : 'border-amber-700/35 bg-[#FFFFFF]'
                   )}
                 >
                   <div className="flex items-start gap-2">
                     {isError ? (
-                      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#A6262C]" />
+                      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B5362B]" />
                     ) : (
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                     )}
                     <div className="space-y-1">
-                      <p className="font-medium text-[#111827]">
-                        {issue.title}
-                      </p>
-                      <p className="leading-relaxed text-[#4B5563]">
+                      <p className="text-[#161613]">{issue.title}</p>
+                      <p className="leading-[18px] text-[#76746E]">
                         {issue.message}
                       </p>
-                      <p className="font-medium text-[#111827]">
+                      <p className="text-[#161613]">
                         {locale === 'en' ? 'Recommendation:' : 'Advies:'}{' '}
-                        <span className="font-normal text-[#4B5563]">
+                        <span className="text-[#76746E]">
                           {issue.suggestion}
                         </span>
                       </p>
@@ -318,27 +315,27 @@ export function CoachTab() {
 
       {/* Passed / Full Rules Breakdown */}
       <div className="space-y-2">
-        <h4 className="font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280]">
+        <h4 className="font-sans text-[11px] uppercase tracking-[0.08em] text-[#76746E]">
           {locale === 'en' ? 'Heraldic Checklist' : 'Heraldische controlelijst'}
         </h4>
-        <ul className="divide-y divide-[#E5E7EB] rounded-md border border-[#E5E7EB] bg-white">
+        <ul className="divide-y divide-[#D6D3CB] rounded-none border border-[#D6D3CB] bg-[#FFFFFF]">
           {ruleChecklist.map((item) => (
             <li
               key={item.id}
-              className="flex items-start gap-2.5 px-3 py-2.5 text-xs"
+              className="flex items-start gap-2.5 px-3 py-2.5 text-[12px]"
             >
               {item.status === 'passed' && (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1F6341]" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1F6341]" />
               )}
               {item.status === 'warning' && (
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
               )}
               {item.status === 'error' && (
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#A6262C]" />
+                <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B5362B]" />
               )}
               <div className="min-w-0">
-                <p className="font-medium text-[#111827]">{item.label}</p>
-                <p className="mt-0.5 text-[11px] leading-snug text-[#6B7280]">
+                <p className="text-[#161613]">{item.label}</p>
+                <p className="mt-0.5 text-[11px] leading-snug text-[#76746E]">
                   {item.detail}
                 </p>
               </div>
@@ -349,15 +346,15 @@ export function CoachTab() {
 
       {/* Quick Access to the 3 Survey Proposals */}
       {proposals.length > 0 && (
-        <div className="space-y-2.5 border-t border-[#E5E7EB] pt-5">
+        <div className="space-y-2.5 border-t border-[#D6D3CB] pt-5">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="flex items-center gap-1.5 font-sans text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280]">
-              <Sparkles className="h-3.5 w-3.5 text-[#264B96]" />
+            <h4 className="flex items-center gap-1.5 font-sans text-[11px] uppercase tracking-[0.08em] text-[#76746E]">
+              <Sparkles className="h-3.5 w-3.5 text-[#B5362B]" />
               {locale === 'en'
                 ? 'Your 3 Interview Proposals'
                 : 'Uw 3 vragenlijst-voorstellen'}
             </h4>
-            <span className="text-[11px] text-[#6B7280]">
+            <span className="text-[11px] text-[#76746E]">
               {locale === 'en' ? '1-click apply' : '1-klik laden'}
             </span>
           </div>
@@ -375,20 +372,20 @@ export function CoachTab() {
                   type="button"
                   onClick={() => applyProposal(proposal.id)}
                   className={cn(
-                    'flex flex-col items-center rounded-md border p-2.5 text-center transition-colors',
+                    'flex cursor-pointer flex-col items-center rounded-none border p-2.5 text-center transition-colors',
                     isSelected
-                      ? 'border-zinc-950 bg-zinc-950/[0.025] ring-1 ring-zinc-950'
-                      : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8F9FB]'
+                      ? 'border-[#161613] bg-[#EEEDE8]'
+                      : 'border-[#D6D3CB] bg-[#FFFFFF] hover:border-[#777777] hover:bg-[#F6F5F1]'
                   )}
                 >
                   <CoatOfArmsSvg
                     config={proposal.config}
                     className="h-20 w-auto"
                   />
-                  <span className="mt-1.5 text-xs font-medium leading-tight text-[#111827]">
+                  <span className="mt-1.5 font-serif text-[14px] leading-tight text-[#161613]">
                     {localizedMeta.title}
                   </span>
-                  <span className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-[#6B7280]">
+                  <span className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-[#76746E]">
                     {localizedMeta.subtitle}
                   </span>
                 </button>
@@ -399,32 +396,32 @@ export function CoachTab() {
       )}
 
       {/* Expandable Saved Compositions Drawer */}
-      <div className="overflow-hidden rounded-md border border-[#E5E7EB] bg-white">
+      <div className="overflow-hidden rounded-none border border-[#D6D3CB] bg-[#FFFFFF]">
         <button
           type="button"
           onClick={() => setSavedDrawerOpen((prev) => !prev)}
           aria-expanded={savedDrawerOpen}
-          className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left transition-colors hover:bg-[#F8F9FB]"
+          className="flex w-full cursor-pointer items-center justify-between gap-2 px-3.5 py-3 text-left transition-colors hover:bg-[#F6F5F1]"
         >
-          <span className="flex items-center gap-2 text-xs font-medium text-[#111827]">
-            <Archive className="h-4 w-4 text-[#264B96]" />
+          <span className="flex items-center gap-2 text-[12px] text-[#161613]">
+            <Archive className="h-3.5 w-3.5 text-[#76746E]" />
             {t.studio.export.savedDesigns}
-            <span className="rounded border border-[#E5E7EB] bg-[#F8F9FB] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#6B7280]">
+            <span className="rounded-none border border-[#D6D3CB] bg-[#F6F5F1] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#76746E]">
               {savedCrests.length}
             </span>
           </span>
           {savedDrawerOpen ? (
-            <ChevronUp className="h-4 w-4 text-[#6B7280]" />
+            <ChevronUp className="h-4 w-4 text-[#76746E]" />
           ) : (
-            <ChevronDown className="h-4 w-4 text-[#6B7280]" />
+            <ChevronDown className="h-4 w-4 text-[#76746E]" />
           )}
         </button>
 
         {savedDrawerOpen && (
-          <div className="border-t border-[#E5E7EB] bg-[#F8F9FB] p-3">
+          <div className="border-t border-[#D6D3CB] bg-[#F6F5F1] p-3">
             {savedCrests.length === 0 ? (
               <div className="flex flex-col items-center gap-2 py-4 text-center">
-                <p className="text-xs text-[#6B7280]">
+                <p className="text-[12px] text-[#76746E]">
                   {locale === 'en'
                     ? 'You have not saved any family crests in this browser yet.'
                     : 'U heeft nog geen familiewapens lokaal opgeslagen in deze browser.'}
@@ -434,9 +431,9 @@ export function CoachTab() {
                   variant="outline"
                   size="sm"
                   onClick={() => saveCurrentCrest()}
-                  className="h-8 border-[#E5E7EB] bg-white text-xs text-[#111827] hover:border-[#D1D5DB]"
+                  className="h-8 rounded-none border-[#D6D3CB] bg-[#FFFFFF] text-[12px] font-normal text-[#161613] hover:border-[#161613]"
                 >
-                  <Bookmark className="h-3.5 w-3.5 text-[#264B96]" />
+                  <Bookmark className="h-3.5 w-3.5 text-[#76746E]" />
                   {locale === 'en'
                     ? 'Save current crest'
                     : 'Bewaar huidig wapen'}
@@ -447,18 +444,18 @@ export function CoachTab() {
                 {savedCrests.map((saved) => (
                   <div
                     key={saved.id}
-                    className="flex items-center gap-3 rounded-md border border-[#E5E7EB] bg-white p-2"
+                    className="flex items-center gap-3 rounded-none border border-[#D6D3CB] bg-[#FFFFFF] p-2"
                   >
                     <CoatOfArmsSvg
                       config={saved.config}
                       className="h-14 w-12 shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-medium text-[#111827]">
+                      <p className="truncate font-serif text-[14px] text-[#161613]">
                         {saved.config.familyName.trim() ||
                           (locale === 'en' ? 'Untitled crest' : 'Naamloos wapen')}
                       </p>
-                      <p className="font-mono text-[10px] text-[#6B7280]">
+                      <p className="font-mono text-[10px] text-[#76746E]">
                         {saved.referenceId} ·{' '}
                         {formatSavedDate(saved.savedAt, locale)}
                       </p>
@@ -469,7 +466,7 @@ export function CoachTab() {
                         variant="outline"
                         size="sm"
                         onClick={() => loadSavedCrest(saved.id)}
-                        className="h-7 border-[#E5E7EB] bg-[#F8F9FB] px-2 text-[11px] font-medium text-[#111827] hover:border-[#D1D5DB] hover:bg-white"
+                        className="h-7 rounded-none border-[#D6D3CB] bg-[#F6F5F1] px-2 text-[11px] font-normal text-[#161613] hover:border-[#161613] hover:bg-[#FFFFFF]"
                       >
                         <FolderOpen className="h-3 w-3" />
                         {locale === 'en' ? 'Load' : 'Laad'}
@@ -485,7 +482,7 @@ export function CoachTab() {
                         aria-label={`${
                           locale === 'en' ? 'Delete' : 'Verwijder'
                         } ${saved.config.familyName}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded border border-transparent text-[#6B7280] transition-colors hover:border-[#A6262C]/30 hover:bg-red-50 hover:text-[#A6262C]"
+                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-none border border-transparent text-[#76746E] transition-colors hover:border-[#B5362B] hover:text-[#B5362B]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

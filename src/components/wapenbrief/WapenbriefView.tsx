@@ -214,22 +214,24 @@ export function WapenbriefView() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-white pt-6 sm:pt-8 print:bg-white print:p-0">
+    <div className="min-h-[calc(100vh-4rem)] bg-[#F6F5F1] pt-6 text-[#161613] sm:pt-8 print:bg-white print:p-0">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 print:max-w-none print:px-0">
         {/* Shared URL confirmation banner (screen only) */}
         {sharedBanner && (
-          <div className="no-print mb-5 flex items-center justify-between gap-3 rounded-md border border-[#264B96]/25 bg-[#EEF2FA] px-4 py-2.5 text-xs text-[#111827]">
+          <div className="no-print mb-5 flex items-center justify-between gap-3 rounded-none border border-[#D6D3CB] bg-[#EEEDE8] px-4 py-2.5 text-[12px] text-[#161613]">
             <div className="flex min-w-0 items-center gap-2">
-              <Link2 className="h-4 w-4 shrink-0 text-[#264B96]" />
+              <Link2 className="h-3.5 w-3.5 shrink-0 text-[#161613]" />
               <span className="leading-relaxed">
                 {locale === 'en' ? (
                   <>
                     Shared coat of arms for{' '}
-                    <strong className="font-semibold">{familyName}</strong>{' '}
+                    <strong className="font-normal underline underline-offset-2">
+                      {familyName}
+                    </strong>{' '}
                     loaded. Print, download, or{' '}
                     <Link
                       href="/configurator"
-                      className="font-medium text-[#264B96] underline underline-offset-2"
+                      className="text-[#161613] underline underline-offset-4 hover:text-[#333333]"
                     >
                       refine it in the Studio
                     </Link>
@@ -238,11 +240,13 @@ export function WapenbriefView() {
                 ) : (
                   <>
                     Gedeeld familiewapen voor{' '}
-                    <strong className="font-semibold">{familyName}</strong>{' '}
+                    <strong className="font-normal underline underline-offset-2">
+                      {familyName}
+                    </strong>{' '}
                     geladen. U kunt dit dossier afdrukken, downloaden of{' '}
                     <Link
                       href="/configurator"
-                      className="font-medium text-[#264B96] underline underline-offset-2"
+                      className="text-[#161613] underline underline-offset-4 hover:text-[#333333]"
                     >
                       verder bewerken in de Studio
                     </Link>
@@ -255,7 +259,7 @@ export function WapenbriefView() {
               type="button"
               onClick={() => setBannerDismissed(true)}
               aria-label={locale === 'en' ? 'Dismiss notice' : 'Sluit melding'}
-              className="shrink-0 rounded p-1 text-[#4B5563] hover:bg-white/70 hover:text-[#111827]"
+              className="shrink-0 cursor-pointer rounded-none p-1 text-[#76746E] transition-colors hover:bg-[#FFFFFF] hover:text-[#161613]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -264,16 +268,16 @@ export function WapenbriefView() {
 
         {/* Non-blocking heraldic contrast warning */}
         {!validation.isValid && (
-          <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#A6262C]/30 bg-red-50/70 px-4 py-3 text-xs text-[#111827]">
+          <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-none border border-[#B5362B] bg-[#FFFFFF] px-4 py-3 text-[12px] text-[#161613]">
             <div className="flex min-w-0 items-start gap-2">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#A6262C]" />
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B5362B]" />
               <div className="min-w-0">
-                <p className="font-medium text-[#A6262C]">
+                <p className="text-[#B5362B]">
                   {locale === 'en'
                     ? `Note: this composition currently breaks the rule of tincture (${validation.score}/100).`
                     : `Let op: dit ontwerp schendt momenteel de heraldische kleurenregel (${validation.score}/100).`}
                 </p>
-                <p className="mt-0.5 text-[#4B5563]">
+                <p className="mt-0.5 text-[#76746E]">
                   {locale === 'en'
                     ? 'You can still download as is, or restore valid heraldic contrast in one click.'
                     : 'U kunt gewoon downloaden, of het contrast eerst met één klik herstellen.'}
@@ -284,13 +288,13 @@ export function WapenbriefView() {
               <button
                 type="button"
                 onClick={applyAutoFixContrast}
-                className="rounded bg-[#264B96] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#1D3B78]"
+                className="cursor-pointer rounded-none bg-[#161613] px-3 py-1.5 text-[12px] font-normal text-white transition-colors hover:bg-[#333333]"
               >
                 {t.studio.toolbar.autoFix}
               </button>
               <Link
                 href="/configurator"
-                className="inline-flex items-center gap-1 rounded border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F8F9FB]"
+                className="inline-flex items-center gap-1 rounded-none border border-[#D6D3CB] bg-[#FFFFFF] px-2.5 py-1.5 text-[12px] font-normal text-[#161613] transition-colors hover:border-[#161613] hover:bg-[#EEEDE8]"
               >
                 <SlidersHorizontal className="h-3 w-3" />
                 {t.nav.studio}
@@ -300,7 +304,7 @@ export function WapenbriefView() {
         )}
 
         {validation.isValid && validation.status === 'warning' && (
-          <div className="no-print mb-5 flex items-center gap-2 rounded-md border border-amber-600/25 bg-amber-50/60 px-4 py-2.5 text-xs text-amber-950">
+          <div className="no-print mb-5 flex items-center gap-2 rounded-none border border-amber-700/35 bg-[#FFFFFF] px-4 py-2.5 text-[12px] text-[#161613]">
             <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
             <span>
               {locale === 'en' ? (
@@ -308,7 +312,7 @@ export function WapenbriefView() {
                   Heraldically sound ({validation.score}/100). Visit the{' '}
                   <Link
                     href="/configurator"
-                    className="font-medium underline underline-offset-2"
+                    className="underline underline-offset-4"
                   >
                     Heraldic Coach in the Studio
                   </Link>{' '}
@@ -319,7 +323,7 @@ export function WapenbriefView() {
                   Heraldisch geldig ({validation.score}/100). Bekijk eventueel de{' '}
                   <Link
                     href="/configurator"
-                    className="font-medium underline underline-offset-2"
+                    className="underline underline-offset-4"
                   >
                     Heraldische Coach in de Studio
                   </Link>{' '}
@@ -352,13 +356,13 @@ export function WapenbriefView() {
         {activeView === 'wapenbrief' && (
           <div className="no-print mx-auto mb-5 flex max-w-[820px] flex-wrap items-center justify-between gap-2 px-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#6B7280]">
+              <span className="text-[11px] uppercase tracking-[0.08em] text-[#76746E]">
                 {t.studio.toolbar.renderModeLabel}
               </span>
               <div
                 role="group"
                 aria-label={t.studio.toolbar.renderModeLabel}
-                className="inline-flex rounded-md border border-[#E5E7EB] bg-[#F8F9FB] p-0.5"
+                className="inline-flex rounded-none border border-[#D6D3CB] bg-[#FFFFFF]"
               >
                 {renderModes.map((mode) => (
                   <button
@@ -366,10 +370,10 @@ export function WapenbriefView() {
                     type="button"
                     onClick={() => setRenderMode(mode.id)}
                     className={cn(
-                      'rounded px-2.5 py-1 text-xs font-medium transition-colors',
+                      'cursor-pointer rounded-none px-2.5 py-1 text-[11px] font-normal transition-colors',
                       renderMode === mode.id
-                        ? 'bg-white text-[#111827] shadow-2xs ring-1 ring-[#E5E7EB]'
-                        : 'text-[#6B7280] hover:text-[#111827]'
+                        ? 'bg-[#161613] text-white'
+                        : 'text-[#76746E] hover:text-[#161613]'
                     )}
                   >
                     {mode.label}
@@ -382,20 +386,20 @@ export function WapenbriefView() {
               type="button"
               onClick={handleSave}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
+                'inline-flex cursor-pointer items-center gap-1.5 rounded-none border px-3 py-1 text-[12px] font-normal transition-colors',
                 savedToast
-                  ? 'border-[#1F6341]/30 bg-[#1F6341]/10 text-[#1F6341]'
-                  : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:border-[#D1D5DB] hover:text-[#111827]'
+                  ? 'border-[#161613] bg-[#EEEDE8] text-[#161613]'
+                  : 'border-[#D6D3CB] bg-[#FFFFFF] text-[#161613] hover:border-[#161613] hover:bg-[#EEEDE8]'
               )}
             >
               {savedToast ? (
                 <>
-                  <BookmarkCheck className="h-3.5 w-3.5 text-[#1F6341]" />
+                  <BookmarkCheck className="h-3.5 w-3.5 text-[#161613]" />
                   {locale === 'en' ? 'Saved in browser' : 'Bewaard in browser'}
                 </>
               ) : (
                 <>
-                  <Bookmark className="h-3.5 w-3.5 text-[#6B7280]" />
+                  <Bookmark className="h-3.5 w-3.5 text-[#76746E]" />
                   {locale === 'en' ? 'Save design' : 'Bewaar ontwerp'}
                 </>
               )}
