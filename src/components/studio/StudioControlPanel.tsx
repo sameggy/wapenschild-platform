@@ -46,7 +46,7 @@ export function StudioControlPanel({
 }: StudioControlPanelProps) {
   const { locale, t } = useLocale();
   const config = useDesignStore((s) => s.config);
-  const validation = validateCoatOfArms(config);
+  const validation = validateCoatOfArms(config, locale);
 
   const studioTabs: StudioTabMeta[] = [
     {

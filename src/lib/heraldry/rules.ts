@@ -14,6 +14,13 @@ import type {
   ValidationResult,
 } from '@/types/heraldry';
 
+export type RulesLocale = 'nl' | 'en';
+
+function tinctureLabel(id: TinctureId, isEn: boolean): string {
+  const t = getTincture(id);
+  return isEn ? t.englishName : t.name;
+}
+
 /**
  * Checks the core heraldic Rule of Tincture (Kleurregel):
  * Never metal on metal, never colour on colour.
@@ -42,12 +49,16 @@ export function pickContrastingTincture(
 }
 
 /**
- * Validates a complete CoatOfArmsConfig against Dutch/Flemish heraldic conventions:
+ * Validates a complete CoatOfArmsConfig against European/Low Countries heraldic conventions:
  * - Rule of Tincture (Kleurregel) across field, division, ordinary, main charge, and chief charges
  * - Division distinctness
  * - Simplicity & legibility (tincture count and element density)
  */
-export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
+export function validateCoatOfArms(
+  config: CoatOfArmsConfig,
+  locale: RulesLocale = 'nl'
+): ValidationResult {
+  const isEn = locale === 'en';
   const issues: ValidationIssue[] = [];
   let penalty = 0;
 
@@ -69,11 +80,15 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
         id: 'division-missing-secondary',
         severity: 'error',
         rule: 'division',
-        title: 'Tweede veldtinctuur ontbreekt',
-        message:
-          'Een verdeeld schild heeft een tweede veldtinctuur nodig om de schildverdeling zichtbaar te maken.',
-        suggestion:
-          'Kies een tweede, bij voorkeur contrasterende veldtinctuur of schakel terug naar een effen veld.',
+        title: isEn
+          ? 'Secondary field tincture missing'
+          : 'Tweede veldtinctuur ontbreekt',
+        message: isEn
+          ? 'A divided shield requires a second field tincture so the partition remains visible.'
+          : 'Een verdeeld schild heeft een tweede veldtinctuur nodig om de schildverdeling zichtbaar te maken.',
+        suggestion: isEn
+          ? 'Choose a second, preferably contrasting field tincture or switch back to a plain field.'
+          : 'Kies een tweede, bij voorkeur contrasterende veldtinctuur of schakel terug naar een effen veld.',
       });
       penalty += 30;
     } else if (secondaryField === primaryField) {
@@ -81,10 +96,15 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
         id: 'division-identical-tinctures',
         severity: 'error',
         rule: 'division',
-        title: 'Identieke tincturen in schildverdeling',
-        message: `Beide delen van de schildverdeling hebben dezelfde tinctuur (${getTincture(primaryField).name}), waardoor de verdeling wegvalt.`,
-        suggestion:
-          'Kies twee verschillende tincturen — bij voorkeur één kleur en één metaal — voor maximale leesbaarheid.',
+        title: isEn
+          ? 'Identical tinctures in field partition'
+          : 'Identieke tincturen in schildverdeling',
+        message: isEn
+          ? `Both parts of the field partition share the same tincture (${tinctureLabel(primaryField, true)}), making the division disappear.`
+          : `Beide delen van de schildverdeling hebben dezelfde tinctuur (${tinctureLabel(primaryField, false)}), waardoor de verdeling wegvalt.`,
+        suggestion: isEn
+          ? 'Choose two distinct tinctures — ideally one colour and one metal — for maximum legibility.'
+          : 'Kies twee verschillende tincturen — bij voorkeur één kleur en één metaal — voor maximale leesbaarheid.',
       });
       penalty += 30;
     }
@@ -100,10 +120,15 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
         id: 'ordinary-missing-color',
         severity: 'error',
         rule: 'tincture',
-        title: 'Tinctuur van herautstuk ontbreekt',
-        message: 'Het gekozen herautstuk heeft geen tinctuur toegewezen gekregen.',
-        suggestion:
-          'Wijs een contrasterende tinctuur toe aan het herautstuk.',
+        title: isEn
+          ? 'Ordinary tincture missing'
+          : 'Tinctuur van herautstuk ontbreekt',
+        message: isEn
+          ? 'The selected ordinary has no tincture assigned.'
+          : 'Het gekozen herautstuk heeft geen tinctuur toegewezen gekregen.',
+        suggestion: isEn
+          ? 'Assign a contrasting tincture to the ordinary.'
+          : 'Wijs een contrasterende tinctuur toe aan het herautstuk.',
       });
       penalty += 25;
     } else if (fieldIsMixedKinds && secondaryField) {
@@ -112,24 +137,43 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
           id: 'ordinary-blends-into-division',
           severity: 'error',
           rule: 'tincture',
-          title: 'Herautstuk valt weg tegen gedeeld veld',
-          message: `${getTincture(ordinaryColor).name} komt al voor in het verdeelde veld, waardoor het herautstuk gedeeltelijk versmelt met de achtergrond.`,
-          suggestion:
-            'Kies een afwijkende tinctuur voor het herautstuk of herstel het contrast automatisch.',
+          title: isEn
+            ? 'Ordinary blends into divided field'
+            : 'Herautstuk valt weg tegen gedeeld veld',
+          message: isEn
+            ? `${tinctureLabel(ordinaryColor, true)} already appears in the divided field, causing the ordinary to partially merge with the background.`
+            : `${tinctureLabel(ordinaryColor, false)} komt al voor in het verdeelde veld, waardoor het herautstuk gedeeltelijk versmelt met de achtergrond.`,
+          suggestion: isEn
+            ? 'Choose a distinct tincture for the ordinary or restore contrast automatically.'
+            : 'Kies een afwijkende tinctuur voor het herautstuk of herstel het contrast automatisch.',
         });
         penalty += 30;
       }
     } else if (!checkTinctureContrast(ordinaryColor, primaryField)) {
-      const kindLabel = isMetal(ordinaryColor) ? 'metaal op metaal' : 'kleur op kleur';
+      const kindLabel = isEn
+        ? isMetal(ordinaryColor)
+          ? 'metal on metal'
+          : 'colour on colour'
+        : isMetal(ordinaryColor)
+          ? 'metaal op metaal'
+          : 'kleur op kleur';
       issues.push({
         id: 'ordinary-tincture-violation',
         severity: 'error',
         rule: 'tincture',
-        title: `Kleurregel geschonden bij herautstuk (${kindLabel})`,
-        message: `Het herautstuk in ${getTincture(ordinaryColor).name} staat op een veld van ${getTincture(primaryField).name}. Volgens de heraldische kleurenregel mag nooit ${kindLabel} worden geplaatst.`,
-        suggestion: isMetal(primaryField)
-          ? 'Kies een heraldische kleur (Keel, Azuur, Sinopel, Sabel of Purper) voor het herautstuk.'
-          : 'Kies een metaal (Goud of Zilver) voor het herautstuk.',
+        title: isEn
+          ? `Rule of tincture broken on ordinary (${kindLabel})`
+          : `Kleurregel geschonden bij herautstuk (${kindLabel})`,
+        message: isEn
+          ? `The ordinary in ${tinctureLabel(ordinaryColor, true)} lies on a field of ${tinctureLabel(primaryField, true)}. Under the heraldic rule of tincture, ${kindLabel} is not permitted.`
+          : `Het herautstuk in ${tinctureLabel(ordinaryColor, false)} staat op een veld van ${tinctureLabel(primaryField, false)}. Volgens de heraldische kleurenregel mag nooit ${kindLabel} worden geplaatst.`,
+        suggestion: isEn
+          ? isMetal(primaryField)
+            ? 'Choose a heraldic colour (Gules, Azure, Vert, Sable, or Purpure) for the ordinary.'
+            : 'Choose a metal (Or or Argent) for the ordinary.'
+          : isMetal(primaryField)
+            ? 'Kies een heraldische kleur (Keel, Azuur, Sinopel, Sabel of Purper) voor het herautstuk.'
+            : 'Kies een metaal (Goud of Zilver) voor het herautstuk.',
       });
       penalty += 35;
     }
@@ -144,18 +188,30 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
 
   if (mainChargeRestsOnOrdinary && ordinaryColor) {
     if (!checkTinctureContrast(config.chargeColor, ordinaryColor)) {
-      const kindLabel = isMetal(config.chargeColor)
-        ? 'metaal op metaal'
-        : 'kleur op kleur';
+      const kindLabel = isEn
+        ? isMetal(config.chargeColor)
+          ? 'metal on metal'
+          : 'colour on colour'
+        : isMetal(config.chargeColor)
+          ? 'metaal op metaal'
+          : 'kleur op kleur';
       issues.push({
         id: 'charge-on-ordinary-violation',
         severity: 'error',
         rule: 'tincture',
-        title: `Kleurregel geschonden op herautstuk (${kindLabel})`,
-        message: `De hoofdfiguur in ${getTincture(config.chargeColor).name} rust op het herautstuk van ${getTincture(ordinaryColor).name} (${kindLabel}).`,
-        suggestion: isMetal(ordinaryColor)
-          ? 'Kies een kleur (Keel, Azuur, Sinopel, Sabel of Purper) voor de figuur op het herautstuk.'
-          : 'Kies een metaal (Goud of Zilver) voor de figuur op het herautstuk.',
+        title: isEn
+          ? `Rule of tincture broken on ordinary (${kindLabel})`
+          : `Kleurregel geschonden op herautstuk (${kindLabel})`,
+        message: isEn
+          ? `The primary charge in ${tinctureLabel(config.chargeColor, true)} rests on the ordinary of ${tinctureLabel(ordinaryColor, true)} (${kindLabel}).`
+          : `De hoofdfiguur in ${tinctureLabel(config.chargeColor, false)} rust op het herautstuk van ${tinctureLabel(ordinaryColor, false)} (${kindLabel}).`,
+        suggestion: isEn
+          ? isMetal(ordinaryColor)
+            ? 'Choose a colour (Gules, Azure, Vert, Sable, or Purpure) for the charge on the ordinary.'
+            : 'Choose a metal (Or or Argent) for the charge on the ordinary.'
+          : isMetal(ordinaryColor)
+            ? 'Kies een kleur (Keel, Azuur, Sinopel, Sabel of Purper) voor de figuur op het herautstuk.'
+            : 'Kies een metaal (Goud of Zilver) voor de figuur op het herautstuk.',
       });
       penalty += 35;
     }
@@ -168,26 +224,43 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
         id: 'charge-blends-into-division',
         severity: 'error',
         rule: 'tincture',
-        title: 'Hoofdfiguur valt samen met veldtinctuur',
-        message: `De hoofdfiguur in ${getTincture(config.chargeColor).name} heeft dezelfde tinctuur als een deel van het schildveld.`,
-        suggestion:
-          'Gebruik een derde, scherp afstekende tinctuur voor de hoofdfiguur zodat deze over de deling heen duidelijk zichtbaar blijft.',
+        title: isEn
+          ? 'Primary charge merges with field tincture'
+          : 'Hoofdfiguur valt samen met veldtinctuur',
+        message: isEn
+          ? `The primary charge in ${tinctureLabel(config.chargeColor, true)} shares the same tincture as part of the shield field.`
+          : `De hoofdfiguur in ${tinctureLabel(config.chargeColor, false)} heeft dezelfde tinctuur als een deel van het schildveld.`,
+        suggestion: isEn
+          ? 'Use a third, sharply contrasting tincture for the primary charge so it stands out across the partition.'
+          : 'Gebruik een derde, scherp afstekende tinctuur voor de hoofdfiguur zodat deze over de deling heen duidelijk zichtbaar blijft.',
       });
       penalty += 35;
     }
   } else if (!checkTinctureContrast(config.chargeColor, primaryField)) {
-    const kindLabel = isMetal(config.chargeColor)
-      ? 'metaal op metaal'
-      : 'kleur op kleur';
+    const kindLabel = isEn
+      ? isMetal(config.chargeColor)
+        ? 'metal on metal'
+        : 'colour on colour'
+      : isMetal(config.chargeColor)
+        ? 'metaal op metaal'
+        : 'kleur op kleur';
     issues.push({
       id: 'charge-tincture-violation',
       severity: 'error',
       rule: 'tincture',
-      title: `Kleurregel geschonden bij hoofdfiguur (${kindLabel})`,
-      message: `De hoofdfiguur in ${getTincture(config.chargeColor).name} staat op een veld van ${getTincture(primaryField).name}. In de heraldiek wordt nooit ${kindLabel} geplaatst.`,
-      suggestion: isMetal(primaryField)
-        ? 'Kies een heraldische kleur (Keel, Azuur, Sinopel, Sabel of Purper) voor de hoofdfiguur.'
-        : 'Kies een metaal (Goud of Zilver) voor de hoofdfiguur.',
+      title: isEn
+        ? `Rule of tincture broken on primary charge (${kindLabel})`
+        : `Kleurregel geschonden bij hoofdfiguur (${kindLabel})`,
+      message: isEn
+        ? `The primary charge in ${tinctureLabel(config.chargeColor, true)} lies on a field of ${tinctureLabel(primaryField, true)}. Classical heraldry never places ${kindLabel}.`
+        : `De hoofdfiguur in ${tinctureLabel(config.chargeColor, false)} staat op een veld van ${tinctureLabel(primaryField, false)}. In de heraldiek wordt nooit ${kindLabel} geplaatst.`,
+      suggestion: isEn
+        ? isMetal(primaryField)
+          ? 'Choose a heraldic colour (Gules, Azure, Vert, Sable, or Purpure) for the primary charge.'
+          : 'Choose a metal (Or or Argent) for the primary charge.'
+        : isMetal(primaryField)
+          ? 'Kies een heraldische kleur (Keel, Azuur, Sinopel, Sabel of Purper) voor de hoofdfiguur.'
+          : 'Kies een metaal (Goud of Zilver) voor de hoofdfiguur.',
     });
     penalty += 40;
   }
@@ -219,26 +292,43 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
           id: 'chief-charge-blends-into-division',
           severity: 'error',
           rule: 'tincture',
-          title: 'Schildhoofdfiguren vallen weg tegen het veld',
-          message: `De begeleidende figuren in ${getTincture(chiefChargeColor).name} vallen samen met een veldtinctuur.`,
-          suggestion:
-            'Kies een aparte contrasterende tinctuur voor de schildhoofdfiguren.',
+          title: isEn
+            ? 'Chief charges blend into the field'
+            : 'Schildhoofdfiguren vallen weg tegen het veld',
+          message: isEn
+            ? `The accompanying charges in ${tinctureLabel(chiefChargeColor, true)} share a tincture with the divided field.`
+            : `De begeleidende figuren in ${tinctureLabel(chiefChargeColor, false)} vallen samen met een veldtinctuur.`,
+          suggestion: isEn
+            ? 'Choose a separate contrasting tincture for the charges in chief.'
+            : 'Kies een aparte contrasterende tinctuur voor de schildhoofdfiguren.',
         });
         penalty += 25;
       }
     } else if (!checkTinctureContrast(chiefChargeColor, chiefSurface)) {
-      const kindLabel = isMetal(chiefChargeColor)
-        ? 'metaal op metaal'
-        : 'kleur op kleur';
+      const kindLabel = isEn
+        ? isMetal(chiefChargeColor)
+          ? 'metal on metal'
+          : 'colour on colour'
+        : isMetal(chiefChargeColor)
+          ? 'metaal op metaal'
+          : 'kleur op kleur';
       issues.push({
         id: 'chief-charge-violation',
         severity: 'error',
         rule: 'tincture',
-        title: `Kleurregel geschonden in schildhoofd (${kindLabel})`,
-        message: `De begeleidende figuren in ${getTincture(chiefChargeColor).name} staan op ${getTincture(chiefSurface).name} (${kindLabel}).`,
-        suggestion: isMetal(chiefSurface)
-          ? 'Geef de figuren in het schildhoofd een heraldische kleur.'
-          : 'Geef de figuren in het schildhoofd een metaal (Goud of Zilver).',
+        title: isEn
+          ? `Rule of tincture broken in chief (${kindLabel})`
+          : `Kleurregel geschonden in schildhoofd (${kindLabel})`,
+        message: isEn
+          ? `The accompanying charges in ${tinctureLabel(chiefChargeColor, true)} rest on ${tinctureLabel(chiefSurface, true)} (${kindLabel}).`
+          : `De begeleidende figuren in ${tinctureLabel(chiefChargeColor, false)} staan op ${tinctureLabel(chiefSurface, false)} (${kindLabel}).`,
+        suggestion: isEn
+          ? isMetal(chiefSurface)
+            ? 'Give the charges in chief a heraldic colour.'
+            : 'Give the charges in chief a metal (Or or Argent).'
+          : isMetal(chiefSurface)
+            ? 'Geef de figuren in het schildhoofd een heraldische kleur.'
+            : 'Geef de figuren in het schildhoofd een metaal (Goud of Zilver).',
       });
       penalty += 30;
     }
@@ -252,26 +342,43 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
             id: 'chief-center-charge-blends-into-division',
             severity: 'error',
             rule: 'tincture',
-            title: 'Centrale schildhoofdfiguur valt weg tegen het veld',
-            message: `De centrale schildhoofdfiguur in ${getTincture(centerColor).name} valt samen met een veldtinctuur.`,
-            suggestion:
-              'Kies een contrasterende tinctuur voor het centrale schildhoofdsymbool.',
+            title: isEn
+              ? 'Central chief emblem blends into the field'
+              : 'Centrale schildhoofdfiguur valt weg tegen het veld',
+            message: isEn
+              ? `The central chief emblem in ${tinctureLabel(centerColor, true)} matches one of the field tinctures.`
+              : `De centrale schildhoofdfiguur in ${tinctureLabel(centerColor, false)} valt samen met een veldtinctuur.`,
+            suggestion: isEn
+              ? 'Choose a contrasting tincture for the central emblem in chief.'
+              : 'Kies een contrasterende tinctuur voor het centrale schildhoofdsymbool.',
           });
           penalty += 25;
         }
       } else if (!checkTinctureContrast(centerColor, chiefSurface)) {
-        const kindLabel = isMetal(centerColor)
-          ? 'metaal op metaal'
-          : 'kleur op kleur';
+        const kindLabel = isEn
+          ? isMetal(centerColor)
+            ? 'metal on metal'
+            : 'colour on colour'
+          : isMetal(centerColor)
+            ? 'metaal op metaal'
+            : 'kleur op kleur';
         issues.push({
           id: 'chief-center-charge-violation',
           severity: 'error',
           rule: 'tincture',
-          title: `Kleurregel geschonden bij centrale schildhoofdfiguur (${kindLabel})`,
-          message: `De centrale schildhoofdfiguur in ${getTincture(centerColor).name} staat op ${getTincture(chiefSurface).name} (${kindLabel}).`,
-          suggestion: isMetal(chiefSurface)
-            ? 'Geef de centrale schildhoofdfiguur een heraldische kleur.'
-            : 'Geef de centrale schildhoofdfiguur een metaal (Goud of Zilver).',
+          title: isEn
+            ? `Rule of tincture broken on central chief emblem (${kindLabel})`
+            : `Kleurregel geschonden bij centrale schildhoofdfiguur (${kindLabel})`,
+          message: isEn
+            ? `The central chief emblem in ${tinctureLabel(centerColor, true)} rests on ${tinctureLabel(chiefSurface, true)} (${kindLabel}).`
+            : `De centrale schildhoofdfiguur in ${tinctureLabel(centerColor, false)} staat op ${tinctureLabel(chiefSurface, false)} (${kindLabel}).`,
+          suggestion: isEn
+            ? isMetal(chiefSurface)
+              ? 'Give the central chief emblem a heraldic colour.'
+              : 'Give the central chief emblem a metal (Or or Argent).'
+            : isMetal(chiefSurface)
+              ? 'Geef de centrale schildhoofdfiguur een heraldische kleur.'
+              : 'Geef de centrale schildhoofdfiguur een metaal (Goud of Zilver).',
         });
         penalty += 30;
       }
@@ -297,10 +404,15 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
       id: 'simplicity-too-many-tinctures',
       severity: 'warning',
       rule: 'simplicity',
-      title: 'Rijk kleurenpalet (meer dan 3 tincturen)',
-      message: `Uw schild gebruikt momenteel ${usedTinctures.size} tincturen. Klassieke Vlaamse en Nederlandse familiewapens beperken zich vaak tot 2 à 3 tincturen voor kracht op afstand.`,
-      suggestion:
-        'Overweeg om het herautstuk en de hoofdfiguur in hetzelfde metaal of dezelfde kleur te herhalen.',
+      title: isEn
+        ? 'Rich colour palette (more than 3 tinctures)'
+        : 'Rijk kleurenpalet (meer dan 3 tincturen)',
+      message: isEn
+        ? `Your shield currently uses ${usedTinctures.size} tinctures. Classical European family arms typically limit themselves to 2 or 3 tinctures for strength at a distance.`
+        : `Uw schild gebruikt momenteel ${usedTinctures.size} tincturen. Klassieke Vlaamse en Nederlandse familiewapens beperken zich vaak tot 2 à 3 tincturen voor kracht op afstand.`,
+      suggestion: isEn
+        ? 'Consider repeating the same metal or colour across the ordinary and primary charge.'
+        : 'Overweeg om het herautstuk en de hoofdfiguur in hetzelfde metaal of dezelfde kleur te herhalen.',
     });
     penalty += 10;
   }
@@ -316,11 +428,13 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
       id: 'simplicity-busy-composition',
       severity: 'warning',
       rule: 'simplicity',
-      title: 'Drukke compositie',
-      message:
-        'Een schildverdeling gecombineerd met een herautstuk én meerdere figuren kan op klein formaat (zoals een zegelring) minder scherp ogen.',
-      suggestion:
-        'Kies eventueel voor één enkele hoofdfiguur of een effen veld voor tijdloze helderheid.',
+      title: isEn ? 'Dense composition' : 'Drukke compositie',
+      message: isEn
+        ? 'Combining a divided field with an ordinary and multiple charges can appear crowded at small scale, such as on a signet ring.'
+        : 'Een schildverdeling gecombineerd met een herautstuk én meerdere figuren kan op klein formaat (zoals een zegelring) minder scherp ogen.',
+      suggestion: isEn
+        ? 'Consider using a single primary charge or an undivided field for timeless clarity.'
+        : 'Kies eventueel voor één enkele hoofdfiguur of een effen veld voor tijdloze helderheid.',
     });
     penalty += 10;
   }
@@ -330,11 +444,17 @@ export function validateCoatOfArms(config: CoatOfArmsConfig): ValidationResult {
   const hasWarning = issues.some((i) => i.severity === 'warning');
   const status = hasError ? 'violation' : hasWarning ? 'warning' : 'valid';
 
-  const summary = hasError
-    ? 'Dit ontwerp schendt de heraldische kleurenregel. Gebruik "Herstel contrast automatisch" om dit direct op te lossen.'
-    : hasWarning
-      ? 'Heraldisch geldig ontwerp met een kleine tip voor nog sterkere leesbaarheid.'
-      : 'Uitstekend! Dit ontwerp voldoet volledig aan de heraldische kleurenregel en klassieke compositienormen.';
+  const summary = isEn
+    ? hasError
+      ? 'This composition breaks the heraldic rule of tincture. Use "Restore valid contrast" to resolve it immediately.'
+      : hasWarning
+        ? 'Heraldically valid composition with a refinement tip for even sharper legibility.'
+        : 'Excellent! This composition fully satisfies the heraldic rule of tincture and classical design principles.'
+    : hasError
+      ? 'Dit ontwerp schendt de heraldische kleurenregel. Gebruik "Herstel contrast automatisch" om dit direct op te lossen.'
+      : hasWarning
+        ? 'Heraldisch geldig ontwerp met een kleine tip voor nog sterkere leesbaarheid.'
+        : 'Uitstekend! Dit ontwerp voldoet volledig aan de heraldische kleurenregel en klassieke compositienormen.';
 
   return {
     status,

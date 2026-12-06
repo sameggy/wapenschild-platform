@@ -20,6 +20,7 @@ import { validateCoatOfArms } from '@/lib/heraldry';
 import { useLocale, type Locale } from '@/lib/i18n';
 import { useDesignStore } from '@/store/designStore';
 import { cn } from '@/lib/utils';
+import { localizeProposalMeta } from './studioI18n';
 
 interface RuleCheckItem {
   id: string;
@@ -45,6 +46,7 @@ export function CoachTab() {
   const { locale, t } = useLocale();
   const config = useDesignStore((s) => s.config);
   const proposals = useDesignStore((s) => s.proposals);
+  const proposalsLocale = useDesignStore((s) => s.proposalsLocale);
   const selectedProposalId = useDesignStore((s) => s.selectedProposalId);
   const savedCrests = useDesignStore((s) => s.savedCrests);
   const applyAutoFixContrast = useDesignStore((s) => s.applyAutoFixContrast);
@@ -57,7 +59,7 @@ export function CoachTab() {
     savedCrests.length > 0
   );
 
-  const validation = validateCoatOfArms(config);
+  const validation = validateCoatOfArms(config, locale);
   const issueIds = new Set(validation.issues.map((i) => i.id));
 
   const showsChief =
@@ -193,14 +195,7 @@ export function CoachTab() {
         ? t.studio.coach.warningTitle
         : t.studio.coach.errorTitle;
 
-  const statusSummary =
-    locale === 'en'
-      ? validation.status === 'valid'
-        ? t.studio.coach.passedDescription
-        : validation.status === 'warning'
-          ? 'Heraldically valid — see the refinement notes below for even greater clarity.'
-          : 'A metal-on-metal or colour-on-colour overlap was detected. Restore valid contrast in one click.'
-      : validation.summary;
+  const statusSummary = validation.summary;
 
   return (
     <div className="space-y-6">
@@ -369,6 +364,11 @@ export function CoachTab() {
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {proposals.map((proposal) => {
               const isSelected = selectedProposalId === proposal.id;
+              const localizedMeta = localizeProposalMeta(
+                proposal,
+                proposalsLocale,
+                locale
+              );
               return (
                 <button
                   key={proposal.id}
@@ -386,10 +386,10 @@ export function CoachTab() {
                     className="h-20 w-auto"
                   />
                   <span className="mt-1.5 text-xs font-medium leading-tight text-[#111827]">
-                    {proposal.title}
+                    {localizedMeta.title}
                   </span>
                   <span className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-[#6B7280]">
-                    {proposal.subtitle}
+                    {localizedMeta.subtitle}
                   </span>
                 </button>
               );

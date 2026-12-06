@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import {
   DIVISIONS,
   SHIELD_SHAPES,
+  analyzeSurnameEtymology,
   detectCantingArms,
   getCharge,
   getPreferredContrastTincture,
@@ -114,6 +115,13 @@ export function ShieldTab() {
     getPreferredContrastTincture(config.fieldColor);
   const secondaryTincture = getTincture(effectiveSecondaryId);
   const cantingMatch = detectCantingArms(config.familyName);
+  const localizedEtymology = cantingMatch
+    ? analyzeSurnameEtymology(config.familyName, locale)
+    : null;
+  const cantingDisplayLabel =
+    locale === 'en' && localizedEtymology
+      ? localizedEtymology.literalMeaning
+      : cantingMatch?.displayRoot ?? '';
 
   const handleDivisionChange = (nextDivision: DivisionId) => {
     if (nextDivision === 'plain') {
@@ -196,7 +204,7 @@ export function ShieldTab() {
                     <strong className="font-semibold">
                       Canting arms detected:
                     </strong>{' '}
-                    &ldquo;{cantingMatch.displayRoot}&rdquo; points heraldically
+                    &ldquo;{cantingDisplayLabel}&rdquo; points heraldically
                     to{' '}
                     <strong className="font-semibold">
                       {

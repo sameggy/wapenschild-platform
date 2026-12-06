@@ -142,7 +142,8 @@ function sanitizeAiProposal(
   raw: RawAiProposal,
   index: number,
   fallbackProposal: CrestProposal,
-  mountainAllowed: boolean
+  mountainAllowed: boolean,
+  locale: 'nl' | 'en'
 ): CrestProposal | null {
   if (!raw || typeof raw !== 'object') return null;
 
@@ -295,7 +296,7 @@ function sanitizeAiProposal(
     subtitle,
     reasoning,
     config: perfectConfig,
-    blazon: generateBlazon(perfectConfig),
+    blazon: generateBlazon(perfectConfig, locale),
     cantingMatch: fallbackProposal.cantingMatch,
     etymology: fallbackProposal.etymology,
   };
@@ -468,7 +469,13 @@ export async function POST(request: Request) {
     const rawItem = rawList[i];
     const localFallback = localSynthesis.proposals[i];
     if (!rawItem || !localFallback) continue;
-    const clean = sanitizeAiProposal(rawItem, i, localFallback, mountainAllowed);
+    const clean = sanitizeAiProposal(
+      rawItem,
+      i,
+      localFallback,
+      mountainAllowed,
+      locale
+    );
     if (clean) {
       sanitized.push(clean);
     }

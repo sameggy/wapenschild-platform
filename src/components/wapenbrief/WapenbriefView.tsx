@@ -49,6 +49,7 @@ export function WapenbriefView() {
   const setAiLocale = useDesignStore((s) => s.setAiLocale);
   const aiEtymology = useDesignStore((s) => s.aiEtymology);
   const aiDossierOverrides = useDesignStore((s) => s.aiDossierOverrides);
+  const aiDossierLocale = useDesignStore((s) => s.aiDossierLocale);
   const setAiDossierOverrides = useDesignStore((s) => s.setAiDossierOverrides);
   const aiIllustrationUrl = useDesignStore((s) => s.aiIllustrationUrl);
   const setAiIllustrationUrl = useDesignStore((s) => s.setAiIllustrationUrl);
@@ -95,17 +96,18 @@ export function WapenbriefView() {
         locale,
         aiEtymology,
         aiDossierOverrides,
+        aiDossierLocale,
       }),
-    [config, surveyAnswers, locale, aiEtymology, aiDossierOverrides]
+    [config, surveyAnswers, locale, aiEtymology, aiDossierOverrides, aiDossierLocale]
   );
 
-  const validation = validateCoatOfArms(config);
+  const validation = validateCoatOfArms(config, locale);
   const fallbackFamily = locale === 'en' ? 'Your Family' : 'Uw Familie';
   const familyName = config.familyName.trim() || fallbackFamily;
   const effectiveArtworkView: ArtworkEditionView = aiIllustrationUrl
     ? artworkView
     : 'vector';
-  const isEnriched = Boolean(aiDossierOverrides);
+  const isEnriched = Boolean(aiDossierOverrides && aiDossierLocale === locale);
 
   const renderModes: { id: RenderMode; label: string }[] = [
     { id: 'color', label: t.result.actions.renderColor },
@@ -144,7 +146,7 @@ export function WapenbriefView() {
       };
 
       if (data.overrides && data.source === 'openrouter') {
-        setAiDossierOverrides(data.overrides);
+        setAiDossierOverrides(data.overrides, locale);
       } else {
         setEnrichNotice(
           locale === 'en'

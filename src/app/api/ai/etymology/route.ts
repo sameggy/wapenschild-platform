@@ -141,6 +141,7 @@ export async function POST(request: Request) {
         : undefined,
     suggestedTincture,
     confidence,
+    locale,
   };
 
   return NextResponse.json({

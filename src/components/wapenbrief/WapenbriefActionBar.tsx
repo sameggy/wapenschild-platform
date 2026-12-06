@@ -139,7 +139,7 @@ export function WapenbriefActionBar({
   >(null);
 
   const pngMenuRef = useRef<HTMLDivElement | null>(null);
-  const blazon = generateBlazon(config);
+  const blazon = generateBlazon(config, locale);
   const effectiveIsIllustrating = isIllustrating || localIllustrating;
   const effectiveIllustrationNotice =
     localIllustrationNotice ?? illustrationNotice;

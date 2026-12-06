@@ -19,12 +19,14 @@ export interface BuildMergedDossierParams {
   locale: Locale;
   aiEtymology?: EtymologyAnalysis | null;
   aiDossierOverrides?: Partial<DossierData> | null;
+  aiDossierLocale?: Locale | null;
 }
 
 /**
  * Generates the base 7-section DossierData and cleanly merges any active
  * Hybrid OpenRouter AI state (`aiEtymology` and `aiDossierOverrides`) plus
  * locale-appropriate etymology and motto philosophy.
+ * Never applies `aiDossierOverrides` when `aiDossierLocale !== locale`.
  */
 export function buildMergedDossier({
   config,
@@ -32,7 +34,14 @@ export function buildMergedDossier({
   locale,
   aiEtymology,
   aiDossierOverrides,
+  aiDossierLocale,
 }: BuildMergedDossierParams): DossierData {
+  // Strictly gate AI dossier overrides on matching locale to prevent cross-locale leaks
+  const usableOverrides =
+    aiDossierOverrides && aiDossierLocale === locale
+      ? aiDossierOverrides
+      : null;
+
   const normalizedCurrent = normalizeSurname(config.familyName);
   const matchingAiEtymology =
     aiEtymology &&
@@ -48,10 +57,10 @@ export function buildMergedDossier({
   });
 
   const overrideEtymology =
-    aiDossierOverrides?.etymology &&
-    (!aiDossierOverrides.etymology.locale ||
-      aiDossierOverrides.etymology.locale === locale)
-      ? aiDossierOverrides.etymology
+    usableOverrides?.etymology &&
+    (!usableOverrides.etymology.locale ||
+      usableOverrides.etymology.locale === locale)
+      ? usableOverrides.etymology
       : null;
 
   const localizedEtymology: EtymologyAnalysis =
@@ -61,10 +70,10 @@ export function buildMergedDossier({
 
   // Merge symbolDeepMeanings safely (preserving structural charge/tincture/field metadata)
   const mergedSymbolMeanings =
-    aiDossierOverrides?.symbolDeepMeanings &&
-    aiDossierOverrides.symbolDeepMeanings.length > 0
+    usableOverrides?.symbolDeepMeanings &&
+    usableOverrides.symbolDeepMeanings.length > 0
       ? base.symbolDeepMeanings.map((baseItem) => {
-          const override = aiDossierOverrides.symbolDeepMeanings?.find(
+          const override = usableOverrides.symbolDeepMeanings?.find(
             (item) => item.chargeId === baseItem.chargeId
           );
           if (!override) return baseItem;
@@ -83,10 +92,10 @@ export function buildMergedDossier({
 
   // Merge colorMeanings safely (preserving structural tincture/hex/role metadata)
   const mergedColorMeanings =
-    aiDossierOverrides?.colorMeanings &&
-    aiDossierOverrides.colorMeanings.length > 0
+    usableOverrides?.colorMeanings &&
+    usableOverrides.colorMeanings.length > 0
       ? base.colorMeanings.map((baseItem) => {
-          const override = aiDossierOverrides.colorMeanings?.find(
+          const override = usableOverrides.colorMeanings?.find(
             (item) => item.tincture === baseItem.tincture
           );
           if (!override) return baseItem;
@@ -107,8 +116,8 @@ export function buildMergedDossier({
 
   // Merge mottoPhilosophy (with localized fallback pillars for EN when not AI-enriched)
   let mergedMottoPhilosophy = base.mottoPhilosophy;
-  if (aiDossierOverrides?.mottoPhilosophy) {
-    const mp = aiDossierOverrides.mottoPhilosophy;
+  if (usableOverrides?.mottoPhilosophy) {
+    const mp = usableOverrides.mottoPhilosophy;
     mergedMottoPhilosophy = {
       ...base.mottoPhilosophy,
       intro: mp.intro?.trim() || base.mottoPhilosophy.intro,

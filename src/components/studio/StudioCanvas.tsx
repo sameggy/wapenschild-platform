@@ -63,9 +63,9 @@ export function StudioCanvas({ svgRef, onOpenCoachTab }: StudioCanvasProps) {
   const [blazonExpanded, setBlazonExpanded] = useState(false);
   const [blazonCopied, setBlazonCopied] = useState(false);
 
-  const validation = validateCoatOfArms(config);
-  const fullBlazon = generateBlazon(config);
-  const shortBlazon = generateShortBlazon(config);
+  const validation = validateCoatOfArms(config, locale);
+  const fullBlazon = generateBlazon(config, locale);
+  const shortBlazon = generateShortBlazon(config, locale);
   const referenceId = generateCrestReferenceId(config);
 
   const canvasThemes: { id: CanvasTheme; label: string }[] = [

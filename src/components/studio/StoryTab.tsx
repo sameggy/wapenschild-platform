@@ -19,8 +19,8 @@ export function StoryTab() {
 
   const [copied, setCopied] = useState(false);
 
-  const blazon = generateBlazon(config);
-  const story = generateSymbolismStory(config, surveyAnswers);
+  const blazon = generateBlazon(config, locale);
+  const story = generateSymbolismStory(config, surveyAnswers, { locale });
 
   const handleCopyBlazon = async () => {
     try {

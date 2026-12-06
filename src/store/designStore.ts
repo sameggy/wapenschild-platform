@@ -146,6 +146,8 @@ export interface DesignStore extends DesignStoreState {
 
   // Hybrid OpenRouter AI state (ephemeral, non-persisted)
   aiLocale: 'nl' | 'en' | null;
+  aiDossierLocale: 'nl' | 'en' | null;
+  proposalsLocale: 'nl' | 'en' | null;
   aiEtymology: EtymologyAnalysis | null;
   aiProposals: CrestProposal[] | null;
   aiDossierText: Partial<DossierData> | null;
@@ -160,9 +162,15 @@ export interface DesignStore extends DesignStoreState {
     proposals: CrestProposal[] | null,
     locale?: 'nl' | 'en'
   ) => void;
-  setProposals: (proposals: CrestProposal[]) => void;
-  setAiDossierText: (overrides: Partial<DossierData> | null) => void;
-  setAiDossierOverrides: (overrides: Partial<DossierData> | null) => void;
+  setProposals: (proposals: CrestProposal[], locale?: 'nl' | 'en') => void;
+  setAiDossierText: (
+    overrides: Partial<DossierData> | null,
+    locale?: 'nl' | 'en'
+  ) => void;
+  setAiDossierOverrides: (
+    overrides: Partial<DossierData> | null,
+    locale?: 'nl' | 'en'
+  ) => void;
   setAiIllustrationUrl: (url: string | null) => void;
 
   // Reset
@@ -255,6 +263,8 @@ export const useDesignStore = create<DesignStore>()(
     (set, get) => ({
       ...createInitialState(),
       aiLocale: null,
+      aiDossierLocale: null,
+      proposalsLocale: 'nl',
       aiEtymology: null,
       aiProposals: null,
       aiDossierText: null,
@@ -299,6 +309,7 @@ export const useDesignStore = create<DesignStore>()(
         set({
           surveyAnswers: nextAnswers,
           proposals: synthesis.proposals,
+          proposalsLocale: effectiveLocale ?? 'nl',
           config: synthesis.primary,
           selectedProposalId: synthesis.proposals[0]?.id ?? 'voorstel',
           aiProposals: null,
@@ -308,6 +319,7 @@ export const useDesignStore = create<DesignStore>()(
                 aiEtymology: null,
                 aiDossierText: null,
                 aiDossierOverrides: null,
+                aiDossierLocale: null,
               }
             : {}),
         });
@@ -349,6 +361,7 @@ export const useDesignStore = create<DesignStore>()(
                 aiEtymology: null,
                 aiDossierText: null,
                 aiDossierOverrides: null,
+                aiDossierLocale: null,
               }
             : {}),
           history: recordHistory
@@ -375,6 +388,7 @@ export const useDesignStore = create<DesignStore>()(
                 aiEtymology: null,
                 aiDossierText: null,
                 aiDossierOverrides: null,
+                aiDossierLocale: null,
               }
             : {}),
           history: recordHistory
@@ -482,6 +496,7 @@ export const useDesignStore = create<DesignStore>()(
           aiProposals: null,
           aiDossierText: null,
           aiDossierOverrides: null,
+          aiDossierLocale: null,
           aiIllustrationUrl: null,
           history: {
             past: pushHistory(history.past, config),
@@ -528,6 +543,7 @@ export const useDesignStore = create<DesignStore>()(
           aiProposals: null,
           aiDossierText: null,
           aiDossierOverrides: null,
+          aiDossierLocale: null,
           aiIllustrationUrl: null,
           history: {
             past: pushHistory(history.past, config),
@@ -555,6 +571,7 @@ export const useDesignStore = create<DesignStore>()(
           aiProposals: null,
           aiDossierText: null,
           aiDossierOverrides: null,
+          aiDossierLocale: null,
           aiIllustrationUrl: null,
           history: {
             past: [],
@@ -569,15 +586,19 @@ export const useDesignStore = create<DesignStore>()(
       setCanvasTheme: (theme: CanvasTheme) => set({ canvasTheme: theme }),
 
       setAiLocale: (locale) => {
-        const { aiLocale, aiEtymology } = get();
-        if (aiLocale === locale) return;
+        const { aiLocale, aiEtymology, aiDossierLocale } = get();
+        if (aiLocale === locale && (!aiDossierLocale || aiDossierLocale === locale)) {
+          return;
+        }
         const keepEtymology =
           aiEtymology && aiEtymology.locale === locale ? aiEtymology : null;
+        // Clear cross-locale dossier overrides while keeping coat of arms & proposals untouched
         set({
           aiLocale: locale,
           aiEtymology: keepEtymology,
           aiDossierText: null,
           aiDossierOverrides: null,
+          aiDossierLocale: null,
         });
       },
 
@@ -606,6 +627,7 @@ export const useDesignStore = create<DesignStore>()(
             aiEtymology: stamped,
             ...(effectiveLocale ? { aiLocale: effectiveLocale } : {}),
             proposals: synthesis.proposals,
+            proposalsLocale: effectiveLocale ?? 'nl',
             config: synthesis.primary,
             selectedProposalId: synthesis.proposals[0]?.id ?? 'voorstel',
             aiIllustrationUrl: null,
@@ -630,6 +652,7 @@ export const useDesignStore = create<DesignStore>()(
         set({
           aiProposals: proposals,
           proposals,
+          proposalsLocale: locale ?? get().aiLocale ?? 'nl',
           selectedProposalId: selected.id,
           config: { ...selected.config },
           aiIllustrationUrl: null,
@@ -637,24 +660,43 @@ export const useDesignStore = create<DesignStore>()(
         });
       },
 
-      setProposals: (proposals) => {
+      setProposals: (proposals, locale) => {
         if (!proposals || proposals.length === 0) return;
-        const { selectedProposalId } = get();
+        const { selectedProposalId, aiLocale } = get();
         const selected =
           proposals.find((p) => p.id === selectedProposalId) ?? proposals[0];
         set({
           proposals,
+          proposalsLocale: locale ?? aiLocale ?? 'nl',
           selectedProposalId: selected.id,
           config: { ...selected.config },
           aiIllustrationUrl: null,
         });
       },
 
-      setAiDossierText: (overrides) =>
-        set({ aiDossierText: overrides, aiDossierOverrides: overrides }),
+      setAiDossierText: (overrides, locale) => {
+        const currentLocale = get().aiLocale;
+        if (overrides && locale && currentLocale && locale !== currentLocale) {
+          return;
+        }
+        set({
+          aiDossierText: overrides,
+          aiDossierOverrides: overrides,
+          aiDossierLocale: overrides ? (locale ?? currentLocale ?? null) : null,
+        });
+      },
 
-      setAiDossierOverrides: (overrides) =>
-        set({ aiDossierText: overrides, aiDossierOverrides: overrides }),
+      setAiDossierOverrides: (overrides, locale) => {
+        const currentLocale = get().aiLocale;
+        if (overrides && locale && currentLocale && locale !== currentLocale) {
+          return;
+        }
+        set({
+          aiDossierText: overrides,
+          aiDossierOverrides: overrides,
+          aiDossierLocale: overrides ? (locale ?? currentLocale ?? null) : null,
+        });
+      },
 
       setAiIllustrationUrl: (url) => set({ aiIllustrationUrl: url }),
 
@@ -666,6 +708,8 @@ export const useDesignStore = create<DesignStore>()(
           aiProposals: null,
           aiDossierText: null,
           aiDossierOverrides: null,
+          aiDossierLocale: null,
+          proposalsLocale: 'nl',
           aiIllustrationUrl: null,
           savedCrests: options?.clearSaved ? [] : get().savedCrests,
         });

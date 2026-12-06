@@ -1100,7 +1100,7 @@ export function synthesizeFromSurvey(
             : 'Afgestemd op uw herkomst, traditie en kernwaarden',
       reasoning: primaryReasoning,
       config: primaryConfig,
-      blazon: generateBlazon(primaryConfig),
+      blazon: generateBlazon(primaryConfig, locale),
       cantingMatch,
       etymology,
     },
@@ -1126,7 +1126,7 @@ export function synthesizeFromSurvey(
         ? `A clean, enduring Low Countries interpretation in ${soberFieldInfo.englishName.toLowerCase()} and ${getTincture(soberConfig.chargeColor).englishName.toLowerCase()}, immediately legible from letterpress stationery to signet ring.`
         : `Een tijdloze Vlaams-Nederlandse uitvoering in ${soberFieldInfo.name.toLowerCase()} en ${getTincture(soberConfig.chargeColor).name.toLowerCase()}, waardoor ${mainInfo.article} ${mainInfo.name.toLowerCase()} op elk formaat — van briefhoofd tot zegelring — direct herkenbaar blijft.`,
       config: soberConfig,
-      blazon: generateBlazon(soberConfig),
+      blazon: generateBlazon(soberConfig, locale),
       cantingMatch,
       etymology,
     },
@@ -1142,7 +1142,7 @@ export function synthesizeFromSurvey(
         ? `Pairs a classical geometric ordinary on ${ordFieldInfo.englishName.toLowerCase()} with your primary emblem for unmistakable architectural balance.`
         : `Versterkt het schild in ${ordFieldInfo.name.toLowerCase()} met ${ordinaryInfo.blazonNoun} (${ordinaryInfo.symbolism.charAt(0).toLowerCase()}${ordinaryInfo.symbolism.slice(1)}), in evenwicht met ${mainInfo.article} ${mainInfo.name.toLowerCase()}.`,
       config: ordinaryConfig,
-      blazon: generateBlazon(ordinaryConfig),
+      blazon: generateBlazon(ordinaryConfig, locale),
       cantingMatch,
       etymology,
     },

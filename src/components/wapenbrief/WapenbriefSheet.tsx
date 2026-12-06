@@ -99,8 +99,8 @@ export function WapenbriefSheet({
   const dossier = providedDossier ?? fallbackDossier;
 
   const story = useMemo(
-    () => generateSymbolismStory(config, surveyAnswers),
-    [config, surveyAnswers]
+    () => generateSymbolismStory(config, surveyAnswers, { locale }),
+    [config, surveyAnswers, locale]
   );
   const usedTinctures = useMemo(() => collectUsedTinctures(config), [config]);
 

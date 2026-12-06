@@ -4,12 +4,12 @@ import { Check } from "lucide-react";
 import { useLocale } from "@/lib/i18n";
 
 const TINCTURE_SWATCHES = [
-  { hex: "#264B96", label: "Azure" },
-  { hex: "#EAECEF", label: "Argent", border: true },
-  { hex: "#D4A72C", label: "Or" },
-  { hex: "#A6262C", label: "Gules" },
-  { hex: "#1F6341", label: "Vert" },
-  { hex: "#1C1E21", label: "Sable" },
+  { hex: "#264B96", labelEn: "Azure", labelNl: "Azuur" },
+  { hex: "#EAECEF", labelEn: "Argent", labelNl: "Zilver", border: true },
+  { hex: "#D4A72C", labelEn: "Or", labelNl: "Goud" },
+  { hex: "#A6262C", labelEn: "Gules", labelNl: "Keel" },
+  { hex: "#1F6341", labelEn: "Vert", labelNl: "Sinopel" },
+  { hex: "#1C1E21", labelEn: "Sable", labelNl: "Sabel" },
 ];
 
 export function HowItWorksSection() {
@@ -88,16 +88,19 @@ export function HowItWorksSection() {
                 </span>
               </div>
               <div className="mt-3.5 flex items-center gap-2">
-                {TINCTURE_SWATCHES.map((swatch) => (
-                  <span
-                    key={swatch.label}
-                    title={swatch.label}
-                    className={`h-7 w-7 rounded-full ${
-                      swatch.border ? "border border-zinc-300" : ""
-                    }`}
-                    style={{ backgroundColor: swatch.hex }}
-                  />
-                ))}
+                {TINCTURE_SWATCHES.map((swatch) => {
+                  const swatchLabel = isEn ? swatch.labelEn : swatch.labelNl;
+                  return (
+                    <span
+                      key={swatch.labelEn}
+                      title={swatchLabel}
+                      className={`h-7 w-7 rounded-full ${
+                        swatch.border ? "border border-zinc-300" : ""
+                      }`}
+                      style={{ backgroundColor: swatch.hex }}
+                    />
+                  );
+                })}
               </div>
             </div>
 

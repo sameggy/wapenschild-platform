@@ -445,7 +445,7 @@ export const PRODUCTS: Product[] = [
       nl: 'Digitaal Wapendossier & Vectorpakket',
     },
     subtitle: {
-      en: 'Master SVG vectors, 4K PNGs, Gold Signet & Copperplate, A4 Wapenbrief + 7-Section PDF',
+      en: 'Master SVG vectors, 4K PNGs, Gold Signet & Copperplate, A4 Certificate + 7-Section PDF',
       nl: 'Master SVG-vectoren, 4K PNG’s, Goudzegel & Gravure, A4 Wapenbrief + 7-delig Dossier PDF',
     },
     description: {
@@ -474,7 +474,7 @@ export const PRODUCTS: Product[] = [
       {
         label: { en: 'Publications', nl: 'Documenten' },
         value: {
-          en: 'A4 Wapenbrief + 7-section Dossier PDF',
+          en: 'A4 Certificate + 7-section Dossier PDF',
           nl: 'A4 Wapenbrief + 7-delig Wapendossier PDF',
         },
       },

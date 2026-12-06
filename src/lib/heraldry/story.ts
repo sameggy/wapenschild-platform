@@ -555,17 +555,26 @@ function buildDeepSymbolParagraphs(
   const paragraphs: string[] = [];
 
   if (isEn) {
+    const enCharge = EN_CHARGE[chargeId];
     if (
       role === 'main' &&
       etymology.confidence !== 'inferred' &&
       etymology.suggestedCharge === chargeId
     ) {
       paragraphs.push(
-        `As a canting central emblem in ${tincture.englishName.toLowerCase()}, this charge directly echoes the meaning of the surname ${familyName} ("${etymology.literalMeaning}").`
+        `As a canting central emblem in ${tincture.englishName.toLowerCase()}, the ${enCharge.name.toLowerCase()} directly translates the meaning of the surname ${familyName} ("${etymology.literalMeaning}"). ${enCharge.symbolism}`
+      );
+    } else if (chargeId === 'peony') {
+      paragraphs.push(
+        `Named after Paeon, the physician of antiquity, the peony in ${tincture.englishName.toLowerCase()} seeded gold embodies dedicated care, healing, quiet honour, and flourishing family bonds.`
+      );
+    } else if (chargeId === 'star-8') {
+      paragraphs.push(
+        `In classical heraldry, the eight-pointed star in ${tincture.englishName.toLowerCase()} serves as a beacon and compass — its eight rays signifying clear insight, orientation, and forward vision.`
       );
     } else {
       paragraphs.push(
-        `Rendered in ${tincture.englishName.toLowerCase()}, this classical heraldic figure brings timeless legibility and symbolic weight to the shield of ${familyName}.`
+        `The ${enCharge.name.toLowerCase()} in ${tincture.englishName.toLowerCase()} is a classic emblem of ${enCharge.shortMeaning.toLowerCase()}. ${enCharge.symbolism}`
       );
     }
 
@@ -584,6 +593,14 @@ function buildDeepSymbolParagraphs(
     } else if (story) {
       paragraphs.push(
         `Shaped around your family story ("${story.slice(0, 140)}${story.length > 140 ? '…' : ''}"), it carries a personal layer beyond generic heraldic ornament.`
+      );
+    } else if (role === 'flanking') {
+      paragraphs.push(
+        `Placed symmetrically in chief, the two ${enCharge.pluralName.toLowerCase()} frame the upper shield and bring balance, proportion, and ${enCharge.shortMeaning.toLowerCase()} to the ${familyName} arms.`
+      );
+    } else if (role === 'center') {
+      paragraphs.push(
+        `Crowning the chief above the primary charge, the ${enCharge.name.toLowerCase()} gathers the layers of the coat of arms into one clear beacon for future generations of ${familyName}.`
       );
     } else {
       paragraphs.push(
@@ -1104,14 +1121,14 @@ export function generateDossier(
       intro: mottoIntro,
       pillars: resolvedMotto.pillars,
     },
-    blazon: generateBlazon(config),
-    shortBlazon: generateShortBlazon(config),
+    blazon: generateBlazon(config, locale),
+    shortBlazon: generateShortBlazon(config, locale),
   };
 }
 
 /**
  * Backward-compatible symbolism narrative builder used by Studio's StoryTab & WapenbriefSheet.
- * Produces structured provenance items and 3 readable Dutch narrative paragraphs.
+ * Produces structured provenance items and 3 readable narrative paragraphs in NL or EN.
  */
 export function generateSymbolismStory(
   config: CoatOfArmsConfig,
@@ -1119,7 +1136,8 @@ export function generateSymbolismStory(
   options?: DossierOptions
 ): SymbolismStory {
   const locale = options?.locale ?? 'nl';
-  const familyName = config.familyName.trim() || 'Uw Familie';
+  const isEn = locale === 'en';
+  const familyName = config.familyName.trim() || (isEn ? 'Your Family' : 'Uw Familie');
   const referenceId = generateCrestReferenceId(config);
   const items: SymbolismItem[] = [];
 
@@ -1146,50 +1164,76 @@ export function generateSymbolismStory(
   const canting = detectCantingArms(familyName);
   const customValues = getCleanCustomValues(answers);
 
+  const enField = EN_TINCTURE[config.fieldColor];
+  const enSecondary = secondaryTincture ? EN_TINCTURE[secondaryTincture.id] : null;
+  const enCharge = EN_CHARGE[config.mainCharge];
+  const enOrdinary = config.ordinary !== 'none' ? EN_ORDINARY[config.ordinary] : null;
+  const enDivision = EN_DIVISION[config.division];
+
   items.push({
     element: 'field',
-    label: `Schildveld in ${fieldTincture.name} (${fieldTincture.commonName})`,
+    label: isEn
+      ? `Shield field in ${fieldTincture.englishName} (${enField.commonName})`
+      : `Schildveld in ${fieldTincture.name} (${fieldTincture.commonName})`,
     tincture: config.fieldColor,
-    meaning: fieldTincture.symbolism,
+    meaning: isEn ? enField.symbolism : fieldTincture.symbolism,
   });
 
-  if (secondaryTincture) {
+  if (secondaryTincture && enSecondary) {
     items.push({
       element: 'division',
-      label: `${divisionInfo.label} met ${secondaryTincture.name}`,
+      label: isEn
+        ? `${enDivision.label} with ${secondaryTincture.englishName}`
+        : `${divisionInfo.label} met ${secondaryTincture.name}`,
       tincture: secondaryTincture.id,
-      meaning: `${divisionInfo.description} ${secondaryTincture.shortMeaning}.`,
+      meaning: isEn
+        ? `${enDivision.description} ${enSecondary.symbolism}`
+        : `${divisionInfo.description} ${secondaryTincture.shortMeaning}.`,
     });
   }
 
-  if (ordinaryInfo && ordinaryTincture) {
+  if (ordinaryInfo && ordinaryTincture && enOrdinary) {
     items.push({
       element: 'ordinary',
-      label: `${ordinaryInfo.label} van ${ordinaryTincture.name}`,
+      label: isEn
+        ? `${enOrdinary.label} of ${ordinaryTincture.englishName}`
+        : `${ordinaryInfo.label} van ${ordinaryTincture.name}`,
       tincture: ordinaryTincture.id,
-      meaning: `${ordinaryInfo.symbolism} Uitgevoerd in ${ordinaryTincture.name.toLowerCase()} (${ordinaryTincture.shortMeaning.toLowerCase()}).`,
+      meaning: isEn
+        ? `${enOrdinary.symbolism} Rendered in ${ordinaryTincture.englishName.toLowerCase()}.`
+        : `${ordinaryInfo.symbolism} Uitgevoerd in ${ordinaryTincture.name.toLowerCase()} (${ordinaryTincture.shortMeaning.toLowerCase()}).`,
     });
   }
 
   items.push({
     element: 'charge',
-    label: `${chargeInfo.name} van ${chargeTincture.name}`,
+    label: isEn
+      ? `${enCharge.name} of ${chargeTincture.englishName}`
+      : `${chargeInfo.name} van ${chargeTincture.name}`,
     tincture: chargeTincture.id,
-    meaning: chargeInfo.symbolism,
+    meaning: isEn ? enCharge.symbolism : chargeInfo.symbolism,
   });
 
   if (config.chargeLayout === 'chief-triad') {
-    const flankInfo = getCharge(config.chiefCharge ?? 'peony');
+    const flankId = config.chiefCharge ?? 'peony';
+    const flankInfo = getCharge(flankId);
+    const flankEn = EN_CHARGE[flankId];
     const flankTincture = getTincture(
       config.chiefChargeColor ?? config.chargeColor
     );
-    const centerInfo = getCharge(config.chiefCenterCharge ?? 'star-8');
+    const centerId = config.chiefCenterCharge ?? 'star-8';
+    const centerInfo = getCharge(centerId);
+    const centerEn = EN_CHARGE[centerId];
     const centerTincture = getTincture(config.chiefCenterChargeColor ?? 'goud');
     items.push({
       element: 'chief',
-      label: `Schildhoofd: twee ${flankInfo.pluralName.toLowerCase()} van ${flankTincture.name} en ${centerInfo.article} ${centerInfo.name.toLowerCase()} van ${centerTincture.name}`,
+      label: isEn
+        ? `Chief: two ${flankEn.pluralName.toLowerCase()} of ${flankTincture.englishName} and ${centerEn.article} ${centerEn.name.toLowerCase()} of ${centerTincture.englishName}`
+        : `Schildhoofd: twee ${flankInfo.pluralName.toLowerCase()} van ${flankTincture.name} en ${centerInfo.article} ${centerInfo.name.toLowerCase()} van ${centerTincture.name}`,
       tincture: centerTincture.id,
-      meaning: `In het schildhoofd flankeren twee ${flankInfo.pluralName.toLowerCase()} (${flankInfo.shortMeaning.toLowerCase()}) centraal ${centerInfo.article} ${centerInfo.name.toLowerCase()} (${centerInfo.shortMeaning.toLowerCase()}).`,
+      meaning: isEn
+        ? `In chief, two ${flankEn.pluralName.toLowerCase()} (${flankEn.shortMeaning.toLowerCase()}) flank a central ${centerEn.name.toLowerCase()} (${centerEn.shortMeaning.toLowerCase()}).`
+        : `In het schildhoofd flankeren twee ${flankInfo.pluralName.toLowerCase()} (${flankInfo.shortMeaning.toLowerCase()}) centraal ${centerInfo.article} ${centerInfo.name.toLowerCase()} (${centerInfo.shortMeaning.toLowerCase()}).`,
     });
   } else if (
     config.chiefCharge &&
@@ -1197,21 +1241,28 @@ export function generateSymbolismStory(
       (config.chargeLayout === 'with-ordinary' && config.ordinary === 'chief'))
   ) {
     const chiefInfo = getCharge(config.chiefCharge);
+    const chiefEn = EN_CHARGE[config.chiefCharge];
     const chiefTincture = getTincture(
       config.chiefChargeColor ?? config.chargeColor
     );
     items.push({
       element: 'chief',
-      label: `Twee ${chiefInfo.pluralName.toLowerCase()} van ${chiefTincture.name}`,
+      label: isEn
+        ? `Two ${chiefEn.pluralName.toLowerCase()} of ${chiefTincture.englishName}`
+        : `Twee ${chiefInfo.pluralName.toLowerCase()} van ${chiefTincture.name}`,
       tincture: chiefTincture.id,
-      meaning: `In het schildhoofd begeleiden twee ${chiefInfo.pluralName.toLowerCase()} de hoofdfiguur als symbool van ${chiefInfo.shortMeaning.toLowerCase()}.`,
+      meaning: isEn
+        ? `In chief, two ${chiefEn.pluralName.toLowerCase()} accompany the primary charge as an emblem of ${chiefEn.shortMeaning.toLowerCase()}.`
+        : `In het schildhoofd begeleiden twee ${chiefInfo.pluralName.toLowerCase()} de hoofdfiguur als symbool van ${chiefInfo.shortMeaning.toLowerCase()}.`,
     });
   }
 
   if (canting) {
     items.push({
       element: 'canting',
-      label: `Sprekend wapen — "${etymology.literalMeaning}"`,
+      label: isEn
+        ? `Canting arms — "${etymology.literalMeaning}"`
+        : `Sprekend wapen — "${etymology.literalMeaning}"`,
       meaning: etymology.originNote,
     });
   }
@@ -1219,12 +1270,16 @@ export function generateSymbolismStory(
   if (config.ornaments !== 'none') {
     items.push({
       element: 'ornaments',
-      label:
-        config.ornaments === 'full'
+      label: isEn
+        ? config.ornaments === 'full'
+          ? 'Tilting helmet, torse, mantling & crest'
+          : 'Closed tilting helmet with mantling'
+        : config.ornaments === 'full'
           ? 'Steekhelm, wrong, dekkleden & helmteken'
           : 'Gesloten steekhelm met dekkleden',
-      meaning:
-        'Volgens de traditie van de Nederlandse en Vlaamse burgerlijke heraldiek draagt het schild een gesloten stalen steekhelm, met wrong en dekkleden in de hoofdkleuren van het schild.',
+      meaning: isEn
+        ? 'In the civic heraldic tradition of Europe and the Low Countries, the shield bears a closed steel tilting helmet with torse and mantling in the primary shield tinctures.'
+        : 'Volgens de traditie van de Nederlandse en Vlaamse burgerlijke heraldiek draagt het schild een gesloten stalen steekhelm, met wrong en dekkleden in de hoofdkleuren van het schild.',
     });
   }
 
@@ -1234,13 +1289,74 @@ export function generateSymbolismStory(
       config.useLatinMotto && config.motto.trim()
         ? ` ("${config.motto.trim()}")`
         : config.mottoLatin?.trim()
-          ? ` (Latijn: "${config.mottoLatin.trim()}")`
+          ? isEn
+            ? ` (Latin: "${config.mottoLatin.trim()}")`
+            : ` (Latijn: "${config.mottoLatin.trim()}")`
           : '';
     items.push({
       element: 'motto',
-      label: `Wapenspreuk: "${ribbonMotto}"`,
-      meaning: `Het devies${altNote} vat de levenshouding samen die de familie ${familyName} aan volgende generaties wil meegeven.`,
+      label: isEn
+        ? `Family motto: "${ribbonMotto}"`
+        : `Wapenspreuk: "${ribbonMotto}"`,
+      meaning: isEn
+        ? `The motto${altNote} distils the ethos the ${familyName} family wishes to pass on to coming generations.`
+        : `Het devies${altNote} vat de levenshouding samen die de familie ${familyName} aan volgende generaties wil meegeven.`,
     });
+  }
+
+  if (isEn) {
+    const placeClause = answers?.originPlace?.trim()
+      ? ` with roots in ${answers.originPlace.trim()}`
+      : '';
+    const yearClause = config.foundedYear
+      ? ` (lineage since ${config.foundedYear})`
+      : '';
+    const allValueLabels = [
+      ...(answers?.values ?? []).map((v) => EN_VALUE[v].label.toLowerCase()),
+      ...customValues.map((v) => v.toLowerCase()),
+    ];
+    const valuesClause =
+      allValueLabels.length > 0
+        ? ` The chosen tinctures reflect the family values of ${allValueLabels.join(', ')}.`
+        : '';
+
+    const p1 = `The coat of arms of the ${familyName} family${yearClause} is borne on a ${EN_SHIELD_SHAPE[config.shieldShape].toLowerCase()}${placeClause}. The field of ${fieldTincture.englishName.toLowerCase()}${
+      secondaryTincture
+        ? `, ${enDivision.label.toLowerCase()} with ${secondaryTincture.englishName.toLowerCase()},`
+        : ''
+    } expresses ${enField.symbolism.charAt(0).toLowerCase()}${enField.symbolism.slice(1)}${valuesClause}`;
+
+    const craftClause = answers?.craftOrTradition?.trim()
+      ? ` In doing so, the composition honours the family tradition of ${answers.craftOrTradition.trim()}.`
+      : '';
+    const ordinaryClause =
+      enOrdinary && ordinaryTincture ? ` ${enOrdinary.symbolism}` : '';
+    const cantingClause =
+      etymology.confidence !== 'inferred'
+        ? ` Furthermore, the shield carries a canting reference to "${etymology.literalMeaning}": ${etymology.originNote}`
+        : '';
+
+    const p2 = `At the heart of the shield stands ${enCharge.article} ${enCharge.name.toLowerCase()} of ${chargeTincture.englishName.toLowerCase()}: ${enCharge.symbolism.charAt(0).toLowerCase()}${enCharge.symbolism.slice(1)}${ordinaryClause}${cantingClause}${craftClause}`;
+
+    const crestEnName = EN_CHARGE[config.crestCharge ?? config.mainCharge].name.toLowerCase();
+    const ornamentClause =
+      config.ornaments === 'full'
+        ? `The closed steel tilting helmet with mantling and crest (${crestEnName}) completes the achievement in keeping with classical European civic heraldry.`
+        : config.ornaments === 'helmet'
+          ? 'The closed steel tilting helmet and mantling in the shield’s primary tinctures lend classical dignity to the achievement.'
+          : 'Choosing the pure escutcheon without helmet or crest creates a crisp, timeless emblem equally legible in print and engraved on a signet.';
+
+    const mottoClause =
+      config.showMotto && ribbonMotto
+        ? ` Beneath the shield, the scroll bears the motto "${ribbonMotto}" as an enduring compass for the ${familyName} lineage.`
+        : ` Together, these elements form a lasting and unmistakable family emblem for generations of ${familyName}.`;
+
+    return {
+      headline: `Symbolism & Provenance — Coat of Arms of ${familyName}`,
+      referenceId,
+      items,
+      paragraphs: [p1, p2, `${ornamentClause}${mottoClause}`],
+    };
   }
 
   const placeClause = answers?.originPlace?.trim()

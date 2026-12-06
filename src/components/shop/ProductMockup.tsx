@@ -3,6 +3,7 @@
 import React from 'react';
 import { CoatOfArmsSvg } from '@/components/heraldry';
 import type { ProductId } from '@/data/products';
+import { useLocale } from '@/lib/i18n';
 import type { CoatOfArmsConfig, RenderMode } from '@/types/heraldry';
 import { cn } from '@/lib/utils';
 
@@ -324,6 +325,8 @@ function LetterpressStationeryMockup({
 }
 
 function DigitalDossierMockup({ config }: { config: CoatOfArmsConfig }) {
+  const { locale } = useLocale();
+  const isEn = locale === 'en';
   const familyName = (config.familyName?.trim() || 'ARMORIAL').toUpperCase();
 
   return (
@@ -351,7 +354,7 @@ function DigitalDossierMockup({ config }: { config: CoatOfArmsConfig }) {
             />
           </div>
           <span className="mt-2.5 text-[10px] font-medium tracking-tight text-zinc-700">
-            Engraving
+            {isEn ? 'Engraving' : 'Gravure'}
           </span>
           <span className="text-[9px] text-zinc-400">SVG · PNG</span>
         </div>
@@ -366,7 +369,7 @@ function DigitalDossierMockup({ config }: { config: CoatOfArmsConfig }) {
             />
           </div>
           <span className="mt-2.5 text-[10px] font-semibold tracking-tight text-zinc-950">
-            Master Vector
+            {isEn ? 'Master Vector' : 'Volkleur Vector'}
           </span>
           <span className="text-[9px] text-zinc-500">4K · CMYK · PDF</span>
         </div>
@@ -381,7 +384,7 @@ function DigitalDossierMockup({ config }: { config: CoatOfArmsConfig }) {
             />
           </div>
           <span className="mt-2.5 text-[10px] font-medium tracking-tight text-zinc-700">
-            Gold Signet
+            {isEn ? 'Gold Signet' : 'Goudzegel'}
           </span>
           <span className="text-[9px] text-zinc-400">SVG · PNG</span>
         </div>

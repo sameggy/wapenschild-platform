@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, RefreshCw } from "lucide-react";
 import { CoatOfArmsSvg, SymbolMedallion } from "@/components/heraldry";
+import { localizeProposalMeta } from "@/components/studio/studioI18n";
 import { analyzeSurnameEtymology, generateDossier } from "@/lib/heraldry";
 import { useLocale } from "@/lib/i18n";
 import { useDesignStore } from "@/store/designStore";
@@ -31,6 +32,7 @@ export function StepProposals() {
   const { locale, t } = useLocale();
   const surveyAnswers = useDesignStore((s) => s.surveyAnswers);
   const proposals = useDesignStore((s) => s.proposals);
+  const proposalsLocale = useDesignStore((s) => s.proposalsLocale);
   const aiProposals = useDesignStore((s) => s.aiProposals);
   const aiLocale = useDesignStore((s) => s.aiLocale);
   const selectedProposalId = useDesignStore((s) => s.selectedProposalId);
@@ -39,6 +41,7 @@ export function StepProposals() {
   const setAiProposals = useDesignStore((s) => s.setAiProposals);
   const aiEtymology = useDesignStore((s) => s.aiEtymology);
   const aiDossierOverrides = useDesignStore((s) => s.aiDossierOverrides);
+  const aiDossierLocale = useDesignStore((s) => s.aiDossierLocale);
   const setAiDossierOverrides = useDesignStore((s) => s.setAiDossierOverrides);
 
   const [composeMeta, setComposeMeta] = useState<ComposeMeta | null>(null);
@@ -304,7 +307,7 @@ export function StepProposals() {
         if (!active || controller.signal.aborted) return;
 
         if (data.overrides) {
-          setAiDossierOverrides(data.overrides);
+          setAiDossierOverrides(data.overrides, locale);
         } else {
           setAiDossierOverrides(null);
         }
@@ -334,7 +337,9 @@ export function StepProposals() {
   ]);
 
   const activeOverrides =
-    enrichmentMeta?.key === dossierRequestKey ? aiDossierOverrides : null;
+    enrichmentMeta?.key === dossierRequestKey && aiDossierLocale === locale
+      ? aiDossierOverrides
+      : null;
 
   const dossier = useMemo<DossierData | null>(() => {
     if (!baseDossier) return null;
@@ -407,8 +412,13 @@ export function StepProposals() {
     Boolean(activeOverrides);
 
   const familyPrefix = locale === "en" ? "Family" : "Familie";
+  const activeLocalizedMeta = localizeProposalMeta(
+    activeProposal,
+    proposalsLocale,
+    locale
+  );
   const introReasoning =
-    activeProposal.reasoning?.trim() || t.wizard.proposal.revealSubtitle;
+    activeLocalizedMeta.reasoning?.trim() || t.wizard.proposal.revealSubtitle;
 
   function handleViewDossier() {
     if (!activeProposal) return;
@@ -646,6 +656,11 @@ export function StepProposals() {
           <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
             {proposals.map((proposal, index) => {
               const isSelected = proposal.id === activeProposal.id;
+              const localizedMeta = localizeProposalMeta(
+                proposal,
+                proposalsLocale,
+                locale
+              );
               const tagLabel =
                 index === 0
                   ? locale === "en"
@@ -683,10 +698,10 @@ export function StepProposals() {
                       {tagLabel}
                     </span>
                     <p className="mt-0.5 text-sm font-medium text-zinc-950">
-                      {proposal.title}
+                      {localizedMeta.title}
                     </p>
                     <p className="mt-0.5 text-xs leading-snug text-zinc-500">
-                      {proposal.subtitle}
+                      {localizedMeta.subtitle}
                     </p>
                   </div>
                 </button>

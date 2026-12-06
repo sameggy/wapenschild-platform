@@ -4,6 +4,7 @@ import type {
   ChargeId,
   ChargeInfo,
   ChargeLayout,
+  CrestProposal,
   DivisionId,
   DivisionOption,
   OrdinaryId,
@@ -271,7 +272,7 @@ const ORNAMENT_STYLE_EN: Record<
     label: 'Full Achievement',
     subtitle: 'Helmet, mantling & crest',
     description:
-      'Closed steel tournament helmet (burgher steekhelm) with twisted torse, flowing acanthus mantling, and a crest charge above.',
+      'Closed steel tournament helmet (burgher tilting helm) with twisted torse, flowing acanthus mantling, and a crest charge above.',
   },
   helmet: {
     label: 'Helmet & Mantling',
@@ -375,4 +376,90 @@ export function localizeOrnamentStyle(
     subtitle: style.subtitle,
     description: style.description,
   };
+}
+
+/**
+ * Localizes proposal title, subtitle, and reasoning whenever the active UI locale
+ * differs from the locale in which the proposals were originally synthesized,
+ * preserving the coat of arms config untouched without regenerating it.
+ */
+export function localizeProposalMeta(
+  proposal: Pick<
+    CrestProposal,
+    'id' | 'style' | 'title' | 'subtitle' | 'reasoning' | 'config'
+  >,
+  proposalsLocale: Locale | null,
+  locale: Locale
+): { title: string; subtitle: string; reasoning: string } {
+  if (proposalsLocale === locale) {
+    return {
+      title: proposal.title,
+      subtitle: proposal.subtitle,
+      reasoning: proposal.reasoning,
+    };
+  }
+
+  const isEn = locale === 'en';
+  const chargeName = isEn
+    ? CHARGE_EN[proposal.config.mainCharge].name.toLowerCase()
+    : proposal.config.mainCharge;
+  const fieldName = isEn
+    ? TINCTURE_EN_COMMON[proposal.config.fieldColor].toLowerCase()
+    : proposal.config.fieldColor;
+  const ordinaryLabel =
+    proposal.config.ordinary !== 'none'
+      ? isEn
+        ? ORDINARY_EN[proposal.config.ordinary].label.toLowerCase()
+        : proposal.config.ordinary
+      : null;
+
+  if (proposal.style === 'klassiek') {
+    const isDivided = proposal.config.division !== 'plain';
+    return isEn
+      ? {
+          title: isDivided ? 'Divided & Classic' : 'Classical & Restrained',
+          subtitle: isDivided
+            ? 'Two-part heraldic field uniting complementary tinctures'
+            : 'Timeless simplicity in two contrasting tinctures',
+          reasoning: `A clean, enduring interpretation in ${fieldName} highlighting the ${chargeName} with crisp legibility at any scale.`,
+        }
+      : {
+          title: isDivided ? 'Gedeeld & Klassiek' : 'Klassiek & Sober',
+          subtitle: isDivided
+            ? 'Tweedelig schildveld met heldere hoofdsymboliek'
+            : 'Tijdloze eenvoud in twee contrasterende tincturen',
+          reasoning:
+            'Een tijdloze, ingetogen uitvoering waarin de hoofdfiguur op elk formaat — van briefhoofd tot zegelring — direct herkenbaar blijft.',
+        };
+  }
+
+  if (proposal.style === 'herautstuk') {
+    return isEn
+      ? {
+          title: 'Shield with Ordinary',
+          subtitle: ordinaryLabel
+            ? `Classical ${ordinaryLabel} paired with your primary charge`
+            : 'Classical geometric structure paired with your primary charge',
+          reasoning: `Pairs a classical geometric ${ordinaryLabel ?? 'ordinary'} on ${fieldName} with your ${chargeName} for unmistakable architectural balance.`,
+        }
+      : {
+          title: 'Schild met Herautstuk',
+          subtitle: 'Klassieke geometrische structuur met uw hoofdfiguur',
+          reasoning:
+            'Versterkt het wapenschild met een klassiek herautstuk in harmonieus evenwicht met uw centrale wapenfiguur.',
+        };
+  }
+
+  return isEn
+    ? {
+        title: 'Recommended Coat of Arms',
+        subtitle: 'Tailored to your surname, origin, tradition, and family values',
+        reasoning: `Composed around your surname heritage, origin, and chosen virtues — pairing ${fieldName} with the ${chargeName} in strict accordance with the rule of tincture.`,
+      }
+    : {
+        title: 'Aanbevolen Familiewapen',
+        subtitle: 'Afgestemd op uw familienaam, herkomst, traditie en kernwaarden',
+        reasoning:
+          'Opgebouwd vanuit uw naamherkomst, streek, familietraditie en gekozen kernwaarden — volledig volgens de klassieke heraldische kleurenregel.',
+      };
 }

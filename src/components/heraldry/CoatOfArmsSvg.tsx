@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useId } from 'react';
+import { useLocale, type Locale } from '@/lib/i18n';
 import type { CoatOfArmsConfig, RenderMode } from '@/types/heraldry';
 import {
   ARCHIVAL_INK,
@@ -30,6 +31,7 @@ export interface CoatOfArmsSvgProps {
   id?: string;
   showSubtitle?: boolean;
   blazonText?: string;
+  locale?: Locale;
   ref?: React.Ref<SVGSVGElement>;
 }
 
@@ -48,8 +50,12 @@ export function CoatOfArmsSvg({
   id,
   showSubtitle = false,
   blazonText,
+  locale: explicitLocale,
   ref,
 }: CoatOfArmsSvgProps) {
+  const { locale: activeLocale } = useLocale();
+  const effectiveLocale = explicitLocale ?? activeLocale;
+  const isEn = effectiveLocale === 'en';
   const rawUid = useId();
   // Sanitize React useId() so SVG url(#...) references remain valid in standalone exports
   const uid = `wa-${rawUid.replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -105,12 +111,18 @@ export function CoatOfArmsSvg({
         : ARCHIVAL_INK;
 
   const titleText = config.familyName?.trim()
-    ? `Familiewapen ${config.familyName.trim()}`
-    : 'Familiewapen';
+    ? isEn
+      ? `Coat of Arms of ${config.familyName.trim()}`
+      : `Familiewapen ${config.familyName.trim()}`
+    : isEn
+      ? 'Family Coat of Arms'
+      : 'Familiewapen';
 
   const descText =
     blazonText?.trim() ||
-    `Heraldisch familiewapen${config.familyName ? ` van ${config.familyName}` : ''}`;
+    (isEn
+      ? `Heraldic coat of arms${config.familyName ? ` of ${config.familyName}` : ''}`
+      : `Heraldisch familiewapen${config.familyName ? ` van ${config.familyName}` : ''}`);
 
   const subtitleLabel = config.familyName?.trim()
     ? config.foundedYear?.trim()
@@ -119,8 +131,10 @@ export function CoatOfArmsSvg({
     : '';
 
   const sealLegend = config.familyName?.trim()
-    ? `FAMILIEWAPEN  •  ${config.familyName.trim().toUpperCase()}`
-    : 'WAPENATELIER  •  SIGILLUM';
+    ? isEn
+      ? `COAT OF ARMS  •  ${config.familyName.trim().toUpperCase()}`
+      : `FAMILIEWAPEN  •  ${config.familyName.trim().toUpperCase()}`
+    : 'ARMORIAL  •  SIGILLUM';
 
   return (
     <svg
