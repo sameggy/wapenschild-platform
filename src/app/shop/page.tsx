@@ -71,6 +71,7 @@ export default function ShopPage() {
             <p className="mt-3 text-[15px] leading-relaxed text-zinc-500 md:text-base">
               {t.shop.subtitle}
             </p>
+            <p className="mt-2 text-xs text-zinc-400">{t.shop.cart.vatIncluded}</p>
           </div>
 
           {/* Live Crest Context Bar */}

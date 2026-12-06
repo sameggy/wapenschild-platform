@@ -506,6 +506,11 @@ export const PRODUCTS_BY_ID: Record<ProductId, Product> = PRODUCTS.reduce(
   {} as Record<ProductId, Product>
 );
 
+/**
+ * Catalog prices in euro cents. These are the only prices Checkout may charge.
+ * Edit them here — the browser total is never trusted.
+ * Amounts are VAT-inclusive; the rate lives in `src/lib/commerce/pricing.ts`.
+ */
 export const CANONICAL_PRODUCT_PRICES_CENTS: Record<ProductId, number> = {
   'digital-dossier': 3900,
   'framed-poster': 11900,
@@ -514,8 +519,29 @@ export const CANONICAL_PRODUCT_PRICES_CENTS: Record<ProductId, number> = {
   'letterpress-stationery': 6900,
 };
 
+/** Free tracked shipping once the goods subtotal reaches this amount (cents). */
 export const FREE_SHIPPING_THRESHOLD_CENTS = 15000;
-export const STANDARD_SHIPPING_CENTS = 900;
+
+/**
+ * Destination rates in euro cents (VAT-inclusive), before the free-shipping threshold.
+ * BE is the default zone. Edit these three numbers to change what customers pay.
+ */
+export type ShippingZone = 'BE' | 'NL' | 'EU';
+
+export const SHIPPING_RATE_CENTS: Record<ShippingZone, number> = {
+  BE: 900,
+  NL: 1200,
+  EU: 1800,
+};
+
+/** Kept for callers that still want the historical Belgium flat rate. */
+export const STANDARD_SHIPPING_CENTS = SHIPPING_RATE_CENTS.BE;
+
+export const SHIPPING_ZONE_LABEL: Record<ShippingZone, { nl: string; en: string }> = {
+  BE: { nl: 'België', en: 'Belgium' },
+  NL: { nl: 'Nederland', en: 'Netherlands' },
+  EU: { nl: 'Europese Unie', en: 'European Union' },
+};
 
 export function getProductById(id: string): Product | undefined {
   return PRODUCTS_BY_ID[id as ProductId];
@@ -578,16 +604,19 @@ export function formatPriceEur(
   return `€${formatted}`;
 }
 
+export function isPhysicalProduct(productId: ProductId): boolean {
+  const product = getProductById(productId);
+  return Boolean(product && product.fulfillmentType !== 'digital');
+}
+
 export function calculateShippingCents(
   items: Array<{ productId: ProductId; quantity: number }>,
-  subtotalCents: number
+  subtotalCents: number,
+  zone: ShippingZone = 'BE'
 ): number {
   if (items.length === 0) return 0;
-  const hasPhysical = items.some((item) => {
-    const product = getProductById(item.productId);
-    return product && product.fulfillmentType !== 'digital';
-  });
+  const hasPhysical = items.some((item) => isPhysicalProduct(item.productId));
   if (!hasPhysical) return 0;
   if (subtotalCents >= FREE_SHIPPING_THRESHOLD_CENTS) return 0;
-  return STANDARD_SHIPPING_CENTS;
+  return SHIPPING_RATE_CENTS[zone] ?? SHIPPING_RATE_CENTS.BE;
 }

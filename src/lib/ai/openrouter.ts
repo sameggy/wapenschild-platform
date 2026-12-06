@@ -1,3 +1,5 @@
+import { getSiteUrl } from '@/lib/siteUrl';
+
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const OPENROUTER_IMAGES_API_URL = 'https://openrouter.ai/api/v1/images/generations';
 const DEFAULT_OPENROUTER_MODEL = 'google/gemini-3.5-flash-lite';
@@ -14,7 +16,6 @@ const FALLBACK_OPENROUTER_IMAGE_MODELS = [
   'google/gemini-3.1-flash-image',
   'google/gemini-3-pro-image',
 ];
-const DEFAULT_SITE_URL = 'https://armorial.vercel.app';
 const DEFAULT_TIMEOUT_MS = 14_000;
 const DEFAULT_IMAGE_TIMEOUT_MS = 38_000;
 const MAX_CACHE_ENTRIES = 200;
@@ -283,8 +284,7 @@ export async function requestOpenRouterJson<T = unknown>(
     }
   }
 
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || DEFAULT_SITE_URL;
+  const siteUrl = getSiteUrl();
   const effectiveMaxTokens = Math.max(req.maxTokens ?? 3000, 3000);
   const totalTimeoutMs = req.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const deadline = Date.now() + totalTimeoutMs;
@@ -545,8 +545,7 @@ export async function requestOpenRouterImage(options: {
     }
   }
 
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || DEFAULT_SITE_URL;
+  const siteUrl = getSiteUrl();
   const models = getOpenRouterImageModels();
   const validReferenceImage =
     typeof options.referenceImageDataUrl === 'string' &&

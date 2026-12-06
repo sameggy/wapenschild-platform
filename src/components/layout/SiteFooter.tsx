@@ -51,7 +51,28 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="mt-10 flex flex-col justify-between gap-3 border-t border-zinc-200/75 pt-6 text-xs leading-relaxed text-zinc-400 sm:flex-row sm:items-center">
+        <nav
+          aria-label={t.footer.legalNavLabel}
+          className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-zinc-200/75 pt-6 text-xs text-zinc-500"
+        >
+          <Link href="/juridisch/algemene-voorwaarden" className="hover:text-zinc-950">
+            {t.footer.legalLinks.terms}
+          </Link>
+          <Link href="/juridisch/privacybeleid" className="hover:text-zinc-950">
+            {t.footer.legalLinks.privacy}
+          </Link>
+          <Link href="/juridisch/herroeping" className="hover:text-zinc-950">
+            {t.footer.legalLinks.withdrawal}
+          </Link>
+          <Link href="/juridisch/impressum" className="hover:text-zinc-950">
+            {t.footer.legalLinks.imprint}
+          </Link>
+        </nav>
+        {process.env.NEXT_PUBLIC_LEGAL_TEMPLATES_COMPLETE !== "true" && (
+          <p className="mt-3 text-xs text-amber-800/80">{t.footer.legalTemplateNote}</p>
+        )}
+
+        <div className="mt-6 flex flex-col justify-between gap-3 border-t border-zinc-200/75 pt-6 text-xs leading-relaxed text-zinc-400 sm:flex-row sm:items-center">
           <p className="max-w-3xl">{t.footer.legalNote}</p>
           <p className="shrink-0">
             &copy; {currentYear} {t.footer.copyright}

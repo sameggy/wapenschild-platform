@@ -26,6 +26,14 @@ export interface Dictionary {
       examples: string;
     };
     legalNote: string;
+    legalNavLabel: string;
+    legalLinks: {
+      terms: string;
+      privacy: string;
+      withdrawal: string;
+      imprint: string;
+    };
+    legalTemplateNote: string;
     copyright: string;
   };
   landing: {
@@ -307,6 +315,9 @@ export interface Dictionary {
       shipping: string;
       shippingFree: string;
       shippingEstimate: string;
+      shippingZoneLabel: string;
+      vatIncluded: string;
+      personalisedNote: string;
       total: string;
       emailLabel: string;
       emailPlaceholder: string;
@@ -326,6 +337,30 @@ export interface Dictionary {
       continueExploringCta: string;
       returnToDossierCta: string;
       errorMessage: string;
+    };
+    result: {
+      paidTitle: string;
+      pendingTitle: string;
+      processingTitle: string;
+      failedTitle: string;
+      paidSubtitle: string;
+      pendingSubtitle: string;
+      processingSubtitle: string;
+      failedSubtitle: string;
+      orderLabel: string;
+      downloadSvg: string;
+      downloadPng: string;
+      openDossier: string;
+      backToShop: string;
+      digitalReady: string;
+      physicalNote: string;
+      refresh: string;
+      missingSession: string;
+    };
+    cancelled: {
+      title: string;
+      subtitle: string;
+      backToShop: string;
     };
     craftsmanship: {
       eyebrow: string;
@@ -369,6 +404,15 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       },
       legalNote:
         "Burgher and personal family coats of arms may be freely assumed and borne across most European jurisdictions. Armorial provides bespoke heraldic design and documentation, and does not replace formal registration with national heraldic authorities (such as the College of Arms, Flemish Heraldic Council, or CBG).",
+      legalNavLabel: "Legal",
+      legalLinks: {
+        terms: "Terms and conditions",
+        privacy: "Privacy policy",
+        withdrawal: "Withdrawal & returns",
+        imprint: "Imprint",
+      },
+      legalTemplateNote:
+        "The legal pages are templates and still need to be completed and reviewed.",
       copyright: "Armorial",
     },
     landing: {
@@ -723,9 +767,12 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         remove: "Remove",
         quantity: "Qty",
         subtotal: "Subtotal",
-        shipping: "EU & International Shipping",
+        shipping: "Shipping",
         shippingFree: "Complimentary",
         shippingEstimate: "Calculated at checkout",
+        shippingZoneLabel: "Ship to",
+        vatIncluded: "Prices include VAT.",
+        personalisedNote: "Made-to-order pieces are exempt from the 14-day withdrawal right.",
         total: "Estimated total",
         emailLabel: "Email for order confirmation & digital files",
         emailPlaceholder: "name@family.org",
@@ -747,6 +794,30 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         continueExploringCta: "Continue browsing",
         returnToDossierCta: "Return to Dossier",
         errorMessage: "Unable to initiate checkout right now. Please try again.",
+      },
+      result: {
+        paidTitle: "Payment received",
+        pendingTitle: "Confirming your payment",
+        processingTitle: "Payment is being processed",
+        failedTitle: "Payment was not completed",
+        paidSubtitle: "Thank you. Your coat of arms is attached to this order.",
+        pendingSubtitle: "This page updates itself. You will also receive an email once the payment is confirmed.",
+        processingSubtitle: "Bancontact and similar methods can take a moment. We will email you as soon as the payment succeeds.",
+        failedSubtitle: "Nothing was charged, or the payment was declined. Your design is still in the cart.",
+        orderLabel: "Order",
+        downloadSvg: "Download SVG",
+        downloadPng: "Download PNG",
+        openDossier: "Open dossier",
+        backToShop: "Back to the collection",
+        digitalReady: "Your digital Wapendossier is ready to download.",
+        physicalNote: "Physical pieces are made by hand and then shipped to the address you entered.",
+        refresh: "Check again",
+        missingSession: "This confirmation link is missing a payment reference.",
+      },
+      cancelled: {
+        title: "Checkout cancelled",
+        subtitle: "No payment was taken. Your coat of arms is still waiting in the cart.",
+        backToShop: "Return to the collection",
       },
       craftsmanship: {
         eyebrow: "Atelier Standards",
@@ -792,6 +863,15 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       },
       legalNote:
         "Persoonlijke burgerlijke familiewapens zijn vrij te voeren; Armorial biedt een heraldisch ontwerp, wapendossier en tastbare edities, en vervangt geen formele registratie bij de Vlaamse Heraldische Raad (VHR) of het Centraal Bureau voor Genealogie (CBG).",
+      legalNavLabel: "Juridische informatie",
+      legalLinks: {
+        terms: "Algemene voorwaarden",
+        privacy: "Privacybeleid",
+        withdrawal: "Herroeping & retour",
+        imprint: "Wettelijke vermeldingen",
+      },
+      legalTemplateNote:
+        "De juridische pagina's zijn sjablonen en moeten nog worden aangevuld en nagelezen.",
       copyright: "Armorial",
     },
     landing: {
@@ -1147,9 +1227,12 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         remove: "Verwijder",
         quantity: "Aantal",
         subtotal: "Subtotaal",
-        shipping: "Verzending (EU & Internationaal)",
+        shipping: "Verzending",
         shippingFree: "Kosteloos",
         shippingEstimate: "Berekend bij afrekenen",
+        shippingZoneLabel: "Verzenden naar",
+        vatIncluded: "Prijzen zijn inclusief btw.",
+        personalisedNote: "Op maat gemaakte producten vallen buiten het herroepingsrecht van 14 dagen.",
         total: "Geschat totaal",
         emailLabel: "E-mailadres voor bevestiging en digitale bestanden",
         emailPlaceholder: "naam@familie.be",
@@ -1171,6 +1254,30 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
         continueExploringCta: "Verder kijken",
         returnToDossierCta: "Terug naar Dossier",
         errorMessage: "Afrekenen kon nu niet worden gestart. Probeer het opnieuw.",
+      },
+      result: {
+        paidTitle: "Betaling ontvangen",
+        pendingTitle: "We bevestigen uw betaling",
+        processingTitle: "Betaling wordt verwerkt",
+        failedTitle: "De betaling is niet gelukt",
+        paidSubtitle: "Dank u. Uw familiewapen is aan deze bestelling gekoppeld.",
+        pendingSubtitle: "Deze pagina vernieuwt vanzelf. U ontvangt ook een e-mail zodra de betaling vaststaat.",
+        processingSubtitle: "Bancontact en gelijkaardige methoden hebben soms even tijd nodig. We mailen u zodra de betaling slaagt.",
+        failedSubtitle: "Er is niets afgeschreven, of de betaling werd geweigerd. Uw ontwerp blijft in de winkelmand.",
+        orderLabel: "Bestelling",
+        downloadSvg: "Download SVG",
+        downloadPng: "Download PNG",
+        openDossier: "Open dossier",
+        backToShop: "Terug naar de collectie",
+        digitalReady: "Uw digitale wapendossier staat klaar om te downloaden.",
+        physicalNote: "Fysieke stukken worden met de hand gemaakt en daarna naar het opgegeven adres verzonden.",
+        refresh: "Opnieuw controleren",
+        missingSession: "Deze bevestigingslink mist een betalingskenmerk.",
+      },
+      cancelled: {
+        title: "Afrekenen geannuleerd",
+        subtitle: "Er is niets betaald. Uw familiewapen staat nog in de winkelmand.",
+        backToShop: "Terug naar de collectie",
       },
       craftsmanship: {
         eyebrow: "Atelierkwaliteit",
