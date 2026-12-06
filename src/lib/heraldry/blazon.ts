@@ -176,7 +176,7 @@ function formatChargeWithTincture(
   locale: BlazonLocale = 'nl'
 ): string {
   if (locale === 'en') {
-    const enCharge = EN_CHARGE_BLAZON[chargeId];
+    const enCharge = EN_CHARGE_BLAZON[chargeId] ?? EN_CHARGE_BLAZON.lion;
     const tinctureName = getTincture(tinctureId).englishName;
     const noun = plural ? enCharge.plural : enCharge.singular;
 
@@ -208,8 +208,8 @@ function buildFieldPhrase(
       return primary;
     }
     const secondary = getTincture(config.secondaryFieldColor).englishName;
-    const prefix = EN_DIVISION_PREFIX[config.division];
-    return `${prefix} ${primary} and ${secondary}`;
+    const prefix = EN_DIVISION_PREFIX[config.division] ?? '';
+    return prefix ? `${prefix} ${primary} and ${secondary}` : `${primary} and ${secondary}`;
   }
 
   const primary = getTincture(config.fieldColor).heraldicName;
@@ -278,7 +278,7 @@ function buildChargesPhrase(
 
     if (hasOrdinary && ordinary) {
       const ordPhrase = isEn
-        ? `${EN_ORDINARY_NOUN[config.ordinary]} ${ordinaryTincture}`
+        ? `${EN_ORDINARY_NOUN[config.ordinary] ?? 'a fess'} ${ordinaryTincture}`
         : `${ordinary.blazonNoun} van ${ordinaryTincture}`;
       return isEn
         ? `${ordPhrase}, accompanied by ${mainSingular}; in chief two ${flankingPhrase} flanking ${centerPhrase}`
@@ -395,7 +395,7 @@ export function resolveRibbonMotto(config: CoatOfArmsConfig): string {
   if (config.useLatinMotto && config.mottoLatin?.trim()) {
     return config.mottoLatin.trim();
   }
-  return config.motto.trim();
+  return (config.motto ?? '').trim();
 }
 
 /**
@@ -451,9 +451,10 @@ export function generateBlazon(
     const crestTincture = isEn
       ? getTincture(crestTinctureId).englishName
       : getTincture(crestTinctureId).heraldicName;
+    const enCrest = EN_CHARGE_BLAZON[crestChargeId] ?? EN_CHARGE_BLAZON.lion;
     sentences.push(
       isEn
-        ? `Crest: ${EN_CHARGE_BLAZON[crestChargeId].crest} ${crestTincture}.`
+        ? `Crest: ${enCrest.crest} ${crestTincture}.`
         : `Helmteken: ${crestCharge.blazonCrest} van ${crestTincture}.`
     );
   }
@@ -462,7 +463,7 @@ export function generateBlazon(
   if (config.showMotto && ribbonMotto.length > 0) {
     const cleanMotto = ribbonMotto.toUpperCase();
     const letterAdj = isEn
-      ? EN_TINCTURE_LETTER_ADJECTIVE[metal]
+      ? EN_TINCTURE_LETTER_ADJECTIVE[metal] ?? 'gold'
       : getTinctureAdjective(metal);
     sentences.push(
       isEn

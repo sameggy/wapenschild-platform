@@ -542,7 +542,7 @@ export function synthesizeFromSurvey(
   options?: SynthesizeOptions
 ): SynthesisResult {
   const locale = options?.locale ?? 'nl';
-  const familyName = answers.familyName.trim() || (locale === 'en' ? 'Your Family' : 'Uw Familie');
+  const familyName = (answers.familyName ?? '').trim() || (locale === 'en' ? 'Your Family' : 'Uw Familie');
   const originPlace = answers.originPlace?.trim() ?? '';
   const craftOrTradition = answers.craftOrTradition?.trim() ?? '';
   const foundedYear = answers.foundedYear?.trim() || undefined;
@@ -693,10 +693,12 @@ export function synthesizeFromSurvey(
     count: 3,
   });
   const topMotto = suggestedMottos[0];
-  const dutchMotto = answers.motto?.trim() || (locale === 'en' ? topMotto.english : topMotto.dutch);
+  const dutchMotto =
+    answers.motto?.trim() ||
+    (topMotto ? (locale === 'en' ? topMotto.english : topMotto.dutch) : '');
   const latinMotto =
     answers.mottoLatin?.trim() ||
-    (answers.motto?.trim() ? undefined : topMotto.latin);
+    (answers.motto?.trim() ? undefined : topMotto?.latin);
   const useLatinMotto = Boolean(answers.useLatinOnRibbon && latinMotto);
   const showMotto = dutchMotto.length > 0;
 

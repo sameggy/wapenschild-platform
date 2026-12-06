@@ -312,7 +312,7 @@ export const CHARGE_MAP: Record<ChargeId, ChargeInfo> = CHARGES.reduce(
 );
 
 export function getCharge(id: ChargeId): ChargeInfo {
-  return CHARGE_MAP[id];
+  return CHARGE_MAP[id] ?? CHARGE_MAP.lion;
 }
 
 export function getChargesByCategory(category: ChargeCategory): ChargeInfo[] {

@@ -55,32 +55,36 @@ function mergeExcludedMottos(
 
 export function StepMotto({ answers, onUpdate }: StepMottoProps) {
   const { locale, t } = useLocale();
-  const valuesKey = answers.values.join(",");
-  const customValuesKey = (answers.customValues ?? []).join(",");
+  const safeValues = Array.isArray(answers?.values) ? answers.values : [];
+  const safeCustomValues = Array.isArray(answers?.customValues)
+    ? answers.customValues
+    : [];
+  const valuesKey = safeValues.join(",");
+  const customValuesKey = safeCustomValues.join(",");
 
   const contextAnswers = useMemo<Partial<SurveyAnswers>>(
     () => ({
-      familyName: answers.familyName,
-      originPlace: answers.originPlace,
-      craftOrTradition: answers.craftOrTradition,
-      foundedYear: answers.foundedYear,
-      values: answers.values,
-      customValues: answers.customValues,
-      familyStory: answers.familyStory,
+      familyName: answers?.familyName ?? "",
+      originPlace: answers?.originPlace ?? "",
+      craftOrTradition: answers?.craftOrTradition ?? "",
+      foundedYear: answers?.foundedYear ?? "",
+      values: safeValues,
+      customValues: safeCustomValues,
+      familyStory: answers?.familyStory ?? "",
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
-      answers.familyName,
-      answers.originPlace,
-      answers.craftOrTradition,
-      answers.foundedYear,
+      answers?.familyName,
+      answers?.originPlace,
+      answers?.craftOrTradition,
+      answers?.foundedYear,
       valuesKey,
       customValuesKey,
-      answers.familyStory,
+      answers?.familyStory,
     ]
   );
 
-  const contextSignature = `${answers.familyName}|${answers.originPlace}|${answers.craftOrTradition}|${valuesKey}|${customValuesKey}|${answers.familyStory}|${locale}`;
+  const contextSignature = `${answers?.familyName ?? ""}|${answers?.originPlace ?? ""}|${answers?.craftOrTradition ?? ""}|${valuesKey}|${customValuesKey}|${answers?.familyStory ?? ""}|${locale}`;
 
   // Instant 0ms local suggestions so there is never a blank state
   const initialLocalSuggestions = useMemo(
@@ -155,31 +159,32 @@ export function StepMotto({ answers, onUpdate }: StepMottoProps) {
   const isRefreshing = Boolean(activeBatch?.loading);
   const isFromOpenRouter = activeBatch?.source === "openrouter";
 
-  const normalizedCurrent = answers.motto.trim().toLowerCase();
+  const normalizedCurrent = (answers?.motto ?? "").trim().toLowerCase();
 
   function getPrimaryText(suggestion: LocalizedMottoSuggestion): string {
     return (
       suggestion.text?.trim() ||
       (locale === "en" ? suggestion.english : suggestion.dutch) ||
-      suggestion.dutch
+      suggestion.dutch ||
+      ""
     );
   }
 
   function handleSelectSuggestion(suggestion: LocalizedMottoSuggestion) {
     onUpdate({
       motto: getPrimaryText(suggestion),
-      mottoLatin: suggestion.latin,
+      mottoLatin: suggestion.latin ?? "",
     });
   }
 
   function handleToggleLatin(checked: boolean) {
-    if (checked && !answers.mottoLatin.trim()) {
+    if (checked && !(answers?.mottoLatin ?? "").trim()) {
       const matched = suggestions.find((s) => {
         const primary = getPrimaryText(s).toLowerCase();
         return (
           primary === normalizedCurrent ||
-          s.dutch.trim().toLowerCase() === normalizedCurrent ||
-          s.english.trim().toLowerCase() === normalizedCurrent
+          (s.dutch ?? "").trim().toLowerCase() === normalizedCurrent ||
+          (s.english ?? "").trim().toLowerCase() === normalizedCurrent
         );
       });
       onUpdate({
@@ -335,8 +340,8 @@ export function StepMotto({ answers, onUpdate }: StepMottoProps) {
             const isSelected =
               normalizedCurrent.length > 0 &&
               (normalizedCurrent === primaryText.toLowerCase() ||
-                normalizedCurrent === suggestion.dutch.trim().toLowerCase() ||
-                normalizedCurrent === suggestion.english.trim().toLowerCase());
+                normalizedCurrent === (suggestion.dutch ?? "").trim().toLowerCase() ||
+                normalizedCurrent === (suggestion.english ?? "").trim().toLowerCase());
 
             return (
               <button

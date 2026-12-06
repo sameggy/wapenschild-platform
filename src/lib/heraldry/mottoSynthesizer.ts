@@ -2502,7 +2502,7 @@ export function resolveMottoPillars(
   pillars: MottoPillar[];
 } {
   const isEn = locale === 'en';
-  const cleanInput = mottoText.trim();
+  const cleanInput = (mottoText ?? '').trim();
   const normalizedInput = normalizeMottoKey(cleanInput);
   const normalizedLatin = mottoLatin ? normalizeMottoKey(mottoLatin) : '';
 

@@ -209,6 +209,35 @@ export const useCartStore = create<CartStore>()(
       name: 'armorial-cart-v1',
       version: 1,
       storage: createJSONStorage(() => safeStateStorage),
+      merge: (persisted, current) => {
+        try {
+          const raw = persisted as Partial<CartStoreState> | undefined;
+          const validItems = Array.isArray(raw?.items)
+            ? raw.items.filter(
+                (item): item is CartItem =>
+                  Boolean(
+                    item &&
+                      typeof item === 'object' &&
+                      typeof item.id === 'string' &&
+                      typeof item.productId === 'string' &&
+                      typeof item.quantity === 'number' &&
+                      Number.isFinite(item.quantity) &&
+                      item.quantity > 0 &&
+                      typeof item.unitPriceCents === 'number' &&
+                      Number.isFinite(item.unitPriceCents) &&
+                      item.crestSnapshot &&
+                      typeof item.crestSnapshot === 'object'
+                  )
+              )
+            : [];
+          return {
+            ...current,
+            items: validItems,
+          };
+        } catch {
+          return current;
+        }
+      },
       partialize: (state) => ({
         items: state.items,
       }),
@@ -217,10 +246,15 @@ export const useCartStore = create<CartStore>()(
 );
 
 export const selectCartCount = (state: CartStore): number =>
-  state.items.reduce((sum, item) => sum + item.quantity, 0);
+  Array.isArray(state.items)
+    ? state.items.reduce((sum, item) => sum + (item?.quantity ?? 0), 0)
+    : 0;
 
 export const selectCartSubtotalCents = (state: CartStore): number =>
-  state.items.reduce(
-    (sum, item) => sum + item.unitPriceCents * item.quantity,
-    0
-  );
+  Array.isArray(state.items)
+    ? state.items.reduce(
+        (sum, item) =>
+          sum + (item?.unitPriceCents ?? 0) * (item?.quantity ?? 0),
+        0
+      )
+    : 0;

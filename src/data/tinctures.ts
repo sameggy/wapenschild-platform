@@ -162,19 +162,19 @@ export const METALS: TinctureInfo[] = TINCTURES.filter((t) => t.kind === 'metal'
 export const COLOURS: TinctureInfo[] = TINCTURES.filter((t) => t.kind === 'colour');
 
 export function getTincture(id: TinctureId): TinctureInfo {
-  return TINCTURE_MAP[id];
+  return TINCTURE_MAP[id] ?? TINCTURE_MAP.azuur;
 }
 
 export function getTinctureKind(id: TinctureId): TinctureKind {
-  return TINCTURE_MAP[id].kind;
+  return getTincture(id).kind;
 }
 
 export function isMetal(id: TinctureId): boolean {
-  return TINCTURE_MAP[id].kind === 'metal';
+  return getTincture(id).kind === 'metal';
 }
 
 export function isColour(id: TinctureId): boolean {
-  return TINCTURE_MAP[id].kind === 'colour';
+  return getTincture(id).kind === 'colour';
 }
 
 export function getContrastingTinctures(base: TinctureId): TinctureInfo[] {
@@ -229,5 +229,7 @@ export function getTinctureAdjective(id: TinctureId): string {
       return 'zwarte';
     case 'purper':
       return 'purperen';
+    default:
+      return 'gouden';
   }
 }

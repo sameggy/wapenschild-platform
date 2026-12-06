@@ -16,7 +16,11 @@ export function WizardProgress({
 }: WizardProgressProps) {
   const { t } = useLocale();
   const totalSteps = INTERVIEW_STEPS.length;
-  const clampedStep = Math.max(1, Math.min(totalSteps, currentStep));
+  const safeStep =
+    typeof currentStep === "number" && Number.isFinite(currentStep)
+      ? Math.trunc(currentStep)
+      : 1;
+  const clampedStep = Math.max(1, Math.min(totalSteps, safeStep));
   const progressPercent = (clampedStep / totalSteps) * 100;
 
   const stepShortLabels: Record<number, string> = {

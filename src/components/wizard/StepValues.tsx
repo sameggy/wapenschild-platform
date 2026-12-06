@@ -142,9 +142,9 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
 
   const refreshControllerRef = useRef<AbortController | null>(null);
 
-  const trimmedName = answers.familyName.trim();
-  const trimmedPlace = answers.originPlace.trim();
-  const trimmedCraft = answers.craftOrTradition.trim();
+  const trimmedName = (answers?.familyName ?? "").trim();
+  const trimmedPlace = (answers?.originPlace ?? "").trim();
+  const trimmedCraft = (answers?.craftOrTradition ?? "").trim();
   const normalizedName = normalizeSurname(trimmedName);
 
   const matchingEtymology = useMemo(() => {
@@ -256,9 +256,13 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
   const suggestions = activeBatch?.items ?? [];
   const isFromOpenRouter = activeBatch?.source === "openrouter";
 
+  const safeValues = useMemo(
+    () => (Array.isArray(answers?.values) ? answers.values : []),
+    [answers?.values]
+  );
   const customValues = useMemo(
-    () => answers.customValues ?? [],
-    [answers.customValues]
+    () => (Array.isArray(answers?.customValues) ? answers.customValues : []),
+    [answers?.customValues]
   );
 
   // Unified list of 1–3 chosen values (combining nuanced/custom values + unmapped canonical values)
@@ -283,7 +287,7 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
     }
 
     const hiddenSet = new Set(hiddenCanonicalIds);
-    for (const valueId of answers.values) {
+    for (const valueId of safeValues) {
       if (chips.length >= MAX_SELECTED_VALUES) break;
       if (coveredValueIds.has(valueId)) continue;
       if (hiddenSet.has(valueId) && customValues.length > 0) continue;
@@ -296,7 +300,7 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
     }
 
     return chips;
-  }, [answers.values, customValues, hiddenCanonicalIds, labelToValueId, locale]);
+  }, [safeValues, customValues, hiddenCanonicalIds, labelToValueId, locale]);
 
   const selectedCount = selectedChips.length;
   const maxReached = selectedCount >= MAX_SELECTED_VALUES;
@@ -349,8 +353,8 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
       );
 
       const nextValues = stillReferencedByCustom
-        ? [...answers.values]
-        : answers.values.filter((v) => v !== item.mappedValueId);
+        ? [...safeValues]
+        : safeValues.filter((v) => v !== item.mappedValueId);
 
       setHiddenCanonicalIds((prev) =>
         prev.filter((id) => id !== item.mappedValueId)
@@ -370,7 +374,7 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
         ? [...customValues, item.label.trim()]
         : [...customValues];
 
-    let nextValues = [...answers.values];
+    let nextValues = [...safeValues];
     if (!nextValues.includes(item.mappedValueId)) {
       if (nextValues.length >= MAX_SELECTED_VALUES) {
         // Drop a hidden default or an unmapped canonical value to stay within 3 canonical values
@@ -407,7 +411,7 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
       const nextCustomValues = customValues.filter(
         (v) => normalizeLabel(v) !== norm
       );
-      let nextValues = [...answers.values];
+      let nextValues = [...safeValues];
 
       if (chip.valueId) {
         const stillReferenced = nextCustomValues.some(
@@ -429,7 +433,7 @@ export function StepValues({ answers, onUpdate }: StepValuesProps) {
       const vid = chip.valueId;
       setHiddenCanonicalIds((prev) => prev.filter((id) => id !== vid));
       onUpdate({
-        values: answers.values.filter((v) => v !== vid),
+        values: safeValues.filter((v) => v !== vid),
       });
     }
   }

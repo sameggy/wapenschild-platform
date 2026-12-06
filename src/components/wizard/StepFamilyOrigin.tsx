@@ -48,7 +48,7 @@ export function StepFamilyOrigin({
   });
   const manualControllerRef = useRef<AbortController | null>(null);
 
-  const trimmedName = answers.familyName.trim();
+  const trimmedName = (answers?.familyName ?? "").trim();
 
   // Instant 0ms local analysis as the user types
   const localEtymology = useMemo(() => {

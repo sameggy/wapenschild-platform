@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, RefreshCw } from "lucide-react";
 import { CoatOfArmsSvg, SymbolMedallion } from "@/components/heraldry";
 import { localizeProposalMeta } from "@/components/studio/studioI18n";
-import { analyzeSurnameEtymology, generateDossier } from "@/lib/heraldry";
+import { buildMergedDossier } from "@/components/wapenbrief/dossierMerge";
+import { analyzeSurnameEtymology } from "@/lib/heraldry";
 import { useLocale } from "@/lib/i18n";
 import { useDesignStore } from "@/store/designStore";
 import type { CrestProposal, DossierData } from "@/types/heraldry";
@@ -57,10 +58,10 @@ export function StepProposals() {
   }, [locale, setAiLocale]);
 
   const localSurveyEtymology = useMemo(() => {
-    const trimmed = surveyAnswers.familyName.trim();
+    const trimmed = (surveyAnswers?.familyName ?? "").trim();
     if (!trimmed) return null;
     return analyzeSurnameEtymology(trimmed, locale);
-  }, [surveyAnswers.familyName, locale]);
+  }, [surveyAnswers?.familyName, locale]);
 
   // Strict locale guard: only use aiEtymology when both surname and locale match
   const matchingAiEtymology = useMemo(() => {
@@ -71,22 +72,28 @@ export function StepProposals() {
     return matchesFamily && matchesLocale ? aiEtymology : null;
   }, [aiEtymology, localSurveyEtymology, locale]);
 
-  const valuesKey = surveyAnswers.values.join(",");
-  const customValuesKey = (surveyAnswers.customValues ?? []).join(",");
+  const safeValues = Array.isArray(surveyAnswers?.values)
+    ? surveyAnswers.values
+    : [];
+  const safeCustomValues = Array.isArray(surveyAnswers?.customValues)
+    ? surveyAnswers.customValues
+    : [];
+  const valuesKey = safeValues.join(",");
+  const customValuesKey = safeCustomValues.join(",");
 
   // Intentionally locale-independent: toggling EN <-> NL must NEVER regenerate
   // the coat of arms — only the UI and narrative dossier re-translate.
   const composeSignature = [
-    surveyAnswers.familyName.trim(),
-    surveyAnswers.originPlace.trim(),
-    surveyAnswers.craftOrTradition.trim(),
-    surveyAnswers.foundedYear.trim(),
+    (surveyAnswers?.familyName ?? "").trim(),
+    (surveyAnswers?.originPlace ?? "").trim(),
+    (surveyAnswers?.craftOrTradition ?? "").trim(),
+    (surveyAnswers?.foundedYear ?? "").trim(),
     valuesKey,
     customValuesKey,
-    surveyAnswers.familyStory.trim(),
-    surveyAnswers.motto.trim(),
-    surveyAnswers.mottoLatin.trim(),
-    String(surveyAnswers.useLatinOnRibbon),
+    (surveyAnswers?.familyStory ?? "").trim(),
+    (surveyAnswers?.motto ?? "").trim(),
+    (surveyAnswers?.mottoLatin ?? "").trim(),
+    String(Boolean(surveyAnswers?.useLatinOnRibbon)),
   ].join("|");
 
   const alreadyHasFreshAiProposals = Boolean(
@@ -221,17 +228,24 @@ export function StepProposals() {
     }
   }
 
+  const safeProposals = useMemo(
+    () => (Array.isArray(proposals) ? proposals : []),
+    [proposals]
+  );
+
   const activeProposal = useMemo(() => {
     return (
-      proposals.find((p) => p.id === selectedProposalId) ?? proposals[0] ?? null
+      safeProposals.find((p) => p.id === selectedProposalId) ??
+      safeProposals[0] ??
+      null
     );
-  }, [proposals, selectedProposalId]);
+  }, [safeProposals, selectedProposalId]);
 
   const activeConfig = activeProposal?.config ?? null;
 
   const localEtymology = useMemo(() => {
     if (!activeConfig) return null;
-    return analyzeSurnameEtymology(activeConfig.familyName, locale);
+    return analyzeSurnameEtymology(activeConfig.familyName ?? "", locale);
   }, [activeConfig, locale]);
 
   const effectiveEtymology = useMemo(() => {
@@ -246,18 +260,10 @@ export function StepProposals() {
     return localEtymology;
   }, [aiEtymology, localEtymology, locale]);
 
-  const baseDossier = useMemo(() => {
-    if (!activeConfig) return null;
-    return generateDossier(activeConfig, surveyAnswers, {
-      locale,
-      aiEtymology: effectiveEtymology,
-    });
-  }, [activeConfig, surveyAnswers, locale, effectiveEtymology]);
-
-  const dossierRequestKey = activeProposal
+  const dossierRequestKey = activeProposal?.config
     ? [
         activeProposal.id,
-        activeProposal.config.familyName,
+        activeProposal.config.familyName ?? "",
         activeProposal.config.shieldShape,
         activeProposal.config.division,
         activeProposal.config.fieldColor,
@@ -265,12 +271,12 @@ export function StepProposals() {
         activeProposal.config.ordinary,
         activeProposal.config.mainCharge,
         activeProposal.config.chargeLayout,
-        activeProposal.config.motto,
-        surveyAnswers.originPlace,
-        surveyAnswers.craftOrTradition,
+        activeProposal.config.motto ?? "",
+        surveyAnswers?.originPlace ?? "",
+        surveyAnswers?.craftOrTradition ?? "",
         valuesKey,
         customValuesKey,
-        surveyAnswers.familyStory,
+        surveyAnswers?.familyStory ?? "",
         locale,
       ].join("|")
     : "";
@@ -342,34 +348,29 @@ export function StepProposals() {
       : null;
 
   const dossier = useMemo<DossierData | null>(() => {
-    if (!baseDossier) return null;
-    const overrideEtymology =
-      activeOverrides?.etymology &&
-      (!activeOverrides.etymology.locale ||
-        activeOverrides.etymology.locale === locale)
-        ? activeOverrides.etymology
-        : null;
-
-    return {
-      ...baseDossier,
-      ...(activeOverrides ?? {}),
-      etymology:
-        overrideEtymology ?? effectiveEtymology ?? baseDossier.etymology,
-    };
-  }, [baseDossier, activeOverrides, effectiveEtymology, locale]);
+    if (!activeConfig) return null;
+    return buildMergedDossier({
+      config: activeConfig,
+      surveyAnswers,
+      locale,
+      aiEtymology: effectiveEtymology,
+      aiDossierOverrides: activeOverrides,
+      aiDossierLocale: activeOverrides ? locale : null,
+    });
+  }, [activeConfig, surveyAnswers, locale, effectiveEtymology, activeOverrides]);
 
   // Remove unused aiLocale reference warning by checking it cleanly or omitting
   void aiLocale;
 
   // Dignified initial composition state while OpenRouter crafts 3 bespoke coats of arms
   if (isInitialComposing) {
-    const familyLabel = surveyAnswers.familyName.trim();
+    const familyLabel = (surveyAnswers?.familyName ?? "").trim();
     const contextBits = [
       familyLabel
         ? `${locale === "en" ? "Family" : "Familie"} ${familyLabel}`
         : null,
-      surveyAnswers.originPlace.trim() || null,
-      surveyAnswers.craftOrTradition.trim() || null,
+      (surveyAnswers?.originPlace ?? "").trim() || null,
+      (surveyAnswers?.craftOrTradition ?? "").trim() || null,
     ].filter(Boolean);
 
     return (
@@ -619,7 +620,7 @@ export function StepProposals() {
       </div>
 
       {/* Alternative Interpretations Strip + New Compositions Refresh */}
-      {proposals.length > 1 && (
+      {safeProposals.length > 1 && (
         <section className="mt-14 border-t border-zinc-200/75 pt-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0 max-w-xl">
@@ -654,7 +655,7 @@ export function StepProposals() {
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-            {proposals.map((proposal, index) => {
+            {safeProposals.map((proposal, index) => {
               const isSelected = proposal.id === activeProposal.id;
               const localizedMeta = localizeProposalMeta(
                 proposal,

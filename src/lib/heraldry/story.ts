@@ -374,6 +374,30 @@ const EN_VALUE: Record<ValueId, { label: string; subtitle: string }> = {
   integriteit: { label: 'Integrity', subtitle: 'Honesty, fairness & keeping one’s word' },
 };
 
+function getEnTincture(id: TinctureId) {
+  return EN_TINCTURE[id] ?? EN_TINCTURE.azuur;
+}
+
+function getEnCharge(id: ChargeId) {
+  return EN_CHARGE[id] ?? EN_CHARGE.lion;
+}
+
+function getEnShieldShape(id: ShieldShape): string {
+  return EN_SHIELD_SHAPE[id] ?? EN_SHIELD_SHAPE.french;
+}
+
+function getEnDivision(id: DivisionId) {
+  return EN_DIVISION[id] ?? EN_DIVISION.plain;
+}
+
+function getEnOrdinary(id: OrdinaryId) {
+  return EN_ORDINARY[id] ?? EN_ORDINARY.none;
+}
+
+function getEnValue(id: ValueId) {
+  return EN_VALUE[id] ?? EN_VALUE[getValue(id).id] ?? EN_VALUE.dienstbaarheid;
+}
+
 export interface DossierOptions {
   locale?: 'nl' | 'en';
   aiEtymology?: EtymologyAnalysis | null;
@@ -450,9 +474,11 @@ export function generateCrestReferenceId(config: CoatOfArmsConfig): string {
     config.foundedYear && /^\d{4}$/.test(config.foundedYear.trim())
       ? config.foundedYear.trim()
       : '2026';
-  const initials = extractInitials(config.familyName);
+  const safeFamilyName = (config.familyName ?? '').trim();
+  const safeMotto = (config.motto ?? '').trim();
+  const initials = extractInitials(safeFamilyName);
   const fingerprint = [
-    config.familyName.trim().toLowerCase(),
+    safeFamilyName.toLowerCase(),
     config.shieldShape,
     config.division,
     config.fieldColor,
@@ -467,7 +493,7 @@ export function generateCrestReferenceId(config: CoatOfArmsConfig): string {
     config.chiefCenterCharge ?? '',
     config.chiefCenterChargeColor ?? '',
     config.ornaments,
-    config.motto.trim().toLowerCase(),
+    safeMotto.toLowerCase(),
     config.useLatinMotto ? 'la' : 'nl',
   ].join('|');
 
@@ -497,12 +523,12 @@ function collectUsedTincturesWithRoles(
   if (config.ordinary !== 'none' && config.ordinaryColor) {
     add(
       config.ordinaryColor,
-      isEn ? EN_ORDINARY[config.ordinary].label : getOrdinary(config.ordinary).label
+      isEn ? getEnOrdinary(config.ordinary).label : getOrdinary(config.ordinary).label
     );
   }
   add(
     config.chargeColor,
-    isEn ? EN_CHARGE[config.mainCharge].name : getCharge(config.mainCharge).name
+    isEn ? getEnCharge(config.mainCharge).name : getCharge(config.mainCharge).name
   );
 
   if (config.chargeLayout === 'chief-triad') {
@@ -510,11 +536,11 @@ function collectUsedTincturesWithRoles(
     const center = config.chiefCenterCharge ?? 'star-8';
     add(
       config.chiefChargeColor ?? config.chargeColor,
-      isEn ? EN_CHARGE[flank].pluralName : getCharge(flank).pluralName
+      isEn ? getEnCharge(flank).pluralName : getCharge(flank).pluralName
     );
     add(
       config.chiefCenterChargeColor ?? 'goud',
-      isEn ? EN_CHARGE[center].name : getCharge(center).name
+      isEn ? getEnCharge(center).name : getCharge(center).name
     );
   } else if (
     config.chiefCharge &&
@@ -524,7 +550,7 @@ function collectUsedTincturesWithRoles(
     add(
       config.chiefChargeColor ?? config.chargeColor,
       isEn
-        ? EN_CHARGE[config.chiefCharge].pluralName
+        ? getEnCharge(config.chiefCharge).pluralName
         : getCharge(config.chiefCharge).pluralName
     );
   }
@@ -555,7 +581,7 @@ function buildDeepSymbolParagraphs(
   const paragraphs: string[] = [];
 
   if (isEn) {
-    const enCharge = EN_CHARGE[chargeId];
+    const enCharge = getEnCharge(chargeId);
     if (
       role === 'main' &&
       etymology.confidence !== 'inferred' &&
@@ -709,7 +735,7 @@ export function generateDossier(
   options?: DossierOptions
 ): DossierData {
   const locale = options?.locale ?? 'nl';
-  const familyName = config.familyName.trim() || (locale === 'en' ? 'Your Family' : 'Uw Familie');
+  const familyName = (config.familyName ?? '').trim() || (locale === 'en' ? 'Your Family' : 'Uw Familie');
   const referenceId = generateCrestReferenceId(config);
   const etymology = resolveDossierEtymology(
     familyName,
@@ -748,10 +774,10 @@ export function generateDossier(
       : getTincture('zilver');
 
   const isEn = locale === 'en';
-  const enFieldTincture = EN_TINCTURE[config.fieldColor];
-  const enMainCharge = EN_CHARGE[config.mainCharge];
-  const enDivision = EN_DIVISION[config.division];
-  const enOrdinary = config.ordinary !== 'none' ? EN_ORDINARY[config.ordinary] : null;
+  const enFieldTincture = getEnTincture(config.fieldColor);
+  const enMainCharge = getEnCharge(config.mainCharge);
+  const enDivision = getEnDivision(config.division);
+  const enOrdinary = config.ordinary !== 'none' ? getEnOrdinary(config.ordinary) : null;
 
   // Numbered Heraldic Elements (1..5)
   const elements: DossierElement[] = [];
@@ -768,7 +794,7 @@ export function generateDossier(
         ? `${divisionInfo.label} van ${fieldTincture.name} en ${secondaryTincture.name}`
         : `Veld van ${fieldTincture.name}`,
     subtitle: isEn
-      ? `${EN_SHIELD_SHAPE[config.shieldShape]} — ${enFieldTincture.commonName}`
+      ? `${getEnShieldShape(config.shieldShape)} — ${enFieldTincture.commonName}`
       : `${shapeInfo.label} — ${fieldTincture.commonName}`,
     description: isEn
       ? secondaryTincture
@@ -811,12 +837,12 @@ export function generateDossier(
     const flankId = config.chiefCharge ?? 'peony';
     const centerId = config.chiefCenterCharge ?? 'star-8';
     const flankInfo = getCharge(flankId);
-    const flankEn = EN_CHARGE[flankId];
+    const flankEn = getEnCharge(flankId);
     const flankTincture = getTincture(
       config.chiefChargeColor ?? config.chargeColor
     );
     const centerInfo = getCharge(centerId);
-    const centerEn = EN_CHARGE[centerId];
+    const centerEn = getEnCharge(centerId);
     const centerTincture = getTincture(config.chiefCenterChargeColor ?? 'goud');
 
     elements.push({
@@ -850,7 +876,7 @@ export function generateDossier(
     });
   } else if (config.chargeLayout === 'in-chief-two' && config.chiefCharge) {
     const chiefInfo = getCharge(config.chiefCharge);
-    const chiefEn = EN_CHARGE[config.chiefCharge];
+    const chiefEn = getEnCharge(config.chiefCharge);
     const chiefTincture = getTincture(
       config.chiefChargeColor ?? config.chargeColor
     );
@@ -892,7 +918,7 @@ export function generateDossier(
   // 4. Helm & Dekkleden / Helmet & Mantling
   const crestChargeId = config.crestCharge ?? config.mainCharge;
   const crestChargeInfo = getCharge(crestChargeId);
-  const crestChargeEn = EN_CHARGE[crestChargeId];
+  const crestChargeEn = getEnCharge(crestChargeId);
   const crestTincture = getTincture(
     config.chargeLayout === 'chief-triad' &&
       config.chiefCenterCharge &&
@@ -974,9 +1000,10 @@ export function generateDossier(
   });
 
   // Color Meanings (each used tincture + 3 tailored virtue bullets)
+  const safeValues = Array.isArray(answers?.values) ? answers.values : [];
   const chosenValueLabels = [
-    ...(answers?.values ?? []).map((v) =>
-      isEn ? EN_VALUE[v].label : getValue(v).label
+    ...safeValues.map((v) =>
+      isEn ? getEnValue(v).label : getValue(v).label
     ),
     ...customValues,
   ];
@@ -985,8 +1012,8 @@ export function generateDossier(
     locale
   ).map(({ tincture, role }) => {
     const info = getTincture(tincture);
-    const enInfo = EN_TINCTURE[tincture];
-    const matchingValues = (answers?.values ?? []).filter(
+    const enInfo = getEnTincture(tincture);
+    const matchingValues = safeValues.filter(
       (v) => getValue(v).tincture === tincture
     );
     const virtues: [string, string, string] = isEn
@@ -994,7 +1021,7 @@ export function generateDossier(
       : [...info.virtues];
     if (matchingValues[0]) {
       const valOpt = getValue(matchingValues[0]);
-      const enValOpt = EN_VALUE[matchingValues[0]];
+      const enValOpt = getEnValue(matchingValues[0]);
       virtues[0] = isEn
         ? `${enValOpt.label} — ${enValOpt.subtitle.toLowerCase()}`
         : `${valOpt.label} — ${valOpt.subtitle.toLowerCase()}`;
@@ -1008,7 +1035,7 @@ export function generateDossier(
       role,
       summary: isEn
         ? matchingValues.length > 0
-          ? `${enInfo.symbolism} Within this coat of arms, it directly reflects your chosen core value of ${EN_VALUE[matchingValues[0]].label.toLowerCase()}.`
+          ? `${enInfo.symbolism} Within this coat of arms, it directly reflects your chosen core value of ${getEnValue(matchingValues[0]).label.toLowerCase()}.`
           : enInfo.symbolism
         : matchingValues.length > 0
           ? `${info.symbolism} Sluit binnen dit wapen rechtstreeks aan bij de gekozen kernwaarde ${getValue(matchingValues[0]).label.toLowerCase()}.`
@@ -1030,7 +1057,7 @@ export function generateDossier(
     if (addedCharges.has(chargeId)) return;
     addedCharges.add(chargeId);
     const info = getCharge(chargeId);
-    const enCharge = EN_CHARGE[chargeId];
+    const enCharge = getEnCharge(chargeId);
     const tInfo = getTincture(tincture);
     const fieldTInfo = getTincture(fieldColor);
     symbolDeepMeanings.push({
@@ -1137,7 +1164,7 @@ export function generateSymbolismStory(
 ): SymbolismStory {
   const locale = options?.locale ?? 'nl';
   const isEn = locale === 'en';
-  const familyName = config.familyName.trim() || (isEn ? 'Your Family' : 'Uw Familie');
+  const familyName = (config.familyName ?? '').trim() || (isEn ? 'Your Family' : 'Uw Familie');
   const referenceId = generateCrestReferenceId(config);
   const items: SymbolismItem[] = [];
 
@@ -1164,11 +1191,11 @@ export function generateSymbolismStory(
   const canting = detectCantingArms(familyName);
   const customValues = getCleanCustomValues(answers);
 
-  const enField = EN_TINCTURE[config.fieldColor];
-  const enSecondary = secondaryTincture ? EN_TINCTURE[secondaryTincture.id] : null;
-  const enCharge = EN_CHARGE[config.mainCharge];
-  const enOrdinary = config.ordinary !== 'none' ? EN_ORDINARY[config.ordinary] : null;
-  const enDivision = EN_DIVISION[config.division];
+  const enField = getEnTincture(config.fieldColor);
+  const enSecondary = secondaryTincture ? getEnTincture(secondaryTincture.id) : null;
+  const enCharge = getEnCharge(config.mainCharge);
+  const enOrdinary = config.ordinary !== 'none' ? getEnOrdinary(config.ordinary) : null;
+  const enDivision = getEnDivision(config.division);
 
   items.push({
     element: 'field',
@@ -1217,13 +1244,13 @@ export function generateSymbolismStory(
   if (config.chargeLayout === 'chief-triad') {
     const flankId = config.chiefCharge ?? 'peony';
     const flankInfo = getCharge(flankId);
-    const flankEn = EN_CHARGE[flankId];
+    const flankEn = getEnCharge(flankId);
     const flankTincture = getTincture(
       config.chiefChargeColor ?? config.chargeColor
     );
     const centerId = config.chiefCenterCharge ?? 'star-8';
     const centerInfo = getCharge(centerId);
-    const centerEn = EN_CHARGE[centerId];
+    const centerEn = getEnCharge(centerId);
     const centerTincture = getTincture(config.chiefCenterChargeColor ?? 'goud');
     items.push({
       element: 'chief',
@@ -1241,7 +1268,7 @@ export function generateSymbolismStory(
       (config.chargeLayout === 'with-ordinary' && config.ordinary === 'chief'))
   ) {
     const chiefInfo = getCharge(config.chiefCharge);
-    const chiefEn = EN_CHARGE[config.chiefCharge];
+    const chiefEn = getEnCharge(config.chiefCharge);
     const chiefTincture = getTincture(
       config.chiefChargeColor ?? config.chargeColor
     );
@@ -1312,7 +1339,9 @@ export function generateSymbolismStory(
       ? ` (lineage since ${config.foundedYear})`
       : '';
     const allValueLabels = [
-      ...(answers?.values ?? []).map((v) => EN_VALUE[v].label.toLowerCase()),
+      ...(Array.isArray(answers?.values) ? answers.values : []).map((v) =>
+        getEnValue(v).label.toLowerCase()
+      ),
       ...customValues.map((v) => v.toLowerCase()),
     ];
     const valuesClause =
@@ -1320,7 +1349,7 @@ export function generateSymbolismStory(
         ? ` The chosen tinctures reflect the family values of ${allValueLabels.join(', ')}.`
         : '';
 
-    const p1 = `The coat of arms of the ${familyName} family${yearClause} is borne on a ${EN_SHIELD_SHAPE[config.shieldShape].toLowerCase()}${placeClause}. The field of ${fieldTincture.englishName.toLowerCase()}${
+    const p1 = `The coat of arms of the ${familyName} family${yearClause} is borne on a ${getEnShieldShape(config.shieldShape).toLowerCase()}${placeClause}. The field of ${fieldTincture.englishName.toLowerCase()}${
       secondaryTincture
         ? `, ${enDivision.label.toLowerCase()} with ${secondaryTincture.englishName.toLowerCase()},`
         : ''
@@ -1338,7 +1367,7 @@ export function generateSymbolismStory(
 
     const p2 = `At the heart of the shield stands ${enCharge.article} ${enCharge.name.toLowerCase()} of ${chargeTincture.englishName.toLowerCase()}: ${enCharge.symbolism.charAt(0).toLowerCase()}${enCharge.symbolism.slice(1)}${ordinaryClause}${cantingClause}${craftClause}`;
 
-    const crestEnName = EN_CHARGE[config.crestCharge ?? config.mainCharge].name.toLowerCase();
+    const crestEnName = getEnCharge(config.crestCharge ?? config.mainCharge).name.toLowerCase();
     const ornamentClause =
       config.ornaments === 'full'
         ? `The closed steel tilting helmet with mantling and crest (${crestEnName}) completes the achievement in keeping with classical European civic heraldry.`
@@ -1366,7 +1395,9 @@ export function generateSymbolismStory(
     ? ` (traditie sinds ${config.foundedYear})`
     : '';
   const allValueLabels = [
-    ...(answers?.values ?? []).map((v) => getValue(v).label.toLowerCase()),
+    ...(Array.isArray(answers?.values) ? answers.values : []).map((v) =>
+      getValue(v).label.toLowerCase()
+    ),
     ...customValues.map((v) => v.toLowerCase()),
   ];
   const valuesClause =

@@ -113,7 +113,7 @@ export const SEAL_INK_BG = '#FAF9F6';
 export const SEAL_GOLD_BG = '#151B28';
 
 export function isMetal(tincture: TinctureId): boolean {
-  return TINCTURE_VISUALS[tincture].kind === 'metal';
+  return getTinctureVisual(tincture).kind === 'metal';
 }
 
 export function getTinctureVisual(tincture: TinctureId): TinctureVisual {

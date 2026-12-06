@@ -1,6 +1,15 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import { CHARGES } from '@/data/charges';
 import { DEFAULT_SURVEY_ANSWERS, EXAMPLE_CRESTS } from '@/data/examples';
+import {
+  CHARGE_LAYOUTS,
+  DIVISIONS,
+  ORDINARIES,
+  ORNAMENT_STYLES,
+  SHIELD_SHAPES,
+} from '@/data/surveyOptions';
+import { TINCTURES } from '@/data/tinctures';
 import {
   autoFixContrast,
   decodeCrestFromParam,
@@ -11,13 +20,20 @@ import {
 import { INTERVIEW_STEPS, type DesignStoreState } from '@/types/design';
 import type {
   CanvasTheme,
+  ChargeId,
+  ChargeLayout,
   CoatOfArmsConfig,
   CrestProposal,
+  DivisionId,
   DossierData,
   EtymologyAnalysis,
+  OrdinaryId,
+  OrnamentStyle,
   RenderMode,
   SavedCrest,
+  ShieldShape,
   SurveyAnswers,
+  TinctureId,
   ValueId,
 } from '@/types/heraldry';
 import { normalizeSurname } from '@/lib/heraldry/etymology';
@@ -25,6 +41,28 @@ import { normalizeSurname } from '@/lib/heraldry/etymology';
 const MAX_HISTORY = 30;
 const MAX_SAVED_CRESTS = 24;
 const MAX_SURVEY_STEP = INTERVIEW_STEPS.length;
+
+const VALID_TINCTURE_IDS = new Set<TinctureId>(TINCTURES.map((t) => t.id));
+const VALID_CHARGE_IDS = new Set<ChargeId>(CHARGES.map((c) => c.id));
+const VALID_DIVISION_IDS = new Set<DivisionId>(DIVISIONS.map((d) => d.id));
+const VALID_ORDINARY_IDS = new Set<OrdinaryId>(ORDINARIES.map((o) => o.id));
+const VALID_SHIELD_SHAPES = new Set<ShieldShape>(SHIELD_SHAPES.map((s) => s.id));
+const VALID_CHARGE_LAYOUTS = new Set<ChargeLayout>(
+  CHARGE_LAYOUTS.map((l) => l.id)
+);
+const VALID_ORNAMENT_STYLES = new Set<OrnamentStyle>(
+  ORNAMENT_STYLES.map((o) => o.id)
+);
+const VALID_RENDER_MODES = new Set<RenderMode>([
+  'color',
+  'seal-gold',
+  'seal-ink',
+]);
+const VALID_CANVAS_THEMES = new Set<CanvasTheme>([
+  'parchment',
+  'dark',
+  'transparent',
+]);
 
 const VALID_VALUE_IDS = new Set<ValueId>([
   'dienstbaarheid',
@@ -48,7 +86,178 @@ const LEGACY_VALUE_MAP: Record<string, ValueId> = {
   standvastigheid: 'standvastigheid',
 };
 
-function sanitizeSurveyAnswers(
+function clampSurveyStep(step: unknown): number {
+  if (typeof step !== 'number' || !Number.isFinite(step)) {
+    return 1;
+  }
+  return Math.max(1, Math.min(MAX_SURVEY_STEP, Math.trunc(step)));
+}
+
+function asValidTincture(value: unknown): TinctureId | undefined {
+  return typeof value === 'string' && VALID_TINCTURE_IDS.has(value as TinctureId)
+    ? (value as TinctureId)
+    : undefined;
+}
+
+function asValidCharge(value: unknown): ChargeId | undefined {
+  return typeof value === 'string' && VALID_CHARGE_IDS.has(value as ChargeId)
+    ? (value as ChargeId)
+    : undefined;
+}
+
+export function sanitizeCoatOfArmsConfig(
+  raw: unknown,
+  fallback: CoatOfArmsConfig
+): CoatOfArmsConfig {
+  if (!raw || typeof raw !== 'object') {
+    return { ...fallback };
+  }
+  const src = raw as Partial<CoatOfArmsConfig>;
+  const shieldShape =
+    typeof src.shieldShape === 'string' &&
+    VALID_SHIELD_SHAPES.has(src.shieldShape as ShieldShape)
+      ? (src.shieldShape as ShieldShape)
+      : fallback.shieldShape;
+  const division =
+    typeof src.division === 'string' &&
+    VALID_DIVISION_IDS.has(src.division as DivisionId)
+      ? (src.division as DivisionId)
+      : fallback.division;
+  const fieldColor = asValidTincture(src.fieldColor) ?? fallback.fieldColor;
+  const secondaryFieldColor =
+    division !== 'plain'
+      ? asValidTincture(src.secondaryFieldColor) ?? fallback.secondaryFieldColor
+      : undefined;
+  const ordinary =
+    typeof src.ordinary === 'string' &&
+    VALID_ORDINARY_IDS.has(src.ordinary as OrdinaryId)
+      ? (src.ordinary as OrdinaryId)
+      : fallback.ordinary;
+  const ordinaryColor =
+    ordinary !== 'none'
+      ? asValidTincture(src.ordinaryColor) ?? fallback.ordinaryColor
+      : undefined;
+  const mainCharge = asValidCharge(src.mainCharge) ?? fallback.mainCharge;
+  const chargeColor = asValidTincture(src.chargeColor) ?? fallback.chargeColor;
+  const chargeLayout =
+    typeof src.chargeLayout === 'string' &&
+    VALID_CHARGE_LAYOUTS.has(src.chargeLayout as ChargeLayout)
+      ? (src.chargeLayout as ChargeLayout)
+      : fallback.chargeLayout;
+  const chiefCharge = asValidCharge(src.chiefCharge);
+  const chiefChargeColor = asValidTincture(src.chiefChargeColor);
+  const chiefCenterCharge = asValidCharge(src.chiefCenterCharge);
+  const chiefCenterChargeColor = asValidTincture(src.chiefCenterChargeColor);
+  const ornaments =
+    typeof src.ornaments === 'string' &&
+    VALID_ORNAMENT_STYLES.has(src.ornaments as OrnamentStyle)
+      ? (src.ornaments as OrnamentStyle)
+      : fallback.ornaments;
+  const crestCharge = asValidCharge(src.crestCharge) ?? mainCharge;
+
+  return {
+    familyName:
+      typeof src.familyName === 'string' ? src.familyName : fallback.familyName,
+    foundedYear:
+      typeof src.foundedYear === 'string' ? src.foundedYear : undefined,
+    shieldShape,
+    division,
+    fieldColor,
+    secondaryFieldColor,
+    ordinary,
+    ordinaryColor,
+    mainCharge,
+    chargeColor,
+    chargeLayout,
+    chiefCharge,
+    chiefChargeColor,
+    chiefCenterCharge,
+    chiefCenterChargeColor,
+    ornaments,
+    crestCharge,
+    motto: typeof src.motto === 'string' ? src.motto : fallback.motto,
+    mottoLatin:
+      typeof src.mottoLatin === 'string' ? src.mottoLatin : undefined,
+    useLatinMotto: Boolean(src.useLatinMotto),
+    mottoTranslation:
+      typeof src.mottoTranslation === 'string'
+        ? src.mottoTranslation
+        : undefined,
+    showMotto:
+      typeof src.showMotto === 'boolean' ? src.showMotto : fallback.showMotto,
+  };
+}
+
+function sanitizeProposals(
+  rawProposals: unknown,
+  fallbackProposals: CrestProposal[]
+): CrestProposal[] {
+  if (!Array.isArray(rawProposals) || rawProposals.length === 0) {
+    return fallbackProposals;
+  }
+  const clean: CrestProposal[] = [];
+  for (let i = 0; i < rawProposals.length; i++) {
+    const item = rawProposals[i];
+    if (!item || typeof item !== 'object') continue;
+    const raw = item as Partial<CrestProposal>;
+    const fb = fallbackProposals[i] ?? fallbackProposals[0];
+    if (!fb) continue;
+    const style =
+      raw.style === 'voorstel' ||
+      raw.style === 'klassiek' ||
+      raw.style === 'herautstuk'
+        ? raw.style
+        : fb.style;
+    clean.push({
+      id: typeof raw.id === 'string' && raw.id.trim() ? raw.id : fb.id,
+      style,
+      isPrimary: typeof raw.isPrimary === 'boolean' ? raw.isPrimary : i === 0,
+      title: typeof raw.title === 'string' && raw.title.trim() ? raw.title : fb.title,
+      subtitle: typeof raw.subtitle === 'string' ? raw.subtitle : fb.subtitle,
+      reasoning: typeof raw.reasoning === 'string' ? raw.reasoning : fb.reasoning,
+      config: sanitizeCoatOfArmsConfig(raw.config, fb.config),
+      blazon: typeof raw.blazon === 'string' ? raw.blazon : fb.blazon,
+      cantingMatch: raw.cantingMatch ?? fb.cantingMatch ?? null,
+      etymology:
+        raw.etymology && typeof raw.etymology === 'object'
+          ? raw.etymology
+          : fb.etymology,
+    });
+  }
+  return clean.length > 0 ? clean : fallbackProposals;
+}
+
+function sanitizeSavedCrests(
+  rawSaved: unknown,
+  fallbackConfig: CoatOfArmsConfig
+): SavedCrest[] {
+  if (!Array.isArray(rawSaved)) return [];
+  const clean: SavedCrest[] = [];
+  for (const item of rawSaved) {
+    if (!item || typeof item !== 'object') continue;
+    const raw = item as Partial<SavedCrest>;
+    if (typeof raw.id !== 'string' || !raw.id) continue;
+    const config = sanitizeCoatOfArmsConfig(raw.config, fallbackConfig);
+    clean.push({
+      id: raw.id,
+      savedAt:
+        typeof raw.savedAt === 'string'
+          ? raw.savedAt
+          : new Date().toISOString(),
+      referenceId:
+        typeof raw.referenceId === 'string' && raw.referenceId
+          ? raw.referenceId
+          : generateCrestReferenceId(config),
+      config,
+      surveyAnswers: raw.surveyAnswers
+        ? sanitizeSurveyAnswers(raw.surveyAnswers)
+        : undefined,
+    });
+  }
+  return clean.slice(0, MAX_SAVED_CRESTS);
+}
+
+export function sanitizeSurveyAnswers(
   raw: Partial<SurveyAnswers> | undefined
 ): SurveyAnswers {
   if (!raw || typeof raw !== 'object') {
@@ -272,16 +481,16 @@ export const useDesignStore = create<DesignStore>()(
       aiIllustrationUrl: null,
 
       setSurveyStep: (step: number) =>
-        set({ surveyStep: Math.max(1, Math.min(MAX_SURVEY_STEP, step)) }),
+        set({ surveyStep: clampSurveyStep(step) }),
 
       nextSurveyStep: () =>
         set((state) => ({
-          surveyStep: Math.min(MAX_SURVEY_STEP, state.surveyStep + 1),
+          surveyStep: clampSurveyStep(state.surveyStep + 1),
         })),
 
       prevSurveyStep: () =>
         set((state) => ({
-          surveyStep: Math.max(1, state.surveyStep - 1),
+          surveyStep: clampSurveyStep(state.surveyStep - 1),
         })),
 
       updateSurvey: (patch: Partial<SurveyAnswers>) => {
@@ -350,8 +559,8 @@ export const useDesignStore = create<DesignStore>()(
           ...patch,
         };
         const familyChanged =
-          config.familyName.trim().toLowerCase() !==
-          nextConfig.familyName.trim().toLowerCase();
+          (config.familyName ?? '').trim().toLowerCase() !==
+          (nextConfig.familyName ?? '').trim().toLowerCase();
 
         set({
           config: nextConfig,
@@ -377,8 +586,8 @@ export const useDesignStore = create<DesignStore>()(
         const recordHistory = options?.recordHistory ?? true;
         const { config, history } = get();
         const familyChanged =
-          config.familyName.trim().toLowerCase() !==
-          nextConfig.familyName.trim().toLowerCase();
+          (config.familyName ?? '').trim().toLowerCase() !==
+          (nextConfig.familyName ?? '').trim().toLowerCase();
 
         set({
           config: { ...nextConfig },
@@ -717,40 +926,21 @@ export const useDesignStore = create<DesignStore>()(
     }),
     {
       name: 'wapenatelier-store-v3',
-      version: 3,
+      version: 4,
       storage: createJSONStorage(() => safeStateStorage),
       migrate: (persistedState: unknown) => {
-        const fresh = createInitialState();
-        if (!persistedState || typeof persistedState !== 'object') {
-          return fresh;
+        return sanitizePersistedDesignState(persistedState);
+      },
+      merge: (persistedState: unknown, currentState: DesignStore): DesignStore => {
+        try {
+          const sanitized = sanitizePersistedDesignState(persistedState);
+          return {
+            ...currentState,
+            ...sanitized,
+          };
+        } catch {
+          return currentState;
         }
-        const raw = persistedState as Partial<DesignStoreState>;
-        const sanitizedAnswers = sanitizeSurveyAnswers(raw.surveyAnswers);
-        const synthesis = synthesizeFromSurvey(sanitizedAnswers);
-        const step =
-          typeof raw.surveyStep === 'number'
-            ? Math.max(1, Math.min(MAX_SURVEY_STEP, raw.surveyStep))
-            : 1;
-
-        return {
-          ...fresh,
-          ...raw,
-          surveyStep: step,
-          surveyAnswers: sanitizedAnswers,
-          config: raw.config ? { ...raw.config } : synthesis.primary,
-          proposals:
-            Array.isArray(raw.proposals) && raw.proposals.length > 0
-              ? raw.proposals
-              : synthesis.proposals,
-          savedCrests: Array.isArray(raw.savedCrests)
-            ? raw.savedCrests.map((c) => ({
-                ...c,
-                surveyAnswers: c.surveyAnswers
-                  ? sanitizeSurveyAnswers(c.surveyAnswers)
-                  : undefined,
-              }))
-            : [],
-        };
       },
       partialize: (state) => ({
         surveyStep: state.surveyStep,
@@ -766,6 +956,52 @@ export const useDesignStore = create<DesignStore>()(
     }
   )
 );
+
+function sanitizePersistedDesignState(persistedState: unknown): DesignStoreState {
+  const fresh = createInitialState();
+  if (!persistedState || typeof persistedState !== 'object') {
+    return fresh;
+  }
+
+  const raw = persistedState as Partial<DesignStoreState>;
+  const sanitizedAnswers = sanitizeSurveyAnswers(raw.surveyAnswers);
+  const synthesis = synthesizeFromSurvey(sanitizedAnswers);
+  const step = clampSurveyStep(raw.surveyStep);
+  const proposals = sanitizeProposals(raw.proposals, synthesis.proposals);
+  const config = sanitizeCoatOfArmsConfig(raw.config, synthesis.primary);
+  const selectedProposalId =
+    typeof raw.selectedProposalId === 'string' &&
+    proposals.some((p) => p.id === raw.selectedProposalId)
+      ? raw.selectedProposalId
+      : proposals[0]?.id ?? 'voorstel';
+  const renderMode: RenderMode =
+    typeof raw.renderMode === 'string' &&
+    VALID_RENDER_MODES.has(raw.renderMode as RenderMode)
+      ? (raw.renderMode as RenderMode)
+      : 'color';
+  const canvasTheme: CanvasTheme =
+    typeof raw.canvasTheme === 'string' &&
+    VALID_CANVAS_THEMES.has(raw.canvasTheme as CanvasTheme)
+      ? (raw.canvasTheme as CanvasTheme)
+      : 'parchment';
+
+  return {
+    ...fresh,
+    surveyStep: step,
+    surveyAnswers: sanitizedAnswers,
+    config,
+    proposals,
+    selectedProposalId,
+    savedCrests: sanitizeSavedCrests(raw.savedCrests, synthesis.primary),
+    renderMode,
+    canvasTheme,
+    hasCompletedSurvey: Boolean(raw.hasCompletedSurvey),
+    history: {
+      past: [],
+      future: [],
+    },
+  };
+}
 
 export const selectCanUndo = (state: DesignStore) =>
   state.history.past.length > 0;

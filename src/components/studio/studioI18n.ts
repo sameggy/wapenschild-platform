@@ -306,7 +306,7 @@ export function localizeShieldShape(
   locale: Locale
 ): { label: string; subtitle: string } {
   if (locale === 'en') {
-    return SHIELD_SHAPE_EN[shape.id];
+    return SHIELD_SHAPE_EN[shape.id] ?? { label: shape.label, subtitle: shape.subtitle };
   }
   return { label: shape.label, subtitle: shape.subtitle };
 }
@@ -315,7 +315,7 @@ export function localizeDivisionLabel(
   division: DivisionOption,
   locale: Locale
 ): string {
-  return locale === 'en' ? DIVISION_EN[division.id] : division.label;
+  return locale === 'en' ? (DIVISION_EN[division.id] ?? division.label) : division.label;
 }
 
 export function localizeOrdinary(
@@ -323,7 +323,13 @@ export function localizeOrdinary(
   locale: Locale
 ): { label: string; subtitle: string; description: string } {
   if (locale === 'en') {
-    return ORDINARY_EN[ordinary.id];
+    return (
+      ORDINARY_EN[ordinary.id] ?? {
+        label: ordinary.label,
+        subtitle: ordinary.subtitle,
+        description: ordinary.description,
+      }
+    );
   }
   return {
     label: ordinary.label,
@@ -337,7 +343,7 @@ export function localizeChargeCategory(
   fallbackNl: string,
   locale: Locale
 ): string {
-  return locale === 'en' ? CHARGE_CATEGORY_EN[category] : fallbackNl;
+  return locale === 'en' ? (CHARGE_CATEGORY_EN[category] ?? fallbackNl) : fallbackNl;
 }
 
 export function localizeCharge(
@@ -345,7 +351,13 @@ export function localizeCharge(
   locale: Locale
 ): { name: string; shortMeaning: string; symbolism: string } {
   if (locale === 'en') {
-    return CHARGE_EN[charge.id];
+    return (
+      CHARGE_EN[charge.id] ?? {
+        name: charge.name,
+        shortMeaning: charge.shortMeaning,
+        symbolism: charge.symbolism,
+      }
+    );
   }
   return {
     name: charge.name,
@@ -359,7 +371,12 @@ export function localizeChargeLayout(
   locale: Locale
 ): { label: string; description: string } {
   if (locale === 'en') {
-    return CHARGE_LAYOUT_EN[layout.id];
+    return (
+      CHARGE_LAYOUT_EN[layout.id] ?? {
+        label: layout.label,
+        description: layout.description,
+      }
+    );
   }
   return { label: layout.label, description: layout.description };
 }
@@ -369,7 +386,13 @@ export function localizeOrnamentStyle(
   locale: Locale
 ): { label: string; subtitle: string; description: string } {
   if (locale === 'en') {
-    return ORNAMENT_STYLE_EN[style.id];
+    return (
+      ORNAMENT_STYLE_EN[style.id] ?? {
+        label: style.label,
+        subtitle: style.subtitle,
+        description: style.description,
+      }
+    );
   }
   return {
     label: style.label,
@@ -401,15 +424,15 @@ export function localizeProposalMeta(
 
   const isEn = locale === 'en';
   const chargeName = isEn
-    ? CHARGE_EN[proposal.config.mainCharge].name.toLowerCase()
+    ? (CHARGE_EN[proposal.config.mainCharge] ?? CHARGE_EN.lion).name.toLowerCase()
     : proposal.config.mainCharge;
   const fieldName = isEn
-    ? TINCTURE_EN_COMMON[proposal.config.fieldColor].toLowerCase()
+    ? (TINCTURE_EN_COMMON[proposal.config.fieldColor] ?? TINCTURE_EN_COMMON.azuur).toLowerCase()
     : proposal.config.fieldColor;
   const ordinaryLabel =
     proposal.config.ordinary !== 'none'
       ? isEn
-        ? ORDINARY_EN[proposal.config.ordinary].label.toLowerCase()
+        ? (ORDINARY_EN[proposal.config.ordinary] ?? ORDINARY_EN.none).label.toLowerCase()
         : proposal.config.ordinary
       : null;
 

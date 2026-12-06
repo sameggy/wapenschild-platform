@@ -37,11 +37,15 @@ export function WizardShell() {
   const [hasNameError, setHasNameError] = useState(false);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
+  const safeStep =
+    typeof surveyStep === "number" && Number.isFinite(surveyStep)
+      ? Math.trunc(surveyStep)
+      : 1;
   const currentStep = Math.max(
     1,
-    Math.min(INTERVIEW_STEPS.length, surveyStep)
+    Math.min(INTERVIEW_STEPS.length, safeStep)
   );
-  const hasSurname = surveyAnswers.familyName.trim().length >= 2;
+  const hasSurname = (surveyAnswers?.familyName ?? "").trim().length >= 2;
 
   const nameError = hasNameError
     ? locale === "en"
