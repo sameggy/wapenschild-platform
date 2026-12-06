@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { CoatOfArmsSvg } from '@/components/heraldry';
+import { WovenShieldPatch } from './WovenShieldPatch';
 import type { ProductId } from '@/data/products';
 import { useLocale } from '@/lib/i18n';
 import type { CoatOfArmsConfig, RenderMode } from '@/types/heraldry';
@@ -183,19 +184,19 @@ function HeritagePoloMockup({
         style={{ filter }}
       />
 
-      {/* Precision Left-Chest Embroidered Crest */}
+      {/* Precision Left-Chest Woven Embroidered Shield Patch */}
       <div
-        className="pointer-events-none absolute top-[34.5%] left-[59.2%] w-[9%] -translate-x-1/2 -translate-y-1/2"
+        className="pointer-events-none absolute top-[34.5%] left-[59.0%] w-[6.1%] -translate-x-1/2 -translate-y-1/2"
         style={{
           filter: isLightFabric
-            ? 'drop-shadow(0 0.8px 1px rgba(9,9,11,0.22))'
-            : 'drop-shadow(0 1px 1.4px rgba(9,9,11,0.55)) drop-shadow(0 -0.4px 0.4px rgba(255,255,255,0.16))',
+            ? 'drop-shadow(0 0.8px 1px rgba(18,18,22,0.28)) drop-shadow(0 1.8px 2.4px rgba(18,18,22,0.16))'
+            : 'drop-shadow(0 0.8px 1px rgba(5,8,14,0.62)) drop-shadow(0 2px 3px rgba(5,8,14,0.36)) drop-shadow(0 -0.4px 0.4px rgba(255,255,255,0.14))',
         }}
       >
-        <CoatOfArmsSvg
-          config={{ ...config, showMotto: false }}
-          renderMode="color"
-          className="h-auto w-full opacity-[0.94]"
+        <WovenShieldPatch
+          config={config}
+          fabricTone={isLightFabric ? 'light' : 'dark'}
+          className="h-auto w-full opacity-[0.97]"
         />
       </div>
     </div>
@@ -225,19 +226,19 @@ function HeritageCapMockup({
         style={{ filter }}
       />
 
-      {/* Front Crown Embroidered Crest */}
+      {/* Front Crown Woven Embroidered Shield Patch */}
       <div
-        className="pointer-events-none absolute top-[44.5%] left-1/2 w-[15.2%] -translate-x-1/2 -translate-y-1/2"
+        className="pointer-events-none absolute top-[45.2%] left-1/2 w-[13.6%] -translate-x-1/2 -translate-y-1/2"
         style={{
           filter: isLightFabric
-            ? 'drop-shadow(0 1px 1.4px rgba(9,9,11,0.24))'
-            : 'drop-shadow(0 1.4px 2px rgba(9,9,11,0.52)) drop-shadow(0 -0.4px 0.5px rgba(255,255,255,0.16))',
+            ? 'drop-shadow(0 1px 1.2px rgba(22,18,14,0.34)) drop-shadow(0 2.5px 3.5px rgba(22,18,14,0.20))'
+            : 'drop-shadow(0 1.2px 1.2px rgba(5,8,14,0.68)) drop-shadow(0 3px 4.5px rgba(5,8,14,0.42)) drop-shadow(0 -0.5px 0.6px rgba(255,255,255,0.14))',
         }}
       >
-        <CoatOfArmsSvg
-          config={{ ...config, showMotto: false }}
-          renderMode="color"
-          className="h-auto w-full opacity-[0.94]"
+        <WovenShieldPatch
+          config={config}
+          fabricTone={isLightFabric ? 'light' : 'dark'}
+          className="h-auto w-full opacity-[0.97]"
         />
       </div>
     </div>

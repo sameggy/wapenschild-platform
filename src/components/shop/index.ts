@@ -1,5 +1,9 @@
 export { ProductMockup, type ProductMockupProps } from './ProductMockup';
 export {
+  WovenShieldPatch,
+  type WovenShieldPatchProps,
+} from './WovenShieldPatch';
+export {
   ProductShowcaseStrip,
   type ProductShowcaseStripProps,
 } from './ProductShowcaseStrip';
