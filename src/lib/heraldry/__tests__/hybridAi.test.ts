@@ -14,7 +14,9 @@ import {
   clearOpenRouterCache,
   extractImageUrlFromOpenRouterPayload,
   extractJsonFromText,
+  getOpenRouterCreativeModels,
   getOpenRouterImageModels,
+  getOpenRouterModels,
   isClicheMotto,
   isOpenRouterConfigured,
   requestOpenRouterJson,
@@ -256,6 +258,7 @@ describe('Hybrid API Routes (Fallback Safety, OpenRouter Parsing & Checkout Inte
   beforeEach(() => {
     process.env = { ...ORIGINAL_ENV };
     delete process.env.OPENROUTER_API_KEY;
+    delete process.env.OPENROUTER_CREATIVE_MODEL;
     delete process.env.STRIPE_SECRET_KEY;
     clearOpenRouterCache();
     vi.restoreAllMocks();
@@ -332,7 +335,7 @@ describe('Hybrid API Routes (Fallback Safety, OpenRouter Parsing & Checkout Inte
 
     // Mock OpenRouter returning 1 cliché + 1 valid original motto -> cliché stripped & padded to 3
     process.env.OPENROUTER_API_KEY = 'test-key-never-logged';
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
       new Response(
         JSON.stringify({
           choices: [
@@ -382,6 +385,9 @@ describe('Hybrid API Routes (Fallback Safety, OpenRouter Parsing & Checkout Inte
     expect(aiRes.status).toBe(200);
     const aiJson = await aiRes.json();
     expect(aiJson.source).toBe('openrouter');
+    expect(aiJson.model).toBe('anthropic/claude-sonnet-4.6');
+    const sentBody = JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body ?? '{}'));
+    expect(sentBody.model).toBe('anthropic/claude-sonnet-4.6');
     expect(aiJson.mottos).toHaveLength(3);
     expect(aiJson.mottos[0].text).toBe('On quiet heights we carry one another');
     expect(
@@ -389,6 +395,21 @@ describe('Hybrid API Routes (Fallback Safety, OpenRouter Parsing & Checkout Inte
         m.latin.toLowerCase().includes('fortiter et fideliter')
       )
     ).toBe(false);
+  });
+
+  it('getOpenRouterCreativeModels prioritizes flagship literary models, respects OPENROUTER_CREATIVE_MODEL, and falls back to general models', () => {
+    const defaultCreative = getOpenRouterCreativeModels();
+    expect(defaultCreative[0]).toBe('anthropic/claude-sonnet-4.6');
+    expect(defaultCreative).toContain('anthropic/claude-sonnet-4.5');
+    expect(defaultCreative).toContain('openai/gpt-4.1');
+    for (const generalModel of getOpenRouterModels()) {
+      expect(defaultCreative).toContain(generalModel);
+    }
+
+    process.env.OPENROUTER_CREATIVE_MODEL = 'openai/gpt-4.1';
+    const overridden = getOpenRouterCreativeModels();
+    expect(overridden[0]).toBe('openai/gpt-4.1');
+    expect(overridden).toContain('anthropic/claude-sonnet-4.6');
   });
 
   it('POST /api/ai/dossier returns local dossier when unconfigured and merges AI enrichments safely', async () => {

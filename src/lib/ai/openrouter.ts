@@ -7,6 +7,13 @@ const FALLBACK_OPENROUTER_MODELS = [
   'google/gemini-2.5-flash-lite',
   'openai/gpt-4o-mini',
 ];
+const DEFAULT_OPENROUTER_CREATIVE_MODEL = 'anthropic/claude-sonnet-4.6';
+const FALLBACK_OPENROUTER_CREATIVE_MODELS = [
+  'anthropic/claude-sonnet-4.6',
+  'anthropic/claude-sonnet-4.5',
+  'openai/gpt-4.1',
+  'google/gemini-2.5-pro-preview',
+];
 const DEFAULT_OPENROUTER_IMAGE_MODEL = 'openai/gpt-image-2.6-flare';
 const FALLBACK_OPENROUTER_IMAGE_MODELS = [
   'openai/gpt-image-2.6-sunburst',
@@ -34,6 +41,7 @@ export interface OpenRouterJsonRequest {
   cacheKey?: string;
   cacheTtlMs?: number;
   model?: string;
+  models?: string[];
 }
 
 export type OpenRouterFailureReason =
@@ -80,6 +88,25 @@ export function getOpenRouterModels(override?: string): string[] {
   for (const fallback of FALLBACK_OPENROUTER_MODELS) {
     if (!models.includes(fallback)) {
       models.push(fallback);
+    }
+  }
+  return models;
+}
+
+export function getOpenRouterCreativeModels(override?: string): string[] {
+  const primary =
+    override?.trim() ||
+    process.env.OPENROUTER_CREATIVE_MODEL?.trim() ||
+    DEFAULT_OPENROUTER_CREATIVE_MODEL;
+  const models = [primary];
+  for (const fallback of FALLBACK_OPENROUTER_CREATIVE_MODELS) {
+    if (!models.includes(fallback)) {
+      models.push(fallback);
+    }
+  }
+  for (const generalFallback of getOpenRouterModels()) {
+    if (!models.includes(generalFallback)) {
+      models.push(generalFallback);
     }
   }
   return models;
@@ -269,7 +296,11 @@ export async function requestOpenRouterJson<T = unknown>(
     return { ok: false, reason: 'unconfigured' };
   }
 
-  const models = getOpenRouterModels(req.model);
+  const explicitModels = Array.isArray(req.models)
+    ? Array.from(new Set(req.models.map((m) => m.trim()).filter(Boolean)))
+    : [];
+  const models =
+    explicitModels.length > 0 ? explicitModels : getOpenRouterModels(req.model);
 
   if (req.cacheKey) {
     const cached = getCached<T>(req.cacheKey);

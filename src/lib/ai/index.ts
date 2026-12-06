@@ -2,6 +2,7 @@ export {
   isOpenRouterConfigured,
   getOpenRouterModel,
   getOpenRouterModels,
+  getOpenRouterCreativeModels,
   getOpenRouterImageModels,
   extractJsonFromText,
   extractImageUrlFromOpenRouterPayload,

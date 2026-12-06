@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import {
   CLICHE_MOTTO_BLACKLIST,
   MottosRequestSchema,
+  getOpenRouterCreativeModels,
   isClicheMotto,
   isOpenRouterConfigured,
   normalizeComparisonKey,
@@ -13,7 +14,19 @@ import {
   synthesizePersonalMottos,
   type LocalizedMottoSuggestion,
 } from '@/lib/heraldry/mottoSynthesizer';
-import type { SurveyAnswers } from '@/types/heraldry';
+import type { SurveyAnswers, ValueId } from '@/types/heraldry';
+
+const VALUE_LABELS: Record<ValueId, { nl: string; en: string }> = {
+  dienstbaarheid: { nl: 'Dienstbaarheid', en: 'Service' },
+  standvastigheid: { nl: 'Standvastigheid', en: 'Steadfastness' },
+  wijsheid: { nl: 'Wijsheid', en: 'Wisdom' },
+  bescheidenheid: { nl: 'Bescheidenheid', en: 'Humility' },
+  verbondenheid: { nl: 'Verbondenheid', en: 'Fellowship' },
+  moed: { nl: 'Moed', en: 'Courage' },
+  creativiteit: { nl: 'Creativiteit', en: 'Creativity' },
+  vrijheid: { nl: 'Vrijheid', en: 'Freedom' },
+  integriteit: { nl: 'Integriteit', en: 'Integrity' },
+};
 
 interface RawAiMottoItem {
   id?: unknown;
@@ -90,16 +103,48 @@ export async function POST(request: Request) {
     excludeMottos.map(normalizeComparisonKey).filter(Boolean)
   );
 
+  const formattedValues = [
+    ...(typedAnswers.values ?? []).map(
+      (v) => VALUE_LABELS[v]?.[locale] ?? v
+    ),
+    ...(typedAnswers.customValues ?? [])
+      .map((v) => v.trim())
+      .filter(Boolean),
+  ];
+
   const systemPrompt = [
-    'You are a poet-heraldist crafting deeply personal, understated, literary European family mottos.',
-    `Craft 3 completely original mottos whose primary voice is idiomatic ${languageLabel}, accompanied by both Dutch and English renderings plus an authentic classical Latin rendering, a concise rationale in ${languageLabel}, and a 3-pillar philosophical breakdown in ${languageLabel}.`,
-    'STYLE RULES:',
-    '- Quiet, timeless, human, poetic — never boastful, corporate, or cheesy.',
-    '- 4 to 9 words per motto. Memorable on a heraldic ribbon or signet ring.',
-    '- Weave subtle echoes of the family surname meaning, place of origin, craft/tradition, core values, and family story.',
-    `- NEVER use clichés such as: ${CLICHE_MOTTO_BLACKLIST.slice(0, 10).join(', ')}.`,
+    'You are an acclaimed European aphorist and poet-heraldist composing deeply personal, understated, literary family mottos.',
+    `Compose exactly 3 completely original mottos whose primary voice is native, idiomatic ${languageLabel}. For each motto, write natural, idiomatic renderings in BOTH Dutch and English (never stiff word-for-word translations), an authentic Classical Latin motto (2 to 4 words, grammatically sound), a crisp 1-sentence rationale in ${languageLabel}, and 3 concise philosophical pillars in ${languageLabel}.`,
+    '',
+    'GOLD-STANDARD TONE BENCHMARK (match this quiet warmth, restraint, and timelessness — never copy verbatim):',
+    '- "By lifting others, we rise" / "Door anderen op te tillen, stijgen wij" (Levando Alios Ascendimus)',
+    '- "What we share endures" / "Wat we delen, blijft"',
+    '- "Quiet strength, open hands" / "Stille kracht, open handen"',
+    '- "True to our word" / "Trouw aan ons woord"',
+    '- "Quiet in strength" / "Stil en standvastig"',
+    '- "Further together" / "Samen verder"',
+    '',
+    'THREE STRICTLY DISTINCT REGISTERS (output in this exact order; NEVER write 3 variations of the same metaphor or reuse key nouns/verbs across mottos):',
+    '1. Human & Philosophical (strictly 4–7 words): A timeless, dignified, warm life-stance rooted in the family values and story — elevated yet plainspoken, never casual slang or literal occupational puns.',
+    '2. Laconic Signet-Ring Maxim (strictly 2–4 words): Ultra-crisp, dignified, lapidary — effortless to engrave on a gold signet ring or wax seal.',
+    '3. Subtly Poetic (strictly 3–6 words): A light, restrained image of dawn, tide, horizon, timber, stillness, or enduring form — dignified and understated, never heavy-handed or repetitive.',
+    '',
+    'LANGUAGE CRAFT:',
+    '- Dutch ("dutch") must read as authentic, musical Low Countries Dutch suitable for linen stationery or a signet ring — never stiff calques or odd prepositional translations (e.g., avoid awkward phrases like "ver in de lucht" or "ver in licht").',
+    '- English ("english") must read as restrained, idiomatic European literary English — never casual filler ("make of things"), corporate slogans, or epic fantasy.',
+    '- Latin ("latin") must be 2 to 4 words of impeccable, classical Latin (standard vocabulary, proper declensions and verb forms) matching the motto meaning cleanly.',
+    '',
+    'STRICT BANS (instant rejection if violated):',
+    '- NEVER use literal occupational/trade clichés, workshop props, combat tropes, or cheesy fantasy prose. Banned words & tropes: forge, forged, forging, hammer, anvil, iron, steel, heat, flame, fire, sparks, sweat, grind, manual labor, bends, stubborn, blades, sword, shield, conquer, warrior, relentless, fearless, path of their own, blaze a trail, smeden, gesmeed, hamer, aambeeld, ijzer, staal, hitte, vuur, vonken, zweet, hard werken, buigen, koppig, zwaard, schild, veroveren, strijder, eigen pad.',
+    '- Distill any surname meaning, craft, or trade into its quiet human virtue (patience, precision, imagination, clarity, endurance, stewardship) — never its physical tools or workshop heat.',
+    `- NEVER use stock Latin or heraldic clichés: ${CLICHE_MOTTO_BLACKLIST.join(', ')}.`,
     '- NEVER repeat or closely paraphrase any motto in the excluded list.',
-    'Return strict JSON matching:',
+    '',
+    'RATIONALE & PILLAR RULES:',
+    `- Rationale: EXACTLY ONE crisp editorial sentence in ${languageLabel} (10 to 18 words max; strictly under 20 words). Direct, refined, zero AI fluff. NEVER begin with "Rooted in...", "Drawing from...", "Inspired by...", "This motto speaks to...", "Geworteld in...", "Geïnspireerd door...", or "Deze spreuk...".`,
+    `- Pillars: 3 concise pillars in ${languageLabel}, each with a 1–3 word title and one clear sentence (10–20 words).`,
+    '',
+    'Return ONLY strict JSON matching:',
     '{ "mottos": [{ "id": string, "dutch": string, "english": string, "latin": string, "rationale": string, "pillars": [{ "title": string, "description": string }, { "title": string, "description": string }, { "title": string, "description": string }] }] }',
   ].join('\n');
 
@@ -115,8 +160,8 @@ export async function POST(request: Request) {
     typedAnswers.craftOrTradition?.trim()
       ? `Craft or family tradition: ${typedAnswers.craftOrTradition.trim()}`
       : null,
-    typedAnswers.values && typedAnswers.values.length > 0
-      ? `Core values: ${typedAnswers.values.join(', ')}`
+    formattedValues.length > 0
+      ? `Core values: ${formattedValues.join(', ')}`
       : null,
     typedAnswers.familyStory?.trim()
       ? `Family story: ${typedAnswers.familyStory.trim()}`
@@ -127,10 +172,11 @@ export async function POST(request: Request) {
     seed !== undefined ? `Creative variation seed: ${seed}` : null,
   ].filter(Boolean);
 
-  // Only cache initial deterministic requests (no seed & no exclusions)
-  const shouldCache = seed === undefined && excludeMottos.length === 0;
+  // Only cache initial deterministic requests (initial load seed 0 or omitted, and no exclusions)
+  const isRefreshSeed = seed !== undefined && seed > 0;
+  const shouldCache = !isRefreshSeed && excludeMottos.length === 0;
   const cacheKey = shouldCache
-    ? `mottos:${locale}:${familyName.toLowerCase()}:${(typedAnswers.originPlace ?? '').toLowerCase()}:${(typedAnswers.craftOrTradition ?? '').toLowerCase()}:${(typedAnswers.values ?? []).join(',')}:${(typedAnswers.familyStory ?? '').slice(0, 80).toLowerCase()}`
+    ? `mottos:v2:${locale}:${familyName.toLowerCase()}:${(typedAnswers.originPlace ?? '').toLowerCase()}:${(typedAnswers.craftOrTradition ?? '').toLowerCase()}:${formattedValues.join(',').toLowerCase()}:${(typedAnswers.familyStory ?? '').slice(0, 80).toLowerCase()}`
     : undefined;
 
   const aiResult = await requestOpenRouterJson<RawAiMottosPayload>({
@@ -138,8 +184,10 @@ export async function POST(request: Request) {
       { role: 'system', content: systemPrompt },
       { role: 'user', content: userLines.join('\n') },
     ],
-    temperature: seed !== undefined ? 0.85 : 0.7,
-    maxTokens: 1300,
+    models: getOpenRouterCreativeModels(),
+    temperature: isRefreshSeed ? 0.85 : 0.7,
+    maxTokens: 1600,
+    timeoutMs: 26_000,
     cacheKey,
   });
 
